@@ -20,8 +20,11 @@ JAK ZAINSTALOWAĆ NA ANDROIDZIE
 3. Od teraz uruchamiasz generator z ikony „Generator DPD”.
 
 JAK ZAKTUALIZOWAĆ
-Podmień plik index.html na serwerze. W sw.js zmień numer w nazwie 'dpd-gen-v1' (np. na v2),
-aby telefony pobrały nową wersję.
+Podmień wszystkie pliki z nowej paczki. Aplikacja sama pokaże „Dostępna nowa wersja – Odśwież”.
+
+UDOSTĘPNIANIE PLIKÓW DO APLIKACJI (Android)
+Po instalacji w menu „Udostępnij” pojawia się „Generator DPD”. Wydruk PDF z CEIDG/KRS albo
+formularz klienta (.docx) trafia wtedy prosto do generatora.
 
 POBRANA UMOWA
 Plik .docx zapisuje się w Pobranych. Otwórz go w aplikacji Word lub Dokumenty Google;

@@ -1,7 +1,7 @@
 {
   "name": "Generator umów DPD Pickup",
   "short_name": "Generator DPD",
-  "description": "Generator umów najmu gruntu i aneksów DPD Pickup Station",
+  "description": "Generator dokumentów sieci DPD Pickup – umowy, aneksy, wypowiedzenia, protokoły",
   "lang": "pl",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,43 @@
   "background_color": "#dc0032",
   "theme_color": "#dc0032",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/pdf",
+            ".pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".docx"
+          ]
+        }
+      ]
+    }
+  }
 }

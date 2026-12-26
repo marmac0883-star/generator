@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.26-67";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-3";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -770,7 +770,7 @@ $('qb').onclick=async()=>{
  say('Pobieram…');
  if(k=='CEIDG'){
   const t=$('tk').value.trim().replace(/^Bearer\s+/i,'');const fb=m=>{$('qk').value='NIP';$('tkl').hidden=true;say(m+' Pobieram dane z Wykazu podatników VAT (bez tokenu).');setTimeout(()=>$('qb').click(),0)};if(!t)return fb('Brak tokenu CEIDG.');
-  try{const r=await fetch(urls.CEIDG(n),{headers:{Authorization:'Bearer '+t}});if(!r.ok)return fb(r.status==204?'Brak wpisu w CEIDG.':'CEIDG odrzucił zapytanie ('+r.status+').');
+  try{const r=await fetch(window.__ceProxy?window.__ceProxy(n):urls.CEIDG(n),window.__ceProxy?{cache:'no-store'}:{headers:{Authorization:'Bearer '+t}});if(!r.ok)return fb(r.status==204?'Brak wpisu w CEIDG.':'CEIDG odrzucił zapytanie ('+r.status+').');
    const l=r.status==204?[]:(await r.json()).firma||[],f=l.find(x=>x.status=='AKTYWNY')||l[0];if(!f)return fb('CEIDG nie ma wpisu dla tego NIP.');
    const w=f.wlasciciel||{},a=f.adresDzialalnosci||{};$('type').selectedIndex=0;show();
    put('jname',[w.imie,w.nazwisko].filter(Boolean).join(' '));put('jfirm',f.nazwa);put('jnip',w.nip);put('jregon',w.regon);put('jfcity',a.miasto);put('jfzip',a.kod);
@@ -871,7 +871,7 @@ $('sb').onclick=async()=>{
   link('https://wyszukiwarka-krs.ms.gov.pl/','Wyszukiwarka KRS');
   link('https://www.google.com/search?q='+encodeURIComponent([n,m,u,'NIP KRS'].join(' ')),'Szukaj numeru w Google');
   link('https://aplikacja.ceidg.gov.pl/CEIDG/CEIDG.Public.UI/Search.aspx','Publiczna wyszukiwarka CEIDG')};
- if(!t){text('Działalność gospodarczą znajdziesz w publicznej wyszukiwarce CEIDG – zapisz wpis jako PDF i użyj „Wczytaj z PDF”.');return others()}
+ if(!t||window.__ceProxy){text('Działalność gospodarczą znajdziesz w publicznej wyszukiwarce CEIDG – zapisz wpis jako PDF i użyj „Wczytaj z PDF”.');return others()}
  text('Szukam w CEIDG…');
  try{
   const r=await fetch('https://dane.biznes.gov.pl/api/ceidg/v3/firmy?nazwa='+encodeURIComponent(n)+(m?'&miasto='+encodeURIComponent(m):''),{headers:{Authorization:'Bearer '+t}});
@@ -1542,27 +1542,66 @@ $('fd').onchange=async()=>{const f=$('fd').files[0];$('fd').value='';if(!f)retur
   say(fromUmowa?'Wczytano dane z umowy do aneksu. Uzupełnij numer aneksu, datę, datę wejścia w życie i zmiany.':'Wczytano dane z dokumentu.')}catch(e){console.error(e);say('Nie udało się wczytać dokumentu: '+e.message)}};
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const n=await importLocs(f);say(`Zaimportowano lokalizacji: ${n} (pierwsza w głównych polach, reszta jako kolejne wiersze). Sprawdź dane.`)}catch(e){console.error(e);say('Import nie powiódł się: '+e.message)}};
 $('lt').onclick=()=>{const t='﻿Pudo ID;Miasto;Kod;Ulica i nr;Szer. geogr.;Dł. geogr.;Powierzchnia m2;Liczba automatów;Stawka netto\r\nPL12345;Łódź;92-519;Sacharowa 49;51.757903;19.548231;2;1;550\r\nPL12346;Zgierz;95-100;Długa 1;51.8551;19.4066;2;1;550\r\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='lokalizacje_wzor.csv';a.click()};
-// --- wersja robocza
-const KEY='dpd_draft';let dirty=false,ready=false,last='',cleared=false;
-const lsGet=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
-const draftable=st=>{const o=JSON.parse(JSON.stringify(st));return o};
-['input','change','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted)dirty=true},true));
-const save=()=>{if(!ready||!dirty||cleared)return;try{const st=capture(false);delete st.t;const j=JSON.stringify(st);if(j==last)return;last=j;st.t=Date.now();localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// --- wersje robocze: osobno dla każdego rodzaju dokumentu (Pickup Station / Punkt Pickup)
+const KEY='dpd_drafts',OLD='dpd_draft';let dirty=false,ready=false,cleared=false;const last={};
+const DOCS={umowa:['Umowa najmu','Pickup Station','tU','st'],aneks:['Aneks do umowy najmu','Pickup Station','tA','st'],wyp:['Wypowiedzenie umowy najmu','Pickup Station','tW','st'],bank:['Oświadczenie bankowe','Pickup Station','tB','st'],prot:['Protokół montażu / demontażu','Pickup Station','tM','st'],
+ 'pk:u':['Umowa o współpracy','Punkt Pickup','tPA','pt'],'pk:ap':['Aneks – dodatkowy punkt','Punkt Pickup','tPN','pt'],'pk:ar':['Aneks – podwyższona prowizja','Punkt Pickup','tPR','pt'],'pk:aw':['Rozwiązanie umowy','Punkt Pickup','tPW','pt'],'pk:pt':['Protokół – telefon','Punkt Pickup','tPT','pt']};
+const kindOf=st=>{const m=st?st.mode:(window.__mode?window.__mode():'umowa');if(m=='pickup'){const k=st?((st.f||{}).pkDoc||'u'):(window.__pkDoc?window.__pkDoc():'u');return 'pk:'+(DOCS['pk:'+k]?k:'u')}return DOCS[m]?m:'umowa'};
+const rd=()=>{let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem(OLD)||'null');if(d){const k=kindOf(d);if(!o[k])o[k]=d;localStorage.removeItem(OLD);localStorage.setItem(KEY,JSON.stringify(o))}}catch(e){}return o};
+const wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const IGN=/^(place|placeN|region|bank|type|anr|p1|p2|dn|vat|self|prot|access|notice|cnt|area|pkDoc|pkTyp|date|pkWT|pkWD|pkWS|pmT|ptT|pmP|pmPs|ptP|ptPs|regatt|bkk|bkatt|lh|bklh|a3|chg|offsw|ptS\d|pmI\d|pmX\d)$/;
+let base={};
+const hasData=d=>!!d&&(Object.entries(d.f||{}).some(([k,v])=>v&&String(v).trim()&&!IGN.test(k)&&String(v)!==String(base[k]==null?'':base[k]))||(d.locs||[]).some(l=>l&&Object.values(l).some(x=>String(x||'').trim())));
+const touched=new Set(),dismissed=new Set();
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#f')){dirty=true;touched.add(kindOf())}},true));
+const save=()=>{if(!ready||!dirty||cleared)return;try{const k=kindOf();if(!touched.has(k))return;const st=capture(false);delete st.t;const j=JSON.stringify(st);if(j==last[k])return;last[k]=j;
+ const o=rd();if(hasData(st)){st.t=Date.now();o[k]=st}else delete o[k];wr(o)}catch(e){}};
 setInterval(save,2000);
-const d0=lsGet(),hasData=d0&&Object.entries(d0.f||{}).some(([k,v])=>v&&!['place','placeN','region','bank'].includes(k)&&k!='type'&&k!='anr'&&String(v).length>0&&!/^(p1|p2|dn|vat|self|prot|access|notice|cnt|area)$/.test(k));
-if(hasData){const b=$('draftb');b.hidden=false;const t=new Date(d0.t||Date.now()).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'});
- const F=d0.f||{},ex=(F.pudo||'').trim(),adr=[(F.lc||'').trim(),(F.ls||'').trim()].filter(Boolean).join(', '),nL=(d0.locs||[]).length,
-  who=([F.hname,F.jname,F.scname,F.oname].find(x=>x&&String(x).trim())||(F.wcity?'Wspólnota '+F.wcity:'')||'').trim(),
-  md={aneks:'Aneks',bank:'Oświadczenie bankowe'}[d0.mode]||'Umowa',e2=x=>String(x).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;'),
-  head=[ex,adr].filter(Boolean).map(e2).join(' · ')||'bez Pudo ID i adresu',sub=[md,who&&e2(who),nL?'+'+nL+' '+(nL==1?'lokalizacja':nL<5?'lokalizacje':'lokalizacji'):'','zapisano '+t].filter(Boolean).join(' · ');
- b.innerHTML=`<span class="dri">↺</span><span class="drt"><b>Wersja robocza: ${head}</b><small>${sub}</small></span><span class="drb"><button type="button" class="sb" id="dr0">Odrzuć</button><button type="button" class="sb pri" id="dr1">Przywróć</button></span>`;
- $('dr1').onclick=async()=>{await apply(d0);b.hidden=true;ready=true;dirty=true;say('Przywrócono wersję roboczą.')};
- $('dr0').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}b.hidden=true;ready=true};
-}else ready=true;
-$('lx').onclick=()=>{const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg"><h2>Wyczyścić formularz?</h2><p class="mut">Wszystkie wpisane dane i wersja robocza zostaną usunięte.</p><div class="ab"><button class="sb" id="cx0">Anuluj</button><button class="sb pri" id="cx1">Wyczyść</button></div></div>';document.body.appendChild(o);
- $('cx0').onclick=()=>o.remove();$('cx1').onclick=()=>{cleared=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
-})();
-</script><script>(()=>{
+const e2=x=>String(x).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;');
+const desc=d=>{const F=d.f||{},isPk=d.mode=='pickup',ex=(F.pudo||'').trim(),adr=[(F.lc||'').trim(),(F.ls||'').trim()].filter(Boolean).join(', '),nL=(d.locs||[]).length,
+ who=((isPk?[F.jfirm,F.hname,F.scname,F.jname]:[F.hname,F.jname,F.scname,F.oname,F.jfirm]).find(x=>x&&String(x).trim())||(F.wcity?'Wspólnota '+F.wcity:'')||'').trim();
+ return {head:[ex,adr].filter(Boolean).join(' · ')||who||'bez Pudo ID i adresu',who:[ex,adr].filter(Boolean).length?who:'',nL,t:new Date(d.t||Date.now()).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})}};
+const goTo=async k=>{const D=DOCS[k];if(!D)return;const g=document.querySelector('#grp button[data-g='+D[3]+']');if(g&&!g.classList.contains('on'))g.click();await new Promise(r=>setTimeout(r,150));
+ let id=D[2];if(k=='pk:u'){const d=rd()[k];const ty=((d&&d.f||{}).pkTyp)||'A';id='tP'+ty}const t=$(id);if(t)t.click()};
+let shownFor='',startOthers=true;const seen=new Set();
+const lbl=d=>{const x=desc(d),F=d.f||{};const parts=[(F.pudo||'').trim(),[(F.lc||'').trim(),(F.ls||'').trim()].filter(Boolean).join(', '),x.who||(![(F.pudo||'').trim(),(F.lc||'').trim(),(F.ls||'').trim()].some(Boolean)?x.head:'')].filter(Boolean);
+ return {title:parts.join(' · ')||'bez nazwy, ID i adresu',nL:x.nL,t:x.t}};
+function banner(){const b=$('draftb');if(!b)return;const k=kindOf(),o=rd(),d=o[k];
+ const others=Object.keys(o).filter(x=>x!==k&&DOCS[x]&&hasData(o[x]));
+ const hide=()=>{if(shownFor){b.hidden=true;shownFor=''}};
+ const mine=d&&hasData(d)&&!dismissed.has(k)&&!touched.has(k)&&!seen.has(k);
+ if(!mine){
+  if(startOthers&&!touched.size&&others.length){if(shownFor==='*')return;shownFor='*';
+   b.innerHTML='<span class="dri">↺</span><span class="drt"><b>Masz '+(others.length==1?'zapisaną wersję roboczą':'zapisane wersje robocze')+'</b>'+others.map(z=>{const L=lbl(o[z]);return '<span class="drrow"><span class="drrt"><b>'+e2(L.title)+'</b><small>'+e2(DOCS[z][0])+' – '+e2(DOCS[z][1])+' · zapisano '+L.t+'</small></span><button type="button" class="sb drgo" data-k="'+z+'">Otwórz</button></span>'}).join('')+'</span><span class="drb"><button type="button" class="sb" id="dr0">Ukryj</button></span>';
+   b.hidden=false;$('dr0').onclick=()=>{startOthers=false;hide()};
+   b.querySelectorAll('.drgo').forEach(x=>x.onclick=async()=>{startOthers=false;hide();await goTo(x.dataset.k)});return}
+  hide();return}
+ // ten sam stan co w formularzu – nie ma czego przywracać
+ const cur=capture(false);const dd=JSON.parse(JSON.stringify(d));if(JSON.stringify(cur.f)===JSON.stringify(dd.f)&&JSON.stringify(cur.locs||[])===JSON.stringify(dd.locs||[])){hide();return}
+ if(shownFor===k&&!b.hidden)return;shownFor=k;
+ const D=DOCS[k],L=lbl(d);
+ const sub=[e2(D[0])+' – '+e2(D[1]),L.nL?'+'+L.nL+' '+(L.nL==1?'lokalizacja':L.nL<5?'lokalizacje':'lokalizacji'):'','zapisano '+L.t].filter(Boolean).join(' · ');
+ b.innerHTML=`<span class="dri">↺</span><span class="drt"><b>Wersja robocza: ${e2(L.title)}</b><small>${sub}</small></span><span class="drb"><button type="button" class="sb" id="dr0">Odrzuć</button><button type="button" class="sb pri" id="dr1">Przywróć</button></span>`;
+ b.hidden=false;
+ $('dr1').onclick=async()=>{await apply(d);if(k.startsWith('pk:'))await goTo(k);b.hidden=true;shownFor='';touched.add(k);dirty=true;last[k]='';say('Przywrócono wersję roboczą: '+D[0]+' ('+D[1]+').')};
+ $('dr0').onclick=()=>{const o2=rd();delete o2[k];wr(o2);dismissed.add(k);b.hidden=true;shownFor=''}}
+
+// „Cofnij” po wyczyszczeniu formularza: kopia stanu sprzed czyszczenia (bez PESEL i nr dowodu) na 2 minuty
+const UNDO='dpd_undo';
+window.__draftClear=()=>{try{const st=capture(false);st.t=Date.now();st.kind=kindOf();if(hasData(st))sessionStorage.setItem(UNDO,JSON.stringify(st))}catch(e){}
+ const o=rd();delete o[kindOf()];wr(o);touched.delete(kindOf());setTimeout(showUndo,600)};
+function showUndo(){let u=null;try{u=JSON.parse(sessionStorage.getItem(UNDO)||'null')}catch(e){}if(!u||Date.now()-u.t>120000)return;const m=$('m');if(!m)return;
+ m.innerHTML='Formularz wyczyszczony. <a href="#" id="undoa" style="color:var(--red,#dc0032);font-weight:700">Cofnij</a>';
+ const a=$('undoa');a.onclick=async e=>{e.preventDefault();try{sessionStorage.removeItem(UNDO)}catch(_){}await apply(u);if(u.kind&&u.kind.startsWith('pk:'))await goTo(u.kind);touched.add(kindOf());dirty=true;
+  m.textContent='Przywrócono dane sprzed wyczyszczenia'+(Object.keys(u.f||{}).some(k=>/(pesel|idn)$/.test(k))?'':' (PESEL i nr dowodu trzeba wpisać ponownie)')+'.'};
+ setTimeout(()=>{if($('undoa')){m.textContent='';try{sessionStorage.removeItem(UNDO)}catch(_){}}},15000)}
+setTimeout(()=>{setTimeout(showUndo,800);base=(()=>{try{const c=capture(false);return c.f||{}}catch(e){return {}}})();ready=true;banner();
+ let lastK=kindOf();setInterval(()=>{const k=kindOf();if(k!==lastK){if(shownFor&&shownFor!=='*')seen.add(lastK);if(shownFor==='*'||startOthers)startOthers=false;lastK=k;shownFor='';$('draftb')&&($('draftb').hidden=true)}banner()},700)},400);
+$('lx').onclick=()=>{const D=DOCS[kindOf()]||DOCS.umowa;const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg"><h2>Wyczyścić formularz?</h2><p class="mut">Wszystkie wpisane dane i wersja robocza dokumentu „'+e2(D[0])+'” ('+e2(D[1])+') zostaną usunięte. Wersje robocze innych dokumentów zostają.</p><div class="ab"><button class="sb" id="cx0">Anuluj</button><button class="sb pri" id="cx1">Wyczyść</button></div></div>';document.body.appendChild(o);
+ $('cx0').onclick=()=>o.remove();$('cx1').onclick=()=>{cleared=true;window.__draftClear();location.reload()}};
+{const st=document.createElement('style');st.textContent='#draftb .drrow{display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.65)}#draftb .drrt{flex:1;min-width:0;display:flex;flex-direction:column}#draftb .drrt b{font-size:14.5px}#draftb .drrt small{margin:0}#draftb .drrow .drgo{width:auto!important;min-width:110px!important;flex:none}@media(max-width:600px){#draftb .drrow{flex-wrap:wrap}#draftb .drrow .drgo{width:100%!important}}';document.head.appendChild(st)}
+})();</script><script>(()=>{
 const bar=document.querySelector('.barin'),go=$('go');
 go.insertAdjacentHTML('beforebegin','<button type="button" class="sb" id="prevb" title="Zobacz dokument bez otwierania Worda">Podgląd</button>');
 $('prevb').onclick=()=>window.__preview();
@@ -2374,7 +2413,7 @@ async function chkKRS(force){const k=krsNo();if(!k||off())return;const s=ST.krs[
 async function chkCE(force){const n=nip();const t=($('tk')&&$('tk').value||'').trim().replace(/^Bearer\s+/i,'');if(!nipOk(n)||off())return;const s=ST.ceidg[n]=ST.ceidg[n]||{};
  if(!t){if(force){s.err='brak tokenu CEIDG – ustaw go w menu „Więcej” → „Token CEIDG” albo dodaj wydruk PDF';draw()}return}
  if(s.busy||(!force&&(REG.ceidg[n]||s.at&&Date.now()-s.at<45000)))return;s.busy=1;s.err='';draw();
- try{const j=await get('https://dane.biznes.gov.pl/api/ceidg/v3/firma?nip='+n,{headers:{Authorization:'Bearer '+t}});if(!j)throw Error('brak wpisu w CEIDG');const f=j.firma||j.firmy;(Array.isArray(f)?f:[f]).filter(Boolean).forEach(x=>{const m=dig(x.wlasciciel&&x.wlasciciel.nip||x.nip);if(m&&!REG.ceidg[m])REG.ceidg[m]={f:x,url:'https://dane.biznes.gov.pl/api/ceidg/v3/firma?nip='+m,t:new Date().toLocaleString('pl-PL')}});if(!REG.ceidg[n])throw Error('brak wpisu w CEIDG')}
+ try{const j=await get(window.__ceProxy?window.__ceProxy(n):'https://dane.biznes.gov.pl/api/ceidg/v3/firma?nip='+n,window.__ceProxy?{}:{headers:{Authorization:'Bearer '+t}});if(!j)throw Error('brak wpisu w CEIDG');const f=j.firma||j.firmy;(Array.isArray(f)?f:[f]).filter(Boolean).forEach(x=>{const m=dig(x.wlasciciel&&x.wlasciciel.nip||x.nip);if(m&&!REG.ceidg[m])REG.ceidg[m]={f:x,url:'https://dane.biznes.gov.pl/api/ceidg/v3/firma?nip='+m,t:new Date().toLocaleString('pl-PL')}});if(!REG.ceidg[n])throw Error('brak wpisu w CEIDG')}
  catch(e){s.err=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'brak połączenia z CEIDG':/401|403/.test(e.message)?'token CEIDG odrzucony ('+e.message+')':e.message}
  s.busy=0;s.at=Date.now();draw()}
 // panel
@@ -4603,7 +4642,7 @@ setTimeout(()=>{try{const h=rd().length;if(h<3)return;const last=+localStorage.g
 (()=>{const snap=new Map();const take=()=>document.querySelectorAll('#f input,#f select,#f textarea').forEach(e=>{if(!e.id||snap.has(e.id))return;snap.set(e.id,{v:e.value,c:e.checked,s:e.selectedIndex})});take();setTimeout(take,300);
  const noReload=()=>window.__noReload||!/^(https?|file):$/.test(location.protocol);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cx1');if(!b||!noReload())return;e.preventDefault();e.stopImmediatePropagation();
-  try{localStorage.removeItem('dpd_draft')}catch(_){}
+  try{if(window.__draftClear)window.__draftClear();else localStorage.removeItem('dpd_draft')}catch(_){}
   document.querySelectorAll('#locs .locrow').forEach(r=>r.remove());
   document.querySelectorAll('#f input,#f select,#f textarea').forEach(el=>{if(el.type=='file')return;const s=snap.get(el.id);
    if(el.type=='checkbox'||el.type=='radio')el.checked=s?s.c:el.defaultChecked;else if(el.tagName=='SELECT'){if(el.id=='pkDoc')return;el.selectedIndex=s?s.s:Math.max(0,[...el.options].findIndex(o=>o.defaultSelected))}else el.value=s?s.v:el.defaultValue;
@@ -4806,8 +4845,11 @@ const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
  ['2026-12-21',['Wypowiedzenie umowy najmu (automat) – terminy liczone wg umowy, kontrola dnia skutku',
   'Aneksy Pickup: dodatkowy punkt i podwyższona prowizja',
+  'Wersje robocze osobno dla każdego dokumentu (umowa, aneks, wypowiedzenie, protokół… – Pickup Station i Punkt Pickup); po wejściu do zakładki generator proponuje przywrócenie wersji roboczej właśnie tego dokumentu i pokazuje, gdzie są inne',
+  '„Wyczyść formularz” można cofnąć – przez 15 sekund widać „Cofnij”',
+  'Aplikacja na telefonie: „Udostępnij” → „Generator DPD” – wydruk PDF z CEIDG/KRS albo formularz klienta (.docx) trafia prosto do generatora',
   'Dane z rejestru wczytują się same po wpisaniu pełnego, poprawnego numeru (NIP, KRS, REGON) – bez klikania „Pobierz z rejestru”',
-  'CEIDG: dane działalności z wydruku PDF z publicznej wyszukiwarki (przycisk „Dodaj wydruk” w panelu weryfikacji). Pobieranie przez token wyłączone – serwer CEIDG nie przyjmuje zapytań z przeglądarki',
+  'CEIDG w aplikacji: po wpisaniu NIP działalności dane pobierają się z CEIDG przez własnego pośrednika (token zapisany tylko u pośrednika, nie w generatorze); w pliku HTML i bez internetu – wydruk PDF („Dodaj wydruk”)',
   'Spis sekcji (na szerokim ekranie, przy umowie najmu i umowie Pickup) ze statusem ✓ / ! / ✕ i przyciskiem „Zwiń gotowe” – zwinięta sekcja pokazuje w jednej linii wpisane dane, kliknięcie ją rozwija',
   'Menu „Więcej” → „Nadchodzące terminy”: skutki wypowiedzeń i rozwiązań, zwroty telefonów, demontaże, aneksy i waloryzacje ze wszystkich dokumentów w historii – z wczytaniem dokumentu i dodaniem do kalendarza',
   'Po pobraniu rozwiązania umowy Pickup – od razu link „Zwrot telefonu do … – dodaj przypomnienie do kalendarza”',
@@ -4924,10 +4966,51 @@ const st=document.createElement('style');st.textContent=`
 #m .rtz{color:var(--red);font-weight:700;margin-left:4px}
 @media(max-width:600px){.trm .tl li{flex-wrap:wrap}.trm .ta{width:100%}.trm .ta .sb{flex:1}}`;document.head.appendChild(st);
 })();
-</script><script>/* CEIDG przez token wyłączone: serwer CEIDG (dane.biznes.gov.pl) nie przyjmuje zapytań wysyłanych z przeglądarki (sprawdzone 26.12.2026).
-   Usuwamy z przeglądarki zapisany wcześniej token – nie jest już do niczego potrzebny. Pełny moduł: ceidg_token_backup.js */
-(()=>{try{['gen_ceidg_tok','gen_ceidg_seeded'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}catch(e){}
- const tk=document.getElementById('tk');if(tk)tk.value='';})();
+</script><script>/* CEIDG przez własnego pośrednika w chmurze (Cloudflare Worker). Token CEIDG jest zapisany tylko u pośrednika –
+   nie ma go w generatorze, w przeglądarce ani w plikach. Pośrednik odpowiada tylko tej aplikacji i tylko na zapytania o NIP.
+   PROXY puste = CEIDG przez wydruk PDF. Zapasowy moduł z tokenem w przeglądarce: ceidg_token_backup.js */
+(()=>{
+const PROXY='https://ceidg-dpd.marmac0883.workers.dev';
+const $=id=>document.getElementById(id);
+try{['gen_ceidg_tok','gen_ceidg_seeded'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)})}catch(e){} // stary token z przeglądarki – niepotrzebny
+const online=/^https:/.test(location.protocol)||/^http:\/\/localhost/.test(location.href);
+if(!PROXY||!online){const tk=$('tk');if(tk)tk.value='';return}
+window.__ceProxy=n=>PROXY.replace(/\/$/,'')+'/?nip='+String(n).replace(/\D/g,'');
+const sync=()=>{const tk=$('tk');if(tk&&tk.value!=='proxy')tk.value='proxy'};sync();setInterval(sync,1000);
+/* „Pobierz z rejestru” / wpisanie NIP przy działalności gospodarczej: najpierw CEIDG (pełne dane właściciela), przy błędzie samo przechodzi na Wykaz VAT */
+const qb=$('qb');
+if(qb)qb.addEventListener('click',()=>{const qk=$('qk'),ty=$('type'),qm=$('qm');if(!qk)return;
+ if(qm&&/\(bez tokenu\)/.test(qm.textContent||''))return;
+ if(qk.value!=='NIP'||!ty||ty.selectedIndex!==0)return;
+ qk.value='CEIDG';setTimeout(()=>{if(qk.value==='CEIDG')qk.value='NIP'},0)},true);
+})();
+</script><script>/* Aplikacja na telefonie: „Udostępnij” → „Generator DPD” – PDF lub .docx trafia prosto do generatora (Web Share Target, obsługa w sw.js) */
+(()=>{
+const $=id=>document.getElementById(id);
+if(!/[?&]share=1/.test(location.search)||!('caches' in window))return;
+const clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+const put=(inp,files)=>{const el=$(inp);if(!el||!files.length)return false;try{const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));return true}catch(e){return false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function take(){const c=await caches.open('dpd-share');const ks=await c.keys();const F=[];
+ for(const k of ks){const r=await c.match(k);if(!r)continue;const b=await r.blob();const n=decodeURIComponent(r.headers.get('X-Name')||'plik');F.push(new File([b],n,{type:b.type||r.headers.get('Content-Type')||''}));await c.delete(k)}return F}
+async function run(){const F=await take();clean();if(!F.length)return;
+ const pdf=F.filter(f=>/\.pdf$/i.test(f.name)||/pdf/.test(f.type)),docx=F.filter(f=>/\.docx$/i.test(f.name));
+ if(docx.length){put('fd',[docx[0]])}
+ if(!pdf.length)return;
+ const o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<div class="dlg shd" role="dialog" aria-modal="true"><h2>Udostępniony plik</h2><p class="mut">${pdf.map(f=>'<b>'+esc(f.name)+'</b>').join('<br>')}</p><p>Co zrobić z ${pdf.length>1?'tymi plikami':'tym plikiem'}?</p>
+ <div class="shb"><button type="button" class="sb pri" id="sh3">Wczytaj dane i dołącz jako wydruk</button><button type="button" class="sb" id="sh1">Tylko wczytaj dane do formularza</button><button type="button" class="sb" id="sh2">Tylko dołącz jako wydruk z rejestru</button></div>
+ <div class="ab"><button type="button" class="sb" id="sh0">Anuluj</button></div></div>`;
+ document.body.appendChild(o);const close=()=>o.remove();
+ const m=t=>{const x=$('m');if(x)x.textContent=t};
+ $('sh0').onclick=close;
+ $('sh1').onclick=()=>{close();put('pdfin',[pdf[0]])};
+ $('sh2').onclick=()=>{close();if(put('regpdfin',pdf))m('Dołączono wydruk z rejestru: '+pdf.map(f=>f.name).join(', ')+'.')};
+ $('sh3').onclick=()=>{close();put('pdfin',[pdf[0]]);setTimeout(()=>{put('regpdfin',pdf)},1500)}}
+const go=()=>setTimeout(()=>run().catch(e=>console.error('share',e)),1200);
+if(document.readyState=='complete')go();else addEventListener('load',go);
+const st=document.createElement('style');st.textContent='.dlg.shd{max-width:480px}.dlg.shd .shb{display:grid;gap:8px;margin-top:8px}.dlg.shd .shb .sb{width:100%!important}';document.head.appendChild(st);
+})();
 </script><script>/* Papier firmowy DPD (logo + stopka spółki) – jedna opcja dla wszystkich dokumentów.
    Stan wspólny: #lh (umowa/aneks automatu), #bklh (oświadczenie bankowe) i .lhc (pozostałe zakładki). */
 (function(){
