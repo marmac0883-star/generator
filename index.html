@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-3";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-8";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -429,6 +429,13 @@ body:not(.navon) #nav{display:none!important}
 /* wiersz z tokenem CEIDG: przyciski w linii z polem tokenu, tej samej wysokości */
 #f fieldset.tkon>#qb,#f fieldset.tkon>#qpair{align-self:end}
 #f fieldset.tkon>#qb,#f fieldset.tkon>#qpair>*{min-height:0!important;height:var(--tkh,38px)!important;padding-top:0!important;padding-bottom:0!important}
+/* uwagi z rejestrów – tryb ciemny */
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #regst .rgwi{background:rgba(217,150,0,.13);border-color:rgba(217,150,0,.45);color:var(--t)}html:not([data-theme=light]) #regst .rgwi.inf{background:rgba(70,130,230,.14);border-color:rgba(70,130,230,.45);color:var(--t)}html:not([data-theme=light]) #regst .rgi.inf{background:rgba(70,130,230,.3);color:#cfe0ff}}
+[data-theme=dark] #regst .rgwi{background:rgba(217,150,0,.13);border-color:rgba(217,150,0,.45);color:var(--t)}[data-theme=dark] #regst .rgwi.inf{background:rgba(70,130,230,.14);border-color:rgba(70,130,230,.45);color:var(--t)}[data-theme=dark] #regst .rgi.inf{background:rgba(70,130,230,.3);color:#cfe0ff}
+
+/* panel weryfikacji – tryb ciemny */
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #regst{background:rgba(255,255,255,.04)!important;border-color:var(--l)!important} html:not([data-theme=light]) #regst .rgd,#regst .rgf{color:var(--mut)!important} html:not([data-theme=light]) #regst .rgh,#regst .rgn{color:var(--t)} html:not([data-theme=light]) #regst .rgi{background:rgba(255,255,255,.1);color:var(--mut)} html:not([data-theme=light]) #regst .rgi.ok{background:rgba(26,127,55,.25);color:#7ee2a0} html:not([data-theme=light]) #regst .rgi.warn{background:rgba(217,150,0,.28);color:#ffd27a} html:not([data-theme=light]) #regst .rgi.bad{background:rgba(212,0,44,.25);color:#ff9aaa}}
+[data-theme=dark] #regst{background:rgba(255,255,255,.04)!important;border-color:var(--l)!important} [data-theme=dark] #regst .rgd,#regst .rgf{color:var(--mut)!important} [data-theme=dark] #regst .rgh,#regst .rgn{color:var(--t)} [data-theme=dark] #regst .rgi{background:rgba(255,255,255,.1);color:var(--mut)} [data-theme=dark] #regst .rgi.ok{background:rgba(26,127,55,.25);color:#7ee2a0} [data-theme=dark] #regst .rgi.warn{background:rgba(217,150,0,.28);color:#ffd27a} [data-theme=dark] #regst .rgi.bad{background:rgba(212,0,44,.25);color:#ff9aaa}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -774,7 +781,7 @@ $('qb').onclick=async()=>{
    const l=r.status==204?[]:(await r.json()).firma||[],f=l.find(x=>x.status=='AKTYWNY')||l[0];if(!f)return fb('CEIDG nie ma wpisu dla tego NIP.');
    const w=f.wlasciciel||{},a=f.adresDzialalnosci||{};$('type').selectedIndex=0;show();
    put('jname',[w.imie,w.nazwisko].filter(Boolean).join(' '));put('jfirm',f.nazwa);put('jnip',w.nip);put('jregon',w.regon);put('jfcity',a.miasto);put('jfzip',a.kod);
-   put('jfstreet',[a.ulica,a.budynek].filter(Boolean).join(' ')+(a.lokal?'/'+a.lokal:''));say('Wczytano z CEIDG: '+f.nazwa+' (status: '+f.status+').')
+   put('jfstreet',[a.ulica,a.budynek].filter(Boolean).join(' ')+(a.lokal?'/'+a.lokal:''));say('Wczytano z CEIDG: '+f.nazwa+' (status: '+f.status+').'+(String(f.status).toUpperCase()!='AKTYWNY'?' Uwaga: działalność nie jest aktywna – sprawdź, czy firma nadal działa.':''))
   }catch(e){fb('CEIDG nie odpowiedział na zapytanie z przeglądarki (serwer CEIDG mógł je zablokować).')}
   return}
  try{let r=await fetch(urls[k](n));if(k=='KRS'&&r.status==404)r=await fetch(urls.KRS(n,'S'));
@@ -2422,11 +2429,56 @@ const css=document.createElement('style');css.textContent=`#regst{grid-column:1/
 #regst .rgi{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;background:#eee;color:#777}
 #regst .rgi.ok{background:#e3f5e9;color:#1a7f37}#regst .rgi.bad{background:#fde7ea;color:#c0002a}#regst .rgi.warn{background:#fff3d6;color:#9a6700}#regst .rgi.busy{animation:rgp 1s infinite}@keyframes rgp{50%{opacity:.4}}
 #regst .rgn{font-weight:700;min-width:118px}#regst .rgd{flex:1;min-width:220px;color:#555}#regst .rgr button{padding:4px 12px;border-radius:9px;font-size:12.5px;min-height:0;height:auto;width:150px!important;min-width:150px!important;flex:none;justify-content:center;text-align:center;white-space:nowrap}#regst .rgbx{width:150px;flex:none}#regst .rgl{flex:none;white-space:nowrap}
+#regst .rgw{display:grid;gap:6px;margin:4px 0 2px}#regst .rgwi{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:10px;background:#fff8e6;border:1px solid #f1d58c;font-size:13.5px;line-height:1.45;color:#4a3b00}#regst .rgwi.inf{background:#eef5ff;border-color:#bcd3f5;color:#1d3557}#regst .rgi.inf{background:#dbe9ff;color:#1d4f9c}#regst .rgwi .rgi{margin-top:1px}#regst .rgwt{flex:1;min-width:0;overflow-wrap:anywhere}#regst .rgwt b{font-weight:700}#regst .rgwi .rgwb{flex:none;width:auto!important;min-width:0!important;padding:4px 12px!important;font-size:12.5px!important;align-self:center}@media(max-width:600px){#regst .rgwi{flex-wrap:wrap}#regst .rgwi .rgwb{width:100%!important;margin-left:32px;width:calc(100% - 32px)!important}}
 #regst .rgf{font-size:12.5px;color:#666;border-top:1px dashed #ddd;padding-top:6px;margin-top:2px}#regst.dim{opacity:.55}#regpdfs{display:none!important}`;document.head.appendChild(css);
 const box=document.createElement('div');box.id='regst';$('regpdfw').prepend(box);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function row(name,st,cls,desc,btn,act,link){return `<div class="rgr"><span class="rgi ${cls}">${cls=='ok'?'✓':cls=='bad'?'✕':cls=='busy'?'…':cls=='warn'?'!':'–'}</span><span class="rgn">${name}</span><span class="rgd">${desc}</span>${btn?`<button type="button" class="sb" data-a="${act}">${btn}</button>`:(link?'<span class="rgbx"></span>':'')}${link?`<a href="${link}" target="_blank" rel="noopener" class="rgl" title="otwórz wyszukiwarkę – NIP skopiuje się do schowka">wydruk PDF ↗</a>`:''}</div>`}
 let last='';
+/* uwagi z rejestrów: biała lista, CEIDG, KRS – żółte, nie blokują pobrania */
+const pdate=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:String(d||'')};
+const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/\b(ul|al|pl|os|aleja|ulica|plac|osiedle|lok|m)\b\.?/g,' ').replace(/[^a-z0-9]+/g,'');
+const fmtAcc=a=>String(a).replace(/\D/g,'').replace(/^(\d{2})(\d{4})(\d{4})(\d{4})(\d{4})(\d{4})(\d{4})$/,'$1 $2 $3 $4 $5 $6 $7');
+const vis=id=>{const e=$(id);return !!(e&&e.offsetParent!==null)};
+function issues(){const out=[],t=typ(),n=nip();if(!nipOk(n))return out;const P=(window.__regPick&&window.__regPick().pdfs)||{};
+ const md=window.__mode&&window.__mode(),pk=md=='pickup';
+ const w=REG.wl[n];
+ if(w){const sb=w.s||{},st=String(sb.statusVat||'');const A=(sb.accountNumbers||[]).map(dig);
+  // 3) niezarejestrowany / brak w wykazie
+  if(w.none||st=='Niezarejestrowany')out.push({id:pk?'pkV1':'vat',msg:'Biała lista: podmiot <b>nie jest zarejestrowany jako podatnik VAT</b>'+(w.none?' (brak w wykazie)':'')+'. Ustaw status VAT na „nie jest podatnikiem” albo „zwolniony” i sprawdź rachunek – nie ma go na białej liście.'});
+  // 4) wykreślony z rejestru VAT
+  if(sb.removalDate)out.push({id:'q',msg:'Biała lista: podmiot <b>wykreślony z rejestru VAT</b> dnia '+esc(pdate(sb.removalDate))+(sb.removalBasis?' (podstawa: '+esc(sb.removalBasis)+')':'')+(sb.restorationDate?'; przywrócony '+esc(pdate(sb.restorationDate)):'')+'.'});
+  // 2) status VAT w formularzu inny niż na białej liście
+  if(st=='Czynny'||st=='Zwolniony'){let bad='';
+   if(pk&&vis('pkV1')){const v1=$('pkV1').checked,v2=$('pkV2')&&$('pkV2').checked;if(st=='Czynny'&&(v2||!v1))bad='zaznaczone „korzysta ze zwolnienia”';if(st=='Zwolniony'&&v1)bad='zaznaczone „jest podatnikiem VAT i nie korzysta ze zwolnienia”'}
+   else if(!pk&&$('vat')){const i=$('vat').selectedIndex;if(st=='Czynny'&&i!==0)bad='„'+$('vat').options[i].text+'”';if(st=='Zwolniony'&&i===0)bad='„czynny podatnik”'}
+   if(bad)out.push({id:pk?'pkV1':'vat',msg:'Status VAT: w formularzu '+bad+', a na białej liście <b>'+esc(st)+'</b>. Popraw oświadczenie o statusie VAT.'})}
+  // 1) rachunek spoza białej listy
+  const acc=dig($('acc')&&$('acc').value);
+  if(!w.none&&st!='Niezarejestrowany'&&acc.length==26&&!A.includes(acc)){const bk=vis('bkatt')&&$('bkatt').value!='tak';
+   out.push({id:'acc',act:bk?'bank':'',msg:'Rachunek <b>'+esc(fmtAcc(acc))+'</b> nie figuruje na białej liście dla tego NIP'+(A.length?' (na liście: '+A.length+')':'')+'. Przy płatnościach powyżej 15 000 zł grozi to sankcjami – wybierz rachunek z listy albo dołącz oświadczenie bankowe.'})}}
+ // CEIDG
+ const c=REG.ceidg[n],f=c&&c.f;
+ if(f&&t<=1){const stt=String(f.status||'').toUpperCase();
+  if(stt&&stt!='AKTYWNY'&&!/OCZEKUJE/.test(stt))out.push({id:'q',msg:'CEIDG: działalność jest <b>'+(stt=='WYKRESLONY'?'wykreślona':stt=='ZAWIESZONY'?'zawieszona':esc(stt.toLowerCase()))+'</b>'+(stt=='WYKRESLONY'&&f.dataZakonczenia?' (od '+esc(pdate(f.dataZakonczenia))+')':stt=='ZAWIESZONY'&&f.dataZawieszenia?' (od '+esc(pdate(f.dataZawieszenia))+')':'')+'. Sprawdź, czy firma nadal działa, zanim podpiszesz umowę.'});
+  // 5) działalność jeszcze nierozpoczęta
+  const ds=String(f.dataRozpoczecia||'').slice(0,10),today=new Date().toLocaleDateString('sv-SE');
+  if(/OCZEKUJE/.test(stt)||ds&&ds>today)out.push({id:'date',msg:'CEIDG: działalność <b>rozpocznie się dopiero '+esc(pdate(ds)||'w przyszłości')+'</b> – umowę można datować najwcześniej od tego dnia.'});
+  // 6) adres firmy inny niż w CEIDG
+  const a=f.adresDzialalnosci||{};if(t==0&&(a.ulica||a.miasto)){const cs=nrm([a.ulica,a.budynek].filter(Boolean).join(' ')),fs=nrm($('jfstreet')&&$('jfstreet').value),cc=nrm(a.miasto),fc=nrm($('jfcity')&&$('jfcity').value);
+   if(fs&&fc&&((cs&&!fs.startsWith(cs)&&!cs.startsWith(fs))||(cc&&cc!==fc)))out.push({id:'jfstreet',msg:'Adres firmy w formularzu (<i>'+esc([$('jfstreet').value,$('jfcity').value].join(', '))+'</i>) różni się od CEIDG (<i>'+esc([[a.ulica,a.budynek].filter(Boolean).join(' ')+(a.lokal?'/'+a.lokal:''),a.miasto].filter(Boolean).join(', '))+'</i>) – sprawdź komparycję.'})}
+  // 7) wspólnik spółki cywilnej
+  const sp=Object.keys(f).filter(k=>/spolk/i.test(k)&&Array.isArray(f[k])).flatMap(k=>f[k]).filter(Boolean);
+  if(sp.length&&t==0)out.push({id:'type',info:1,msg:'CEIDG: wynajmujący jest <b>wspólnikiem spółki cywilnej</b>'+(sp.map(x=>x&&x.nip).filter(Boolean).length?' (NIP '+esc(sp.map(x=>x.nip).filter(Boolean).join(', '))+')':'')+'. Jeśli grunt należy do spółki, umowę zawiera się ze spółką cywilną (Forma prawna → Spółka cywilna).'})}
+ // 8) KRS: likwidacja, upadłość, restrukturyzacja, wykreślenie
+ const k=krsNo(),r=k&&REG.krs[k];
+ if(r&&t==2){const o=(r.j&&r.j.odpis)||{},d6=(o.dane&&o.dane.dzial6)||{},hit=new Set();
+  const nonEmpty=v=>Array.isArray(v)?v.length>0:v&&typeof v=='object'?Object.keys(v).length>0:!!v;
+  Object.keys(d6).forEach(key=>{if(!nonEmpty(d6[key]))return;if(/likwid/i.test(key))hit.add('w likwidacji');if(/upad/i.test(key))hit.add('w upadłości');if(/restruktur|sanac|uklad/i.test(key))hit.add('w restrukturyzacji')});
+  const hd=JSON.stringify(o.naglowekA||{});if(/wykresl[^"]*"\s*:\s*"[^"]+/i.test(hd))hit.add('wykreślona z KRS');
+  if(hit.size)out.push({id:'q',msg:'KRS: spółka jest <b>'+[...hit].join(', ')+'</b> (dział 6 odpisu). Skonsultuj z działem prawnym przed podpisaniem umowy.'})}
+ return out}
+window.__regIssues=issues;
 function draw(){const t=typ();if(t>3){box.style.display='none';return}box.style.display='';
  const n=nip(),S=window.__regPick?window.__regPick():{pdfs:{}},P=S.pdfs||{},att=$('regatt')&&$('regatt').value=='tak';
  let h='<div class="rgh">Weryfikacja kontrahenta – dołączana na końcu dokumentu</div>';
@@ -2442,17 +2494,18 @@ function draw(){const t=typ();if(t>3){box.style.display='none';return}box.style.
   h+=row('Biała lista VAT','',c,d,nipOk(n)&&!off()&&!s.busy?(w?'Sprawdź ponownie':'Sprawdź'):'','wl','https://wykazpodatnikowvat.mf.gov.pl/')}
  if(t<=1){const f=REG.ceidg[n],s=ST.ceidg[n]||{};let c='',d='';const hasT=!!($('tk')&&$('tk').value.trim());
   if(P.ceidg){c='ok';d='wydruk PDF dołączony'}else if(!n)d='wpisz NIP';else if(s.busy){c='busy';d='pobieram…'}
-  else if(f){c='ok';d='pobrano '+esc(f.t||'')+(f.f&&f.f.status?' · status: '+esc(f.f.status):'')}
+  else if(f){const ss=String(f.f&&f.f.status||'').toUpperCase();c=ss&&ss!='AKTYWNY'?'warn':'ok';d='pobrano '+esc(f.t||'')+(ss?' · status: '+(ss!='AKTYWNY'?'<b>'+esc(f.f.status)+'</b>':esc(f.f.status)):'')}
   else if(s.err&&hasT){c='bad';d=esc(s.err)+' – możesz też dodać wydruk PDF'}else{c='warn';d=hasT?'sprawdzi się automatycznie':'pobierz wydruk z wyszukiwarki CEIDG (link obok) i dodaj go tutaj'}
   h+=row('CEIDG','',c,d,P.ceidg?'Zmień wydruk':hasT?(nipOk(n)&&!off()&&!s.busy?(f?'Sprawdź ponownie':'Sprawdź'):''):'Dodaj wydruk',P.ceidg||!hasT?'pdf':'ceidg','https://aplikacja.ceidg.gov.pl/CEIDG/CEIDG.Public.UI/Search.aspx')}
  if(t==2){const k=krsNo(),r=REG.krs[k],s=ST.krs[k]||{};let c='',d='';
   if(P.krs){c='ok';d='wydruk PDF dołączony'}else if(!k){c='warn';d='wpisz numer KRS spółki'}else if(s.busy){c='busy';d='pobieram odpis…'}
   else if(r){c='ok';d='odpis aktualny pobrany '+esc(r.t||'')+' · KRS '+k}else if(s.err){c='bad';d='nie udało się: '+esc(s.err)+' – spróbuj ponownie albo dołącz odpis PDF'}else if(off()){c='warn';d='wersja offline – dołącz odpis KRS (PDF)'}else d='pobierze się automatycznie';
   h+=row('KRS','',c,d,k&&!off()&&!s.busy?(r?'Pobierz ponownie':'Pobierz'):'','krs','https://wyszukiwarka-krs.ms.gov.pl/')}
+ {const I=issues();if(I.length)h+='<div class="rgw" role="list">'+I.map(x=>'<div class="rgwi'+(x.info?' inf':'')+'" role="listitem"><span class="rgi '+(x.info?'inf':'warn')+'">'+(x.info?'i':'!')+'</span><span class="rgwt">'+x.msg+'</span>'+(x.act=='bank'?'<button type="button" class="sb rgwb" data-w="bank">Dołącz oświadczenie</button>':'<button type="button" class="sb rgwb" data-w="go" data-id="'+x.id+'">Pokaż</button>')+'</div>').join('')+'</div>'}
  const pdfs=Object.keys(P).length;
  h+='<div class="rgf">'+(att?'Na końcu umowy/aneksu dołączy się strona z danymi z rejestrów'+(pdfs?'; wydruki PDF ('+Object.keys(P).map(k=>({wl:'biała lista',ceidg:'CEIDG',krs:'KRS'})[k]).join(', ')+') pobiorą się jako osobne pliki':'')+'.':'Weryfikacja jest wyłączona – ustaw „Dołączyć weryfikację z rejestrów?” na „tak”.')+'</div>';
  box.classList.toggle('dim',!att);if(h!==last){box.innerHTML=h;last=h}}
-box.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b){const a=b.dataset.a;if(a=='pdf'){const fi=$('regpdfin');if(fi)fi.click();return}(a=='wl'?chkWL:a=='krs'?chkKRS:chkCE)(true);return}
+box.addEventListener('click',e=>{const wb=e.target.closest('button[data-w]');if(wb){if(wb.dataset.w=='bank'){const b=$('bkatt');if(b){b.value='tak';b.dispatchEvent(new Event('change',{bubbles:true}));draw()}}else if(window.__focusField)window.__focusField(wb.dataset.id);return}const b=e.target.closest('button[data-a]');if(b){const a=b.dataset.a;if(a=='pdf'){const fi=$('regpdfin');if(fi)fi.click();return}(a=='wl'?chkWL:a=='krs'?chkKRS:chkCE)(true);return}
  const l=e.target.closest('a.rgl');if(l){const n=nip();if(n)try{navigator.clipboard.writeText(n)}catch(_){}}});
 // automatyczne sprawdzanie po wpisaniu poprawnego NIP / KRS
 // dane z rejestru starsze niż 24 h – sprawdź ponownie (np. umowa wczytana z historii albo karta otwarta od kilku dni)
@@ -2464,6 +2517,7 @@ setInterval(()=>{if(!$('regatt')||$('regatt').value!='tak'||typ()>3)return draw(
 // lista gotowości: ostrzeż, gdy czegoś z rejestrów brakuje
 setTimeout(()=>{const c0=window.__collect;if(!c0)return;window.__collect=function(){const r=c0.apply(this,arguments)||[];try{const md=window.__mode&&window.__mode(),pdk=document.body.dataset.pkdoc;if(['wyp','prot','bank'].includes(md)||md=='pickup'&&['aw','pt'].includes(pdk))return r;if($('regatt')&&$('regatt').value=='tak'&&typ()<=3){const n=nip(),P=(window.__regPick&&window.__regPick().pdfs)||{};
  if(nipOk(n)&&!REG.wl[n]&&!P.wl)r.push({lvl:'warn',msg:'Weryfikacja: brak białej listy VAT – kliknij „Sprawdź” w Załącznikach albo dołącz wydruk PDF',id:'regpdfb'});
+ issues().forEach(x=>r.push({lvl:'warn',msg:x.msg.replace(/<[^>]+>/g,''),id:x.id}));
  if(typ()==2&&krsNo()&&!REG.krs[krsNo()]&&!P.krs)r.push({lvl:'warn',msg:'Weryfikacja: brak odpisu KRS – kliknij „Pobierz” w Załącznikach albo dołącz odpis PDF',id:'regpdfb'})}}catch(e){}return r}},0);
 window.__regStatus=()=>({wl:ST.wl,krs:ST.krs,ceidg:ST.ceidg});
 draw()})();
@@ -4850,6 +4904,7 @@ const LOG=[
   'Aplikacja na telefonie: „Udostępnij” → „Generator DPD” – wydruk PDF z CEIDG/KRS albo formularz klienta (.docx) trafia prosto do generatora',
   'Dane z rejestru wczytują się same po wpisaniu pełnego, poprawnego numeru (NIP, KRS, REGON) – bez klikania „Pobierz z rejestru”',
   'CEIDG w aplikacji: po wpisaniu NIP działalności dane pobierają się z CEIDG przez własnego pośrednika (token zapisany tylko u pośrednika, nie w generatorze); w pliku HTML i bez internetu – wydruk PDF („Dodaj wydruk”)',
+  'Uwagi z rejestrów w panelu weryfikacji i na liście przed pobraniem: rachunek spoza białej listy, status VAT inny niż na białej liście, podmiot niezarejestrowany lub wykreślony z VAT, działalność wykreślona/zawieszona/nierozpoczęta (CEIDG), adres firmy inny niż w CEIDG, wspólnik spółki cywilnej, spółka w likwidacji/upadłości/restrukturyzacji (KRS)',
   'Spis sekcji (na szerokim ekranie, przy umowie najmu i umowie Pickup) ze statusem ✓ / ! / ✕ i przyciskiem „Zwiń gotowe” – zwinięta sekcja pokazuje w jednej linii wpisane dane, kliknięcie ją rozwija',
   'Menu „Więcej” → „Nadchodzące terminy”: skutki wypowiedzeń i rozwiązań, zwroty telefonów, demontaże, aneksy i waloryzacje ze wszystkich dokumentów w historii – z wczytaniem dokumentu i dodaniem do kalendarza',
   'Po pobraniu rozwiązania umowy Pickup – od razu link „Zwrot telefonu do … – dodaj przypomnienie do kalendarza”',
