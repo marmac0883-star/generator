@@ -1,0 +1,28 @@
+GENERATOR UMÓW DPD – wersja do zainstalowania na telefonie (PWA)
+
+CO TO JEST
+Folder z gotową stroną. Po wgraniu na serwer (HTTPS) otwierasz ją w Chrome na telefonie
+i instalujesz jak aplikację (ikona DPD, pełny ekran, działa też bez internetu po pierwszym otwarciu;
+wyszukiwanie w rejestrach i mapy wymagają internetu).
+
+WAŻNE – PRYWATNOŚĆ
+Plik index.html zawiera wzory umów DPD. Nie umieszczaj go na publicznych stronach
+(np. publiczne repozytorium). Użyj serwera firmowego lub strony chronionej hasłem.
+
+JAK WGRAĆ
+1. Skopiuj CAŁY folder (wszystkie pliki) na serwer WWW z HTTPS – np. do katalogu /generator-dpd/.
+   Wszystkie pliki muszą leżeć w jednym miejscu.
+2. Otwórz adres, np. https://twoja-firma.pl/generator-dpd/index.html
+
+JAK ZAINSTALOWAĆ NA ANDROIDZIE
+1. Otwórz adres w Chrome.
+2. Menu (trzy kropki) -> „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.
+3. Od teraz uruchamiasz generator z ikony „Generator DPD”.
+
+JAK ZAKTUALIZOWAĆ
+Podmień plik index.html na serwerze. W sw.js zmień numer w nazwie 'dpd-gen-v1' (np. na v2),
+aby telefony pobrały nową wersję.
+
+POBRANA UMOWA
+Plik .docx zapisuje się w Pobranych. Otwórz go w aplikacji Word lub Dokumenty Google;
+PDF zrobisz tam poleceniem „Zapisz jako PDF” / „Drukuj”.
