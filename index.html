@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-16";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-21";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -3469,9 +3469,10 @@ async function build(op={}){
   b+='<w:tbl><w:tblPr><w:tblW w:w="'+TW+'" w:type="dxa"/><w:tblInd w:w="567" w:type="dxa"/>'+NB+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="'+TW+'"/></w:tblGrid>'+ln+ln+ln+'</w:tbl>'}
  // podpisy
  b+=P(R('Osoby uczestniczące w '+(m?'montażu':'demontażu')+' automatu paczkowego, potwierdzające zgodność powyższych danych:',{b:1}),{bf:240,af:40,keep:1});
- const who=[['Kurier / instalator',g('pmK'),''],['Przedstawiciel DPD',g('pmP'),g('pmPs')],['Pracownik DLM',g('pmL'),'']];
- const cell=(role,nm,ti)=>'<w:p><w:pPr><w:spacing w:before="60" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(role,{sz:16,c:'595959'})+'</w:p>'
-  +'<w:p><w:pPr><w:spacing w:before="560" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('……………………………………')+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('podpis',{sz:14,c:'7F7F7F'})+'</w:p>'
+ const sgP=async k=>(!('date' in op)&&window.__sigPara)?await window.__sigPara(z,k):'';const sK=await sgP('pmK'),sL=await sgP('pmL');
+ const who=[['Kurier / instalator',g('pmK'),'',sK],['Przedstawiciel DPD',g('pmP'),g('pmPs'),''],['Pracownik DLM',g('pmL'),'',sL]];
+ const cell=(role,nm,ti,sg)=>'<w:p><w:pPr><w:spacing w:before="60" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(role,{sz:16,c:'595959'})+'</w:p>'
+  +(sg?sg+'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>':'<w:p><w:pPr><w:spacing w:before="560" w:after="0"/><w:jc w:val="center"/></w:pPr>')+R('……………………………………')+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('podpis',{sz:14,c:'7F7F7F'})+'</w:p>'
   +'<w:p><w:pPr><w:spacing w:before="80" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(nm||'imię i nazwisko: ……………………',{b:!!nm,sz:nm?18:16})+'</w:p>'+(ti?'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(ti,{sz:14})+'</w:p>':'');
  b+=TBL([3200,3200,3200],[who.map(w=>cell(...w))],{nb:1,top:1});
  x=x.replace(/(<w:body>)[\s\S]*?(<w:sectPr)/,'$1'+b+'$2');
@@ -3650,10 +3651,10 @@ async function build(kind,op={}){
   if(u)u.split(/\r?\n/).forEach(l=>{b+=P(R(l),{af:20,jc:'left'})});else{const ln='<w:tr><w:trPr><w:trHeight w:val="380"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="'+TW+'" w:type="dxa"/><w:tcBorders><w:bottom w:val="dotted" w:sz="6" w:color="7F7F7F"/></w:tcBorders></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc></w:tr>';b+='<w:tbl><w:tblPr><w:tblW w:w="'+TW+'" w:type="dxa"/><w:tblInd w:w="567" w:type="dxa"/>'+NB+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="'+TW+'"/></w:tblGrid>'+ln+ln+'</w:tbl>'}
   b+=P(R('Z chwilą podpisania protokołu Sprzęt wymieniony powyżej zostaje zwrócony DPD.'),{bf:140,af:60})}
  // podpisy
- const dpd=['DPD Polska sp. z o.o.',g('ptP'),g('ptPs')],ag=['w imieniu Agenta',g('ptA'),a.name||''];
+ const sA=(!('date' in op)&&window.__sigPara)?await window.__sigPara(z,'ptA'):'';const dpd=['DPD Polska sp. z o.o.',g('ptP'),g('ptPs'),''],ag=['w imieniu Agenta',g('ptA'),a.name||'',sA];
  const L=p?[['PRZEKAZUJĄCY',...dpd],['ODBIERAJĄCY',...ag]]:[['ZDAJĄCY',...ag],['ODBIERAJĄCY',...dpd]];
- const cell=(hd,sub,nm,ti)=>'<w:p><w:pPr><w:spacing w:before="40" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(hd,{b:1,sz:18})+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(sub,{sz:16,c:'595959'})+'</w:p>'
-  +'<w:p><w:pPr><w:spacing w:before="600" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('……………………………………………')+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('podpis',{sz:14,c:'7F7F7F'})+'</w:p>'
+ const cell=(hd,sub,nm,ti,sg)=>'<w:p><w:pPr><w:spacing w:before="40" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(hd,{b:1,sz:18})+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(sub,{sz:16,c:'595959'})+'</w:p>'
+  +(sg?sg+'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>':'<w:p><w:pPr><w:spacing w:before="600" w:after="0"/><w:jc w:val="center"/></w:pPr>')+R('……………………………………………')+'</w:p><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('podpis',{sz:14,c:'7F7F7F'})+'</w:p>'
   +'<w:p><w:pPr><w:spacing w:before="80" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(nm||'imię i nazwisko: ……………………',{b:!!nm,sz:nm?18:16})+'</w:p>'+(ti?'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R(ti,{sz:14})+'</w:p>':'')
   +'<w:p><w:pPr><w:spacing w:before="60" w:after="0"/><w:jc w:val="center"/></w:pPr>'+R('Potwierdzam zgodność powyższych danych.',{sz:14,c:'595959'})+'</w:p>';
  b+=P('',{bf:200,af:0});b+=TBL([4800,4800],[L.map(w=>cell(...w))],{nb:1,top:1});
@@ -3685,6 +3686,215 @@ if(window.__collect){const c0=window.__collect;window.__collect=function(){let r
 // nazwy w historii / nawigacji
 const sync=()=>{const on=pd.value=='pt'&&window.__mode&&window.__mode()=='pickup';const h=document.querySelector('header h1');if(on&&h&&!/zdania telefonu/.test(h.textContent)){h.textContent='Protokół przekazania / zdania telefonu – Punkt DPD Pickup';const pp=document.querySelector('header .hin p');if(pp)pp.textContent='Protokół przekazania telefonu Agentowi albo jego zdania (zwrotu) – na papierze firmowym. Dane Agenta i punktu z formularza; IMEI, numery seryjne i SIM z Twojej listy telefonów.'}
  };setInterval(sync,600);
+})();
+</script><script>;(()=>{ // Podpis na ekranie (palcem / rysikiem) dla drugiej strony protokołu: kurier/instalator i pracownik DLM (montaż/demontaż), osoba w imieniu Agenta (telefon)
+const $=id=>document.getElementById(id);
+const SIG={};window.__sigs=SIG; // tylko w pamięci – nie trafia do wersji roboczych, historii ani kopii
+const ROLE={pmK:'Kurier / instalator',pmL:'Pracownik DLM',ptA:'Osoba w imieniu Agenta'};
+const st=document.createElement('style');st.textContent=`
+.sglb{position:relative}.sglb input{padding-right:132px!important}
+.sgrow{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:6px;font-weight:400}
+.sgrow .sb{width:auto;min-height:0;padding:5px 11px;font-size:12.5px;line-height:1.2}
+.sgrow .sgi{display:flex;align-items:center;gap:6px;cursor:pointer;background:#fff;border:1px solid var(--l,#e3e3e3);border-radius:8px;padding:1px 4px 1px 6px;height:30px}
+.sgrow .sgi img{height:26px;max-width:72px;object-fit:contain}
+.sgrow .sgi span{font-size:12px;color:#555;padding-right:4px}
+#sgm{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#sgm .sgc{background:var(--c,#fff);color:var(--t,#222);border-radius:16px;width:min(760px,100%);padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+#sgm .sgt{font-weight:700;font-size:16px}#sgm .sgs{font-size:13px;color:var(--mut,#777);margin-top:-6px}
+#sgm .sgw{position:relative;background:#fff;border:1px solid var(--l,#ddd);border-radius:12px;overflow:hidden;height:min(260px,42vh)}
+#sgm canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#sgm .sgl{position:absolute;left:8%;right:8%;bottom:26%;border-bottom:1.5px dashed #b9b9b9;pointer-events:none}
+#sgm .sgh{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:12.5px;color:#9a9a9a;pointer-events:none}
+#sgm .sgb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#sgm .sgb button{width:auto;min-height:0;padding:10px 18px}
+#sgm .sgb .sgx,#sgm .sgb .sgd{margin-right:auto}#sgm .sgb .sgd+.sgx{margin-right:0}
+#sgm .sgb .sgy{background:var(--red,#dc0032);color:#fff;border-color:transparent}
+#sgm .sgb .sgy:disabled{opacity:.45}
+@media (max-width:600px){#sgm{padding:0;align-items:stretch}#sgm .sgc{border-radius:0;justify-content:center}#sgm .sgw{height:52vh}#sgm .sgb{flex-wrap:nowrap}#sgm .sgb button{flex:1;padding:12px 6px;margin:0!important;white-space:nowrap}#sgm .sgq{display:none}}`;
+document.head.appendChild(st);
+function row(id){const inp=$(id);if(!inp)return;const lb=inp.closest('label');if(!lb||lb.querySelector('.sgrow'))return;
+ lb.classList.add('sglb');const r=document.createElement('div');r.className='sgrow';r.dataset.k=id;lb.appendChild(r);paint(id)}
+function paint(id){const r=document.querySelector('.sgrow[data-k='+id+']');if(!r)return;const s=SIG[id];
+ r.innerHTML=s?'<span class="sgi" title="Zmień podpis"><img alt="podpis" src="'+s.url+'"><span>Zmień</span></span>':'<button type="button" class="sb">Podpisz na ekranie</button>';
+ const b=r.firstElementChild;b.onclick=e=>{e.preventDefault();e.stopPropagation();pad(id)}}
+function pad(id){const old=$('sgm');if(old)old.remove();
+ const nm=String(($(id)||{}).value||'').trim();
+ const m=document.createElement('div');m.id='sgm';m.innerHTML='<div class="sgc" role="dialog" aria-modal="true"><div class="sgt">Podpis – '+ROLE[id]+'</div><div class="sgs">'+(nm?nm.replace(/</g,'&lt;')+' · ':'')+'podpis trafi do protokołu nad linią „podpis”</div><div class="sgw"><canvas></canvas><div class="sgl"></div><div class="sgh">Podpisz palcem lub rysikiem</div></div><div class="sgb">'+(SIG[id]?'<button type="button" class="sb sgd">Usuń<span class="sgq"> podpis</span></button>':'')+'<button type="button" class="sb sgx">Wyczyść</button><button type="button" class="sb sgn">Anuluj</button><button type="button" class="sb sgy" disabled>Zatwierdź<span class="sgq"> podpis</span></button></div></div>';
+ document.body.appendChild(m);
+ const cv=m.querySelector('canvas'),ctx=cv.getContext('2d'),ok=m.querySelector('.sgy'),hint=m.querySelector('.sgh');
+ let dpr=1,box=null,last=null,drawn=false,strokes=[];
+ const fit=()=>{const r=cv.getBoundingClientRect();dpr=Math.max(1,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);redraw()};
+ const pen=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14307a';ctx.fillStyle='#14307a'};
+ const seg=(a,b)=>{const w=Math.max(1.4,Math.min(3.2,2.6-(Math.hypot(b.x-a.x,b.y-a.y)/18)));ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ const dot=p=>{ctx.beginPath();ctx.arc(p.x,p.y,1.4,0,7);ctx.fill()};
+ const redraw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);pen();strokes.forEach(s=>{if(s.length==1)dot(s[0]);for(let i=1;i<s.length;i++)seg(s[i-1],s[i])})};
+ const P=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ const grow=p=>{box=box?{x0:Math.min(box.x0,p.x),y0:Math.min(box.y0,p.y),x1:Math.max(box.x1,p.x),y1:Math.max(box.y1,p.y)}:{x0:p.x,y0:p.y,x1:p.x,y1:p.y}};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);last=P(e);strokes.push([last]);grow(last);pen();dot(last)});
+ cv.addEventListener('pointermove',e=>{if(!last)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];(ev.length?ev:[e]).forEach(q=>{const p=P(q);seg(last,p);last=p;strokes[strokes.length-1].push(p);grow(p)});
+  if(!drawn&&box&&(box.x1-box.x0>12||box.y1-box.y0>12)){drawn=true;ok.disabled=false;hint.style.display='none'}});
+ const up=()=>{last=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ const close=()=>{window.removeEventListener('resize',fit);m.remove()};
+ m.querySelector('.sgx').onclick=()=>{strokes=[];box=null;drawn=false;ok.disabled=true;hint.style.display='';redraw()};
+ m.querySelector('.sgn').onclick=close;const dl=m.querySelector('.sgd');if(dl)dl.onclick=()=>{delete SIG[id];paint(id);close()};m.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+ ok.onclick=()=>{if(!box)return;const pad=8,x0=Math.max(0,box.x0-pad),y0=Math.max(0,box.y0-pad),x1=Math.min(cv.width/dpr,box.x1+pad),y1=Math.min(cv.height/dpr,box.y1+pad);
+  const S=2,o=document.createElement('canvas');o.width=Math.max(1,Math.round((x1-x0)*S));o.height=Math.max(1,Math.round((y1-y0)*S));const c=o.getContext('2d');
+  c.drawImage(cv,x0*dpr,y0*dpr,(x1-x0)*dpr,(y1-y0)*dpr,0,0,o.width,o.height);
+  const url=o.toDataURL('image/png');const bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  SIG[id]={url,png:u8,w:x1-x0,h:y1-y0};paint(id);close()};
+ window.addEventListener('resize',fit);requestAnimationFrame(fit);ok.focus()}
+/* wstawienie do .docx – zwraca akapit z obrazem podpisu albo '' */
+let nid=0;
+window.__sigPara=async function(z,id){const s=SIG[id];if(!s||!z)return '';
+ const n=++nid,file='word/media/podpis_'+id+'_'+n+'.png',rid='rIdSig'+id+n;z.file(file,s.png);
+ const rp='word/_rels/document.xml.rels';let rel=await z.file(rp).async('string');
+ if(rel.indexOf('Id="'+rid+'"')<0)rel=rel.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/podpis_'+id+'_'+n+'.png"/></Relationships>');z.file(rp,rel);
+ const ct='[Content_Types].xml';let c=await z.file(ct).async('string');if(!/Extension="png"/i.test(c)){c=c.replace('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">','$&<Default Extension="png" ContentType="image/png"/>');z.file(ct,c)}
+ const E=360000,maxW=4.4*E,maxH=1.5*E;let w=s.w*9525,h=s.h*9525;const k=Math.min(1,maxW/w,maxH/h);w=Math.round(w*k);h=Math.round(h*k);
+ const A='http://schemas.openxmlformats.org/drawingml/2006/main',PIC='http://schemas.openxmlformats.org/drawingml/2006/picture';
+ return '<w:p><w:pPr><w:spacing w:before="80" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+w+'" cy="'+h+'"/><wp:docPr id="'+(9100+n)+'" name="Podpis '+n+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="'+A+'" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="'+A+'"><a:graphicData uri="'+PIC+'"><pic:pic xmlns:pic="'+PIC+'"><pic:nvPicPr><pic:cNvPr id="0" name="podpis.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'};
+window.__sigHas=id=>!!SIG[id];
+['pmK','pmL','ptA'].forEach(row);
+// po „Wyczyść formularz” / wczytaniu wersji roboczej podpisy znikają razem z danymi
+const clr=()=>{Object.keys(SIG).forEach(k=>delete SIG[k]);Object.keys(ROLE).forEach(paint)};window.__sigClear=clr;
+if(window.__draftClear){const d0=window.__draftClear;window.__draftClear=function(){clr();return d0.apply(this,arguments)}}
+// kontrola przed pobraniem: podpis bez imienia i nazwiska
+if(window.__collect){const c0=window.__collect;window.__collect=function(){const r=c0.apply(this,arguments);const md=window.__mode&&window.__mode();
+ const ids=md=='prot'?['pmK','pmL']:(md=='pickup'&&$('pkDoc')&&$('pkDoc').value=='pt')?['ptA']:[];
+ ids.forEach(id=>{if(SIG[id]&&!String(($(id)||{}).value||'').trim())r.push({lvl:'warn',msg:'Jest podpis na ekranie, ale brak imienia i nazwiska: '+ROLE[id],id})});return r}}
+})();
+</script><script>;(()=>{ // „Wczytaj ze zdjęcia / aparatu”: OCR w przeglądarce (Tesseract) → NIP / KRS / REGON → dane z rejestrów; skan IMEI z kodu kreskowego
+const $=id=>document.getElementById(id);
+const TJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+/* ---------- rozpoznawanie numerów w tekście ---------- */
+const W=(d,w)=>w.reduce((t,x,i)=>t+x*d[i],0);
+const okNIP=n=>{if(!/^\d{10}$/.test(n)||/^0{3}/.test(n))return false;const d=[...n].map(Number),s=W(d,[6,5,7,2,3,4,5,6,7])%11;return s!=10&&s==d[9]};
+const okREG=n=>{const d=[...n].map(Number);if(n.length==9)return !/^0+$/.test(n)&&W(d,[8,9,2,3,4,5,6,7])%11%10==d[8];if(n.length==14)return W(d,[2,4,8,5,0,9,7,3,6,1,2,4,8])%11%10==d[13];return false};
+const okIMEI=n=>{if(!/^\d{15}$/.test(n))return false;let s=0;for(let i=0;i<15;i++){let v=+n[i];if(i%2){v*=2;if(v>9)v-=9}s+=v}return s%10==0};
+// litery mylone z cyframi – tylko wewnątrz ciągów, które i tak wyglądają na numer
+const FIX={O:'0',o:'0',Q:'0',D:'0','°':'0',I:'1',l:'1','|':'1','!':'1',i:'1',L:'1',Z:'2',z:'2',S:'5',s:'5',B:'8',G:'6',b:'6',g:'9',q:'9',T:'7'};
+const digitize=t=>t.replace(/(?<![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])[0-9OoQDIl|!iLZzSsBGbgqT°]+(?:[ \-–.‐]?[0-9OoQDIl|!iLZzSsBGbgqT°]+)*(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g,m=>{const dn=(m.match(/\d/g)||[]).length;return dn>=Math.max(3,m.replace(/[ \-–.‐]/g,'').length*0.55)?m.replace(/[OoQDIl|!iLZzSsBGbgqT°]/g,c=>FIX[c]):m});
+function numbers(text){
+ const raw=String(text||''),t=digitize(raw),out={nip:[],krs:[],regon:[]},add=(k,v,lab)=>{const e=out[k].find(x=>x.v==v);if(e){e.lab=e.lab||lab}else out[k].push({v,lab})};
+ // ciągi cyfr z separatorami (spacje, myślniki, kropki)
+ const re=/\d(?:[ \-–.‐]{0,2}\d){7,16}/g;let m;
+ while((m=re.exec(t))){const s=m[0],d=s.replace(/\D/g,''),before=t.slice(Math.max(0,m.index-24),m.index).toUpperCase().replace(/\s+/g,' ');
+  const at=re=>{let x,i=-1;const g=new RegExp(re.source,'g');while((x=g.exec(before)))i=x.index;return i};const iN=at(/N\s*[I1L|!]\s*P|VAT|PL\s*$/),iK=at(/KRS/),iR=at(/REG[O0]N|RE6ON/),mx=Math.max(iN,iK,iR);const labN=mx>=0&&iN==mx,labK=mx>=0&&iK==mx,labR=mx>=0&&iR==mx;
+  const win=(len,f)=>{for(let i=0;i+len<=d.length;i++){const w=d.slice(i,i+len);if(f(w))return w}return ''};
+  if(labK&&/^\d{10}$/.test(d))add('krs',d,1);
+  else if(d.length==10&&/^000/.test(d))add('krs',d,labK);
+  const n=d.length==10&&okNIP(d)?d:(d.length>10?win(10,okNIP):'');if(n&&!(labK&&n==d)&&!(labR&&d.length>=14))add('nip',n,labN);
+  const r=(d.length==14&&okREG(d))?d:(d.length==9&&okREG(d))?d:(labR?win(14,okREG)||win(9,okREG):'');if(r&&r!==n)add('regon',r,labR)}
+ const sort=a=>a.sort((x,y)=>(y.lab?1:0)-(x.lab?1:0));sort(out.nip);sort(out.krs);sort(out.regon);
+ // nie pomyl NIP-u z REGON-em o długości 9 w środku 10-cyfrowego NIP-u
+ out.regon=out.regon.filter(r=>!out.nip.some(n=>n.v.includes(r.v)&&!r.lab));
+ return out}
+window.__ocrNumbers=numbers;window.__okIMEI=okIMEI;
+/* ---------- obraz ---------- */
+async function toCanvas(file,max=2000){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ const w0=bmp.width,h0=bmp.height,k=Math.min(1,max/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.round(w0*k);c.height=Math.round(h0*k);
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,c.width,c.height);
+ // skala szarości + rozciągnięcie kontrastu (pieczątki bywają blade, często niebieskie lub fioletowe)
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data;let lo=255,hi=0;const g=new Uint8ClampedArray(d.length/4);
+ for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.min(d[i],d[i+1],d[i+2])*0.5+(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])*0.5;g[j]=v}
+ const hist=new Uint32Array(256);g.forEach(v=>hist[v|0]++);let acc=0,n=g.length;for(let v=0;v<256;v++){acc+=hist[v];if(acc>n*0.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*0.02){hi=v;break}}
+ const sp=Math.max(30,hi-lo);for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-lo)*255/sp));d[i]=d[i+1]=d[i+2]=v}
+ x.putImageData(im,0,0);return c}
+/* ---------- Tesseract ---------- */
+let worker=null,idle=0;
+const loadLib=()=>window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=TJS;s.onload=res;s.onerror=()=>rej(Error('lib'));document.head.appendChild(s)});
+async function ocr(canvas,mode,prog){
+ await loadLib();
+ if(!worker){prog('Pobieram moduł rozpoznawania tekstu (jednorazowo, ok. 10 MB)…');worker=await Tesseract.createWorker('pol',1,{logger:m=>{if(m.status=='recognizing text')prog('Rozpoznaję tekst… '+Math.round((m.progress||0)*100)+'%');else if(/load|download/i.test(m.status||''))prog('Pobieram moduł rozpoznawania tekstu… '+(m.progress?Math.round(m.progress*100)+'%':''))}})}
+ clearTimeout(idle);idle=setTimeout(()=>{try{worker.terminate()}catch(e){}worker=null},180000);
+ await worker.setParameters(mode=='digits'?{tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:{tessedit_pageseg_mode:'3',tessedit_char_whitelist:''});
+ const r=await worker.recognize(canvas);return (r&&r.data&&r.data.text)||''}
+/* ---------- interfejs ---------- */
+const st=document.createElement('style');st.textContent=`
+#ocrb{font:inherit;font-weight:600;font-size:13.5px;min-height:46px;padding:8px 10px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;box-sizing:border-box}
+#ocrb svg{width:18px;height:18px;flex:none}
+#ocm{position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+#ocm .occ{background:var(--c,#fff);color:var(--t,#222);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+#ocm .oct{font-weight:700;font-size:16px}#ocm .ocs{font-size:13.5px;color:var(--mut,#666);line-height:1.45}
+#ocm .ocb{display:flex;gap:8px;flex-wrap:wrap}#ocm .ocb .sb{flex:1;min-width:140px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+#ocm svg{width:22px;height:22px;flex:none}
+#ocm .ocb .pri{background:var(--red,#dc0032);color:#fff;border-color:transparent}
+#ocm .ocimg{max-height:150px;max-width:100%;object-fit:contain;border-radius:10px;border:1px solid var(--l,#e3e3e3);align-self:center}
+#ocm .ocp{display:flex;align-items:center;gap:10px;font-size:14px}#ocm .ocsp{width:18px;height:18px;border:2.5px solid var(--l,#ddd);border-top-color:var(--red,#dc0032);border-radius:50%;animation:ocr 0.8s linear infinite;flex:none}
+@keyframes ocr{to{transform:rotate(360deg)}}
+#ocm .ocl{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+#ocm .oci{border:1px solid var(--l,#e3e3e3);border-radius:10px;padding:8px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+#ocm .oci .ocx{display:flex;gap:6px;flex-wrap:wrap}#ocm .oci .sb{width:auto;min-height:0;padding:5px 10px;font-size:12.5px}
+#ocm .oci.used{opacity:.55}
+.imsc{position:absolute;right:6px;bottom:6px;width:34px;height:34px;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:9px}
+.imsc svg{width:18px;height:18px}.imlb{position:relative}.imlb input{padding-right:46px!important}`;
+document.head.appendChild(st);
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const GAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+const touch=()=>matchMedia('(pointer:coarse)').matches;
+function pick(cam){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.capture='environment';i.style.display='none';document.body.appendChild(i);
+ i.onchange=()=>{const f=i.files&&i.files[0];i.remove();res(f||null)};i.addEventListener('cancel',()=>{i.remove();res(null)});i.click()})}
+function modal(html){let m=$('ocm');if(!m){m=document.createElement('div');m.id='ocm';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()})}m.innerHTML='<div class="occ" role="dialog" aria-modal="true">'+html+'</div>';return m}
+const close=()=>{const m=$('ocm');if(m)m.remove()};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chooser(){if(!touch()){go(false);return}
+ const m=modal('<div class="oct">Wczytaj ze zdjęcia</div><div class="ocs">Zrób zdjęcie pieczątki, wydruku z CEIDG lub KRS, faktury albo kartki z numerem NIP. Generator odczyta numer i pobierze dane z rejestru.</div><div class="ocb"><button type="button" class="sb pri" data-c="1">'+CAM+'Zrób zdjęcie</button><button type="button" class="sb" data-c="0">'+GAL+'Wybierz z galerii</button></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();go(b.dataset.c=='1')});m.querySelector('[data-x]').onclick=close}
+const fmt=(k,v)=>k=='nip'?v.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1-$2-$3-$4'):v;
+async function go(cam,file){file=file||await pick(cam);if(!file)return;
+ const url=URL.createObjectURL(file);let busy=true;
+ const m=modal('<div class="oct">Odczytuję zdjęcie</div><img class="ocimg" src="'+url+'" alt=""><div class="ocp"><span class="ocsp"></span><span class="ocpt">Przygotowuję zdjęcie…</span></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
+ m.querySelector('[data-x]').onclick=()=>{busy=false;close()};const prog=t=>{const e=m.querySelector('.ocpt');if(e)e.textContent=t};
+ let text='',nums=null;
+ try{const c=await toCanvas(file);if(!busy)return;text=await ocr(c,'full',prog);nums=numbers(text);
+  if(busy&&!nums.nip.length&&!nums.krs.length&&!nums.regon.length){prog('Szukam samych cyfr (np. numer napisany ręcznie)…');const t2=await ocr(c,'digits',prog);const n2=numbers(t2);if(n2.nip.length||n2.krs.length||n2.regon.length){nums=n2;text=text+'\n'+t2}}}
+ catch(e){console.error(e);if(!busy)return;
+  modal('<div class="oct">Nie udało się uruchomić rozpoznawania tekstu</div><div class="ocs">'+(e&&e.message=='lib'?'Moduł rozpoznawania tekstu pobiera się z internetu przy pierwszym użyciu – sprawdź połączenie (sieć firmowa może go blokować) i spróbuj ponownie.':'Spróbuj ponownie albo wybierz inne zdjęcie.')+'</div><div class="ocb"><button type="button" class="sb" data-x>Zamknij</button></div>').querySelector('[data-x]').onclick=close;return}
+ if(!busy)return;
+ const T=$('type')?$('type').selectedIndex:0;
+ const pickK=nums.krs.length&&(T==2||!nums.nip.length)?'krs':nums.nip.length?'nip':nums.krs.length?'krs':nums.regon.length?'regon':'';
+ if(pickK){const v=nums[pickK][0].v;close();apply(pickK,v,nums);return}
+ lines(text,url)}
+function apply(k,v,nums){const q=$('q'),qk=$('qk'),qb=$('qb');if(!q||!qk||!qb)return;
+ if(k=='krs'&&$('type')&&$('type').selectedIndex!=2){$('type').selectedIndex=2;$('type').dispatchEvent(new Event('change',{bubbles:true}))}
+ qk.value=k.toUpperCase();qk.dispatchEvent(new Event('change',{bubbles:true}));q.value=fmt(k,v);
+ const other=['nip','krs','regon'].filter(x=>x!=k&&nums[x]&&nums[x].length).map(x=>x.toUpperCase()+' '+fmt(x,nums[x][0].v));
+ setTimeout(()=>{qb.click();const qm=$('qm');const note='Ze zdjęcia odczytano '+k.toUpperCase()+' '+fmt(k,v)+(other.length?' (oraz '+other.join(', ')+')':'')+' – sprawdź, czy to właściwy podmiot.';
+  const put=()=>{if(qm&&!qm.textContent.includes('Ze zdjęcia odczytano'))qm.insertAdjacentHTML('afterbegin','<div class="ocnote" style="font-size:13px;color:var(--mut);margin-bottom:4px">'+esc(note)+'</div>')};put();setTimeout(put,1500);setTimeout(put,4000)},50);
+ q.scrollIntoView({behavior:'smooth',block:'center'})}
+// gdy brak numeru: linie tekstu do przypisania polom
+function targets(){const T=$('type')?$('type').selectedIndex:0;return [
+ {n:'Nazwa',f:[['jfirm'],['scname'],['hname'],[],['oname']][T]||[]},{n:'Ulica',f:[['jfstreet'],['scstreet'],['hstreet'],['wstreet'],['ostreet']][T]||[]},
+ {n:'Kod i miasto',f:[['jfzip','jfcity'],['sczip','sccity'],['hzip','hcity'],['wzip','wcity'],['ozip','ocity']][T]||[],zc:1}]}
+function lines(text,url){const L=String(text).split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=3&&/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]{2}/.test(s)).slice(0,25);
+ const tg=targets().filter(t=>t.f.length);
+ const m=modal('<div class="oct">Nie znalazłem NIP, KRS ani REGON</div><img class="ocimg" src="'+url+'" alt=""><div class="ocs">'+(L.length?'Odczytany tekst – stuknij, do którego pola ma trafić linia. Możesz też zrobić wyraźniejsze zdjęcie (z bliska, prosto, dobre światło).':'Na zdjęciu nie udało się odczytać tekstu. Zrób zdjęcie z bliska, prosto i przy dobrym świetle.')+'</div>'
+  +(L.length?'<div class="ocl">'+L.map((s,i)=>'<div class="oci" data-i="'+i+'"><span>'+esc(s)+'</span><span class="ocx">'+tg.map((t,j)=>'<button type="button" class="sb" data-j="'+j+'">'+t.n+'</button>').join('')+'</span></div>').join('')+'</div>':'')
+  +'<div class="ocb"><button type="button" class="sb" data-r>'+CAM+'Inne zdjęcie</button><button type="button" class="sb pri" data-x>Gotowe</button></div>');
+ m.querySelectorAll('.oci .sb').forEach(b=>b.onclick=()=>{const row=b.closest('.oci'),s=L[+row.dataset.i],t=tg[+b.dataset.j];const set=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};
+  if(t.zc){const z=s.match(/\b\d{2}\s?-\s?\d{3}\b/);if(z){set(t.f[0],z[0].replace(/\s/g,''));set(t.f[1],s.replace(z[0],'').replace(/^[\s,.-]+|[\s,.-]+$/g,''))}else set(t.f[1],s)}
+  else set(t.f[0],t.n=='Ulica'?s.replace(/^ul\.?\s*/i,'ul. ').replace(/^(?!ul\.|al\.|pl\.|os\.)/i,''):s);row.classList.add('used')});
+ m.querySelector('[data-r]').onclick=()=>{close();chooser()};m.querySelector('[data-x]').onclick=close}
+// przycisk przy polu „NIP, KRS lub REGON”
+const qb=$('qb');if(qb){const b=document.createElement('button');b.type='button';b.id='ocrb';b.className='sb';b.innerHTML=CAM+'<span>Wczytaj ze zdjęcia / aparatu</span>';b.title='Zdjęcie pieczątki, wydruku z CEIDG/KRS, faktury lub kartki z NIP – numer odczyta się sam, a dane pobiorą z rejestru';
+ const pr=$('qpair');(pr||qb).after(b);b.onclick=chooser}
+window.__ocrGo=go;
+/* ---------- skan IMEI z kodu kreskowego (Android: wbudowany czytnik; inaczej OCR cyfr) ---------- */
+async function scanIMEI(){const f=await pick(true);if(!f)return '';
+ const m=modal('<div class="oct">Odczytuję IMEI</div><div class="ocp"><span class="ocsp"></span><span class="ocpt">Szukam kodu kreskowego…</span></div>');const prog=t=>{const e=m.querySelector('.ocpt');if(e)e.textContent=t};
+ let found=[];try{if('BarcodeDetector' in window){const bd=new BarcodeDetector();const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const r=await bd.detect(bmp);r.forEach(x=>{const d=String(x.rawValue||'').replace(/\D/g,'');for(let i=0;i+15<=d.length;i++){const w=d.slice(i,i+15);if(okIMEI(w)&&!found.includes(w))found.push(w)}})}
+  if(!found.length){const c=await toCanvas(f,2400);const t=await ocr(c,'digits',prog);const d=t.replace(/[^\d\n]/g,' ');(d.match(/\d{15}/g)||[]).forEach(w=>{if(okIMEI(w)&&!found.includes(w))found.push(w)});
+   if(!found.length){const all=d.replace(/\s/g,'');for(let i=0;i+15<=all.length;i++){const w=all.slice(i,i+15);if(okIMEI(w)&&!found.includes(w)){found.push(w);i+=14}}}}}
+ catch(e){console.error(e)}
+ if(!found.length){modal('<div class="oct">Nie znalazłem numeru IMEI</div><div class="ocs">Zrób zdjęcie kodu kreskowego z napisem IMEI z bliska i prosto – na pudełku, pod baterią albo na ekranie po wpisaniu *#06#.</div><div class="ocb"><button type="button" class="sb" data-x>Zamknij</button></div>').querySelector('[data-x]').onclick=close;return ''}
+ if(found.length==1){close();return found[0]}
+ return await new Promise(res=>{const mm=modal('<div class="oct">Znaleziono kilka numerów IMEI</div><div class="ocs">Telefon na dwie karty SIM ma dwa numery – wybierz właściwy (zwykle IMEI 1).</div><div class="ocb" style="flex-direction:column">'+found.map(v=>'<button type="button" class="sb" data-v="'+v+'">'+v+'</button>').join('')+'</div>');mm.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{close();res(b.dataset.v)})})}
+function imeiBtn(inp){if(!inp||inp.dataset.imsc)return;const lb=inp.closest('label');if(!lb)return;inp.dataset.imsc=1;lb.classList.add('imlb');
+ const b=document.createElement('button');b.type='button';b.className='sb imsc';b.title='Zeskanuj IMEI aparatem (kod kreskowy)';b.innerHTML=CAM;lb.appendChild(b);
+ b.onclick=async e=>{e.preventDefault();e.stopPropagation();const v=await scanIMEI();if(v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}}
+const scanAll=()=>{imeiBtn($('pkWI'));document.querySelectorAll('input[data-pt=imei]').forEach(imeiBtn)};scanAll();
+new MutationObserver(scanAll).observe(document.body,{childList:true,subtree:true});
+window.__scanIMEI=scanIMEI;
 })();
 </script><script>/* Własna komparycja Wynajmującego (wklejona od klienta) – umowa i aneks na automaty */
 (()=>{
@@ -4915,6 +5125,9 @@ const LOG=[
   'Aplikacja na telefonie: „Udostępnij” → „Generator DPD” – wydruk PDF z CEIDG/KRS albo formularz klienta (.docx) trafia prosto do generatora',
   'Dane z rejestru wczytują się same po wpisaniu pełnego, poprawnego numeru (NIP, KRS, REGON) – bez klikania „Pobierz z rejestru”',
   'CEIDG w aplikacji: po wpisaniu NIP działalności dane pobierają się z CEIDG przez własnego pośrednika (token zapisany tylko u pośrednika, nie w generatorze); w pliku HTML i bez internetu – wydruk PDF („Dodaj wydruk”)',
+  'Wczytaj ze zdjęcia / aparatu: zdjęcie pieczątki, wydruku z CEIDG/KRS, faktury albo kartki z NIP – numer odczytuje się sam (sprawdzana cyfra kontrolna), a dane pobierają się z rejestru; bez numeru – odczytane linie można wstawić do pól. Zdjęcie nie opuszcza urządzenia',
+  'Skan IMEI aparatem (ikona aparatu w polu IMEI) – kod kreskowy z pudełka, spod baterii albo z ekranu *#06#',
+  'Podpis na ekranie (palcem lub rysikiem) w protokołach montażu/demontażu automatu (kurier/instalator, pracownik DLM) i przekazania/zdania telefonu (osoba w imieniu Agenta) – podpis trafia do pliku Word nad linią „podpis”',
   'Szukaj w historii: lupa w nagłówku albo Ctrl+K – po Pudo ID, NIP, nazwisku, firmie lub adresie',
   'Statusy dokumentów w Historii (przygotowany / wysłany / podpisany / archiwum); „wysłany” ustawia się sam po wysłaniu mailem, a po 10 dniach bez podpisu przypomnienie w „Nadchodzących terminach”',
   'Samouczek krok po kroku dla nowej osoby (też w pomocy „?”)',
