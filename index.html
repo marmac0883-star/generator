@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-21";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-23";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -3800,6 +3800,54 @@ async function toCanvas(file,max=2000){let bmp;try{bmp=await createImageBitmap(f
  const hist=new Uint32Array(256);g.forEach(v=>hist[v|0]++);let acc=0,n=g.length;for(let v=0;v<256;v++){acc+=hist[v];if(acc>n*0.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*0.02){hi=v;break}}
  const sp=Math.max(30,hi-lo);for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-lo)*255/sp));d[i]=d[i+1]=d[i+2]=v}
  x.putImageData(im,0,0);return c}
+async function loadRaw(file,max=3200){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}
+function prep(src,r){r=r||{x:0,y:0,w:src.width,h:src.height};const L=Math.max(r.w,r.h),k=Math.max(0.3,Math.min(2.5,(L<1400?1600:Math.min(L,2000))/L));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*k));c.height=Math.max(1,Math.round(r.h*k));const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,g=new Float32Array(d.length/4),hist=new Uint32Array(256);
+ for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.min(d[i],d[i+1],d[i+2])*0.5+(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])*0.5;g[j]=v;hist[v|0]++}
+ let lo=0,hi=255,acc=0;const n=g.length;for(let v=0;v<256;v++){acc+=hist[v];if(acc>n*0.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*0.03){hi=v;break}}
+ const sp=Math.max(30,hi-lo);for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-lo)*255/sp));d[i]=d[i+1]=d[i+2]=v}
+ x.putImageData(im,0,0);return c}
+/* ---------- ramka: aparat na żywo i kadrowanie zdjęcia ---------- */
+const KINDS=[{k:'stamp',n:'Pieczątka',a:2.2,h:'Zmieść pieczątkę w ramce'},{k:'doc',n:'Wydruk / kartka',a:0.72,h:'Zmieść fragment z NIP lub KRS w ramce'},{k:'num',n:'Sam numer',a:4.6,h:'Zmieść sam numer w ramce – np. napisany ręcznie'}];
+let lastKind='stamp';
+const kindOf=k=>KINDS.find(x=>x.k==k)||KINDS[0];
+function frameIn(cw,ch,a){let w=cw*0.88,h=w/a;if(h>ch*0.62){h=ch*0.62;w=h*a}return{x:(cw-w)/2,y:(ch-h)/2,w,h}}
+const chipsHTML=k=>'<div class="occhips">'+KINDS.map(o=>'<button type="button" data-k="'+o.k+'"'+(o.k==k?' class="on"':'')+'>'+o.n+'</button>').join('')+'</div>';
+function liveCam(){return new Promise(async res=>{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){res('fallback');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}},audio:false})}catch(e){res(e&&e.name=='NotAllowedError'?'denied':'fallback');return}
+ const v=document.createElement('div');v.id='ocv';v.innerHTML='<video playsinline muted autoplay></video><div class="ocfr"><i></i><i></i><i></i><i></i></div><div class="octop"><button type="button" class="ocxb" aria-label="Zamknij">✕</button><span class="ochint"></span></div><div class="ocbot">'+chipsHTML(lastKind)+'<div class="ocrow"><button type="button" class="ocgal">'+GAL+'<span>Galeria</span></button><button type="button" class="ocsh" aria-label="Zrób zdjęcie"></button><span class="ocsp2"></span></div></div>';
+ document.body.appendChild(v);const vid=v.querySelector('video'),fr=v.querySelector('.ocfr'),hint=v.querySelector('.ochint');vid.srcObject=stream;
+ let kind=lastKind,F=null;const lay=()=>{const r=v.getBoundingClientRect(),bot=v.querySelector('.ocbot').offsetHeight,top=v.querySelector('.octop').offsetHeight;const area={w:r.width,h:r.height-bot-top};const f=frameIn(area.w,area.h,kindOf(kind).a);F={x:f.x,y:f.y+top,w:f.w,h:f.h};Object.assign(fr.style,{left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px'});hint.textContent=kindOf(kind).h};
+ const stop=()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(e){}window.removeEventListener('resize',lay);v.remove()};
+ v.querySelectorAll('.occhips button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;lastKind=kind;v.querySelectorAll('.occhips button').forEach(x=>x.classList.toggle('on',x==b));lay()});
+ v.querySelector('.ocxb').onclick=()=>{stop();res(null)};v.querySelector('.ocgal').onclick=()=>{stop();res('gallery')};
+ v.querySelector('.ocsh').onclick=()=>{const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw){return}const r=v.getBoundingClientRect(),s=Math.max(r.width/vw,r.height/vh),ox=(r.width-vw*s)/2,oy=(r.height-vh*s)/2;
+  const c=document.createElement('canvas');c.width=vw;c.height=vh;c.getContext('2d').drawImage(vid,0,0);
+  const mx=F.w*0.04,my=F.h*0.06;let x=(F.x-mx-ox)/s,y=(F.y-my-oy)/s,w=(F.w+2*mx)/s,h=(F.h+2*my)/s;x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+  stop();res({canvas:c,rect:{x,y,w,h},kind})};
+ window.addEventListener('resize',lay);requestAnimationFrame(lay);vid.play().catch(()=>{})})}
+function cropper(src){return new Promise(res=>{
+ const v=document.createElement('div');v.id='ocv';v.className='crop';v.innerHTML='<div class="ocstage"><img alt=""><div class="ocfr ed"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div><div class="octop"><button type="button" class="ocxb" aria-label="Zamknij">✕</button><span class="ochint">Przesuń i dopasuj ramkę do pieczątki lub numeru</span></div><div class="ocbot">'+chipsHTML(lastKind)+'<div class="ocrow"><button type="button" class="ocgal ocall">Całe zdjęcie</button><button type="button" class="ocgo">Odczytaj</button></div></div>';
+ document.body.appendChild(v);const st=v.querySelector('.ocstage'),img=v.querySelector('img'),fr=v.querySelector('.ocfr');img.src=src.toDataURL('image/jpeg',0.85);
+ let B=null,F=null;const put=()=>Object.assign(fr.style,{left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px'});
+ const lay=k=>{const r=st.getBoundingClientRect(),s=Math.min(r.width/src.width,r.height/src.height);B={x:(r.width-src.width*s)/2,y:(r.height-src.height*s)/2,w:src.width*s,h:src.height*s,s};
+  Object.assign(img.style,{left:B.x+'px',top:B.y+'px',width:B.w+'px',height:B.h+'px'});const f=frameIn(B.w,B.h,kindOf(k||lastKind).a);F={x:B.x+f.x,y:B.y+f.y,w:f.w,h:f.h};put()};
+ const clamp=()=>{F.w=Math.max(40,Math.min(F.w,B.w));F.h=Math.max(30,Math.min(F.h,B.h));F.x=Math.max(B.x,Math.min(F.x,B.x+B.w-F.w));F.y=Math.max(B.y,Math.min(F.y,B.y+B.h-F.h))};
+ let drag=null;fr.addEventListener('pointerdown',e=>{e.preventDefault();fr.setPointerCapture(e.pointerId);drag={c:e.target.dataset.c||'m',x:e.clientX,y:e.clientY,F:{...F}}});
+ fr.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,o=drag.F;
+  if(drag.c=='m'){F.x=o.x+dx;F.y=o.y+dy}else{let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h;if(/w/.test(drag.c))x0=Math.min(x1-40,Math.max(B.x,o.x+dx));if(/e/.test(drag.c))x1=Math.max(x0+40,Math.min(B.x+B.w,x1+dx));if(/n/.test(drag.c))y0=Math.min(y1-30,Math.max(B.y,o.y+dy));if(/s/.test(drag.c))y1=Math.max(y0+30,Math.min(B.y+B.h,y1+dy));F={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+  clamp();put()});
+ const up=()=>{drag=null};fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+ let kind=lastKind;v.querySelectorAll('.occhips button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;lastKind=kind;v.querySelectorAll('.occhips button').forEach(x=>x.classList.toggle('on',x==b));lay(kind)});
+ const done=r=>{window.removeEventListener('resize',rl);v.remove();res(r)};const rl=()=>lay(kind);
+ v.querySelector('.ocxb').onclick=()=>done(null);
+ v.querySelector('.ocall').onclick=()=>done({canvas:src,rect:null,kind});
+ v.querySelector('.ocgo').onclick=()=>done({canvas:src,rect:{x:(F.x-B.x)/B.s,y:(F.y-B.y)/B.s,w:F.w/B.s,h:F.h/B.s},kind});
+ window.addEventListener('resize',rl);requestAnimationFrame(()=>lay(kind))})}
 /* ---------- Tesseract ---------- */
 let worker=null,idle=0;
 const loadLib=()=>window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src=TJS;s.onload=res;s.onerror=()=>rej(Error('lib'));document.head.appendChild(s)});
@@ -3807,7 +3855,7 @@ async function ocr(canvas,mode,prog){
  await loadLib();
  if(!worker){prog('Pobieram moduł rozpoznawania tekstu (jednorazowo, ok. 10 MB)…');worker=await Tesseract.createWorker('pol',1,{logger:m=>{if(m.status=='recognizing text')prog('Rozpoznaję tekst… '+Math.round((m.progress||0)*100)+'%');else if(/load|download/i.test(m.status||''))prog('Pobieram moduł rozpoznawania tekstu… '+(m.progress?Math.round(m.progress*100)+'%':''))}})}
  clearTimeout(idle);idle=setTimeout(()=>{try{worker.terminate()}catch(e){}worker=null},180000);
- await worker.setParameters(mode=='digits'?{tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:{tessedit_pageseg_mode:'3',tessedit_char_whitelist:''});
+ await worker.setParameters(mode=='digits'?{tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:mode=='line'?{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:{tessedit_pageseg_mode:mode=='block'?'6':'3',tessedit_char_whitelist:''});
  const r=await worker.recognize(canvas);return (r&&r.data&&r.data.text)||''}
 /* ---------- interfejs ---------- */
 const st=document.createElement('style');st.textContent=`
@@ -3818,6 +3866,31 @@ const st=document.createElement('style');st.textContent=`
 #ocm .oct{font-weight:700;font-size:16px}#ocm .ocs{font-size:13.5px;color:var(--mut,#666);line-height:1.45}
 #ocm .ocb{display:flex;gap:8px;flex-wrap:wrap}#ocm .ocb .sb{flex:1;min-width:140px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
 #ocm svg{width:22px;height:22px;flex:none}
+#ocv{position:fixed;inset:0;z-index:10060;background:#000;color:#fff;overflow:hidden;touch-action:none;user-select:none}
+#ocv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ocv .ocstage{position:absolute;left:0;right:0;top:56px;bottom:150px}#ocv .ocstage img{position:absolute}
+#ocv .ocfr{position:absolute;border:2px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
+#ocv .ocfr.ed{pointer-events:auto;cursor:move;touch-action:none}
+#ocv .ocfr i{position:absolute;width:26px;height:26px;border:4px solid #fff}
+#ocv .ocfr i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-top-left-radius:14px}#ocv .ocfr i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+#ocv .ocfr i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-bottom-left-radius:14px}#ocv .ocfr i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+#ocv .ocfr.ed i{width:34px;height:34px;pointer-events:auto}#ocv .ocfr.ed i[data-c=nw],#ocv .ocfr.ed i[data-c=se]{cursor:nwse-resize}#ocv .ocfr.ed i[data-c=ne],#ocv .ocfr.ed i[data-c=sw]{cursor:nesw-resize}
+#ocv .octop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#ocv .ocxb{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;flex:none}
+#ocv .ochint{font-size:15px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#ocv .ocbot{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#ocv .occhips{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:999px}
+#ocv .occhips button{border:0;background:transparent;color:#fff;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap}
+#ocv .occhips button.on{background:#fff;color:#111}
+#ocv .ocrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:520px}
+#ocv .ocgal{justify-self:start;display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:999px}
+#ocv .ocgal svg{width:18px;height:18px}
+#ocv .ocsh{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--red,#dc0032);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+#ocv .ocsh:active{transform:scale(.94)}
+#ocv.crop .ocrow{grid-template-columns:1fr 1fr;gap:10px}
+#ocv .ocgo{border:0;background:var(--red,#dc0032);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:13px 18px;border-radius:999px}
+#ocv.crop .ocgal{justify-self:stretch;justify-content:center;padding:13px 14px}
+@media (max-width:380px){#ocv .occhips button{padding:8px 10px;font-size:12.5px}}
 #ocm .ocb .pri{background:var(--red,#dc0032);color:#fff;border-color:transparent}
 #ocm .ocimg{max-height:150px;max-width:100%;object-fit:contain;border-radius:10px;border:1px solid var(--l,#e3e3e3);align-self:center}
 #ocm .ocp{display:flex;align-items:center;gap:10px;font-size:14px}#ocm .ocsp{width:18px;height:18px;border:2.5px solid var(--l,#ddd);border-top-color:var(--red,#dc0032);border-radius:50%;animation:ocr 0.8s linear infinite;flex:none}
@@ -3838,23 +3911,29 @@ function modal(html){let m=$('ocm');if(!m){m=document.createElement('div');m.id=
 const close=()=>{const m=$('ocm');if(m)m.remove()};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chooser(){if(!touch()){go(false);return}
- const m=modal('<div class="oct">Wczytaj ze zdjęcia</div><div class="ocs">Zrób zdjęcie pieczątki, wydruku z CEIDG lub KRS, faktury albo kartki z numerem NIP. Generator odczyta numer i pobierze dane z rejestru.</div><div class="ocb"><button type="button" class="sb pri" data-c="1">'+CAM+'Zrób zdjęcie</button><button type="button" class="sb" data-c="0">'+GAL+'Wybierz z galerii</button></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
+ const m=modal('<div class="oct">Wczytaj ze zdjęcia</div><div class="ocs">Zrób zdjęcie pieczątki, wydruku z CEIDG lub KRS albo kartki z numerem NIP – zmieść w ramce tylko to, co ważne. Generator odczyta numer i pobierze dane z rejestru.</div><div class="ocb"><button type="button" class="sb pri" data-c="1">'+CAM+'Zrób zdjęcie</button><button type="button" class="sb" data-c="0">'+GAL+'Wybierz z galerii</button></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();go(b.dataset.c=='1')});m.querySelector('[data-x]').onclick=close}
 const fmt=(k,v)=>k=='nip'?v.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1-$2-$3-$4'):v;
-async function go(cam,file){file=file||await pick(cam);if(!file)return;
- const url=URL.createObjectURL(file);let busy=true;
+async function go(cam,file){let shot=null;
+ if(file){shot=await cropper(await loadRaw(file))}
+ else if(cam){const r=await liveCam();if(!r)return;if(r=='gallery'){const f=await pick(false);if(!f)return;shot=await cropper(await loadRaw(f))}
+  else if(r=='fallback'||r=='denied'){const f=await pick(true);if(!f)return;shot=await cropper(await loadRaw(f))}else shot=r}
+ else{const f=await pick(false);if(!f)return;shot=await cropper(await loadRaw(f))}
+ if(!shot)return;
+ const c=prep(shot.canvas,shot.rect),url=c.toDataURL('image/jpeg',0.8);let busy=true;
  const m=modal('<div class="oct">Odczytuję zdjęcie</div><img class="ocimg" src="'+url+'" alt=""><div class="ocp"><span class="ocsp"></span><span class="ocpt">Przygotowuję zdjęcie…</span></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
  m.querySelector('[data-x]').onclick=()=>{busy=false;close()};const prog=t=>{const e=m.querySelector('.ocpt');if(e)e.textContent=t};
- let text='',nums=null;
- try{const c=await toCanvas(file);if(!busy)return;text=await ocr(c,'full',prog);nums=numbers(text);
-  if(busy&&!nums.nip.length&&!nums.krs.length&&!nums.regon.length){prog('Szukam samych cyfr (np. numer napisany ręcznie)…');const t2=await ocr(c,'digits',prog);const n2=numbers(t2);if(n2.nip.length||n2.krs.length||n2.regon.length){nums=n2;text=text+'\n'+t2}}}
+ const has=n=>n&&(n.nip.length||n.krs.length||n.regon.length);
+ const order=shot.kind=='num'?['line','digits','block']:shot.rect?['block','digits','full']:['full','digits'];
+ let text='',nums={nip:[],krs:[],regon:[]};
+ try{for(const md of order){if(!busy)return;if(md!=order[0])prog(md=='digits'||md=='line'?'Szukam samych cyfr…':'Czytam jeszcze raz…');const t=await ocr(c,md,prog);text+=(text?'\n':'')+t;const n=numbers(t);if(has(n)){nums=n;break}}}
  catch(e){console.error(e);if(!busy)return;
   modal('<div class="oct">Nie udało się uruchomić rozpoznawania tekstu</div><div class="ocs">'+(e&&e.message=='lib'?'Moduł rozpoznawania tekstu pobiera się z internetu przy pierwszym użyciu – sprawdź połączenie (sieć firmowa może go blokować) i spróbuj ponownie.':'Spróbuj ponownie albo wybierz inne zdjęcie.')+'</div><div class="ocb"><button type="button" class="sb" data-x>Zamknij</button></div>').querySelector('[data-x]').onclick=close;return}
  if(!busy)return;
  const T=$('type')?$('type').selectedIndex:0;
  const pickK=nums.krs.length&&(T==2||!nums.nip.length)?'krs':nums.nip.length?'nip':nums.krs.length?'krs':nums.regon.length?'regon':'';
  if(pickK){const v=nums[pickK][0].v;close();apply(pickK,v,nums);return}
- lines(text,url)}
+ lines(text.split('\n').filter((l,i,a)=>a.indexOf(l)==i).join('\n'),url)}
 function apply(k,v,nums){const q=$('q'),qk=$('qk'),qb=$('qb');if(!q||!qk||!qb)return;
  if(k=='krs'&&$('type')&&$('type').selectedIndex!=2){$('type').selectedIndex=2;$('type').dispatchEvent(new Event('change',{bubbles:true}))}
  qk.value=k.toUpperCase();qk.dispatchEvent(new Event('change',{bubbles:true}));q.value=fmt(k,v);
@@ -5125,7 +5204,8 @@ const LOG=[
   'Aplikacja na telefonie: „Udostępnij” → „Generator DPD” – wydruk PDF z CEIDG/KRS albo formularz klienta (.docx) trafia prosto do generatora',
   'Dane z rejestru wczytują się same po wpisaniu pełnego, poprawnego numeru (NIP, KRS, REGON) – bez klikania „Pobierz z rejestru”',
   'CEIDG w aplikacji: po wpisaniu NIP działalności dane pobierają się z CEIDG przez własnego pośrednika (token zapisany tylko u pośrednika, nie w generatorze); w pliku HTML i bez internetu – wydruk PDF („Dodaj wydruk”)',
-  'Wczytaj ze zdjęcia / aparatu: zdjęcie pieczątki, wydruku z CEIDG/KRS, faktury albo kartki z NIP – numer odczytuje się sam (sprawdzana cyfra kontrolna), a dane pobierają się z rejestru; bez numeru – odczytane linie można wstawić do pól. Zdjęcie nie opuszcza urządzenia',
+  'Ramka przy zdjęciu: aparat na żywo z ramką (pieczątka / wydruk / sam numer), a zdjęcie z galerii można wykadrować – odczytywany jest tylko tekst w ramce',
+    'Wczytaj ze zdjęcia / aparatu: zdjęcie pieczątki, wydruku z CEIDG/KRS, faktury albo kartki z NIP – numer odczytuje się sam (sprawdzana cyfra kontrolna), a dane pobierają się z rejestru; bez numeru – odczytane linie można wstawić do pól. Zdjęcie nie opuszcza urządzenia',
   'Skan IMEI aparatem (ikona aparatu w polu IMEI) – kod kreskowy z pudełka, spod baterii albo z ekranu *#06#',
   'Podpis na ekranie (palcem lub rysikiem) w protokołach montażu/demontażu automatu (kurier/instalator, pracownik DLM) i przekazania/zdania telefonu (osoba w imieniu Agenta) – podpis trafia do pliku Word nad linią „podpis”',
   'Szukaj w historii: lupa w nagłówku albo Ctrl+K – po Pudo ID, NIP, nazwisku, firmie lub adresie',
