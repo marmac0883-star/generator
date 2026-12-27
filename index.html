@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-23";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.27-25";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -3802,13 +3802,15 @@ async function toCanvas(file,max=2000){let bmp;try{bmp=await createImageBitmap(f
  x.putImageData(im,0,0);return c}
 async function loadRaw(file,max=3200){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
  const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}
-function prep(src,r){r=r||{x:0,y:0,w:src.width,h:src.height};const L=Math.max(r.w,r.h),k=Math.max(0.3,Math.min(2.5,(L<1400?1600:Math.min(L,2000))/L));
+function prep(src,r,bin){r=r||{x:0,y:0,w:src.width,h:src.height};const L=Math.max(r.w,r.h),k=Math.max(0.3,Math.min(2.5,(L<1400?1600:Math.min(L,2000))/L));
  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*k));c.height=Math.max(1,Math.round(r.h*k));const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
  const im=x.getImageData(0,0,c.width,c.height),d=im.data,g=new Float32Array(d.length/4),hist=new Uint32Array(256);
  for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.min(d[i],d[i+1],d[i+2])*0.5+(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])*0.5;g[j]=v;hist[v|0]++}
  let lo=0,hi=255,acc=0;const n=g.length;for(let v=0;v<256;v++){acc+=hist[v];if(acc>n*0.01){lo=v;break}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*0.03){hi=v;break}}
  const sp=Math.max(30,hi-lo);for(let i=0,j=0;i<d.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-lo)*255/sp));d[i]=d[i+1]=d[i+2]=v}
+ if(bin){const h=new Uint32Array(256);for(let i=0;i<d.length;i+=4)h[d[i]]++;let sum=0,sB=0,wB=0,best=0,th=128;const N=d.length/4;for(let v=0;v<256;v++)sum+=v*h[v];for(let v=0;v<256;v++){wB+=h[v];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=v*h[v];const mB=sB/wB,mF=(sum-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>best){best=bt;th=v}}
+  for(let i=0;i<d.length;i+=4){const v=d[i]<th?0:255;d[i]=d[i+1]=d[i+2]=v}}
  x.putImageData(im,0,0);return c}
 /* ---------- ramka: aparat na żywo i kadrowanie zdjęcia ---------- */
 const KINDS=[{k:'stamp',n:'Pieczątka',a:2.2,h:'Zmieść pieczątkę w ramce'},{k:'doc',n:'Wydruk / kartka',a:0.72,h:'Zmieść fragment z NIP lub KRS w ramce'},{k:'num',n:'Sam numer',a:4.6,h:'Zmieść sam numer w ramce – np. napisany ręcznie'}];
@@ -3855,7 +3857,7 @@ async function ocr(canvas,mode,prog){
  await loadLib();
  if(!worker){prog('Pobieram moduł rozpoznawania tekstu (jednorazowo, ok. 10 MB)…');worker=await Tesseract.createWorker('pol',1,{logger:m=>{if(m.status=='recognizing text')prog('Rozpoznaję tekst… '+Math.round((m.progress||0)*100)+'%');else if(/load|download/i.test(m.status||''))prog('Pobieram moduł rozpoznawania tekstu… '+(m.progress?Math.round(m.progress*100)+'%':''))}})}
  clearTimeout(idle);idle=setTimeout(()=>{try{worker.terminate()}catch(e){}worker=null},180000);
- await worker.setParameters(mode=='digits'?{tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:mode=='line'?{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:{tessedit_pageseg_mode:mode=='block'?'6':'3',tessedit_char_whitelist:''});
+ await worker.setParameters(mode=='digits'?{tessedit_pageseg_mode:'11',tessedit_char_whitelist:'0123456789-– NIPKRSEGOVAT:'}:mode=='line'?{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789'}:mode=='raw'?{tessedit_pageseg_mode:'13',tessedit_char_whitelist:'0123456789'}:mode=='word'?{tessedit_pageseg_mode:'8',tessedit_char_whitelist:'0123456789'}:{tessedit_pageseg_mode:mode=='block'?'6':'3',tessedit_char_whitelist:''});
  const r=await worker.recognize(canvas);return (r&&r.data&&r.data.text)||''}
 /* ---------- interfejs ---------- */
 const st=document.createElement('style');st.textContent=`
@@ -3899,6 +3901,13 @@ const st=document.createElement('style');st.textContent=`
 #ocm .oci{border:1px solid var(--l,#e3e3e3);border-radius:10px;padding:8px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
 #ocm .oci .ocx{display:flex;gap:6px;flex-wrap:wrap}#ocm .oci .sb{width:auto;min-height:0;padding:5px 10px;font-size:12.5px}
 #ocm .oci.used{opacity:.55}
+#ocm .ocnum{display:flex;flex-direction:column;gap:8px;border:1px solid var(--l,#e3e3e3);border-radius:12px;padding:12px}
+#ocm .ocnum label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+#ocm #ocN{font:inherit;font-size:24px;font-weight:700;letter-spacing:2px;text-align:center;padding:10px;border-radius:10px;border:1.5px solid var(--l,#ddd);background:var(--bg,#fff);color:var(--t,#222);font-variant-numeric:tabular-nums}
+#ocm .ocst{font-size:13px;color:var(--mut,#777)}#ocm .ocst.ok{color:#1d8a4a;font-weight:600}#ocm .ocst.bad{color:#b26a00}
+#ocm .ocsug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}#ocm .ocsug:empty{display:none}#ocm .ocsug .sb{width:auto;min-height:0;padding:6px 12px;font-weight:700;letter-spacing:.5px}
+#ocm .ocdt summary{cursor:pointer;font-size:13.5px;color:var(--mut,#666);padding:4px 0}#ocm .ocdt .ocl{margin-top:6px}
+#ocm .ocb .sb:disabled{opacity:.45}
 .imsc{position:absolute;right:6px;bottom:6px;width:34px;height:34px;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:9px}
 .imsc svg{width:18px;height:18px}.imlb{position:relative}.imlb input{padding-right:46px!important}`;
 document.head.appendChild(st);
@@ -3920,20 +3929,20 @@ async function go(cam,file){let shot=null;
   else if(r=='fallback'||r=='denied'){const f=await pick(true);if(!f)return;shot=await cropper(await loadRaw(f))}else shot=r}
  else{const f=await pick(false);if(!f)return;shot=await cropper(await loadRaw(f))}
  if(!shot)return;
- const c=prep(shot.canvas,shot.rect),url=c.toDataURL('image/jpeg',0.8);let busy=true;
+ const c=prep(shot.canvas,shot.rect,false),url=c.toDataURL('image/jpeg',0.8);let busy=true;
  const m=modal('<div class="oct">Odczytuję zdjęcie</div><img class="ocimg" src="'+url+'" alt=""><div class="ocp"><span class="ocsp"></span><span class="ocpt">Przygotowuję zdjęcie…</span></div><div class="ocb"><button type="button" class="sb" data-x>Anuluj</button></div>');
  m.querySelector('[data-x]').onclick=()=>{busy=false;close()};const prog=t=>{const e=m.querySelector('.ocpt');if(e)e.textContent=t};
  const has=n=>n&&(n.nip.length||n.krs.length||n.regon.length);
- const order=shot.kind=='num'?['line','digits','block']:shot.rect?['block','digits','full']:['full','digits'];
+ const order=shot.kind=='num'?['line','raw','word','digits']:shot.rect?['block','digits','full']:['full','digits'];
  let text='',nums={nip:[],krs:[],regon:[]};
- try{for(const md of order){if(!busy)return;if(md!=order[0])prog(md=='digits'||md=='line'?'Szukam samych cyfr…':'Czytam jeszcze raz…');const t=await ocr(c,md,prog);text+=(text?'\n':'')+t;const n=numbers(t);if(has(n)){nums=n;break}}}
+ try{for(const md of order){if(!busy)return;if(md!=order[0])prog(/digits|line|raw|word/.test(md)?'Szukam samych cyfr…':'Czytam jeszcze raz…');const t=await ocr(c,md,prog);text+=(text?'\n':'')+t;const n=numbers(t);if(has(n)){nums=n;break}}}
  catch(e){console.error(e);if(!busy)return;
   modal('<div class="oct">Nie udało się uruchomić rozpoznawania tekstu</div><div class="ocs">'+(e&&e.message=='lib'?'Moduł rozpoznawania tekstu pobiera się z internetu przy pierwszym użyciu – sprawdź połączenie (sieć firmowa może go blokować) i spróbuj ponownie.':'Spróbuj ponownie albo wybierz inne zdjęcie.')+'</div><div class="ocb"><button type="button" class="sb" data-x>Zamknij</button></div>').querySelector('[data-x]').onclick=close;return}
  if(!busy)return;
  const T=$('type')?$('type').selectedIndex:0;
  const pickK=nums.krs.length&&(T==2||!nums.nip.length)?'krs':nums.nip.length?'nip':nums.krs.length?'krs':nums.regon.length?'regon':'';
  if(pickK){const v=nums[pickK][0].v;close();apply(pickK,v,nums);return}
- lines(text.split('\n').filter((l,i,a)=>a.indexOf(l)==i).join('\n'),url)}
+ lines(text.split('\n').filter((l,i,a)=>a.indexOf(l)==i).join('\n'),url,shot.kind)}
 function apply(k,v,nums){const q=$('q'),qk=$('qk'),qb=$('qb');if(!q||!qk||!qb)return;
  if(k=='krs'&&$('type')&&$('type').selectedIndex!=2){$('type').selectedIndex=2;$('type').dispatchEvent(new Event('change',{bubbles:true}))}
  qk.value=k.toUpperCase();qk.dispatchEvent(new Event('change',{bubbles:true}));q.value=fmt(k,v);
@@ -3945,14 +3954,36 @@ function apply(k,v,nums){const q=$('q'),qk=$('qk'),qb=$('qb');if(!q||!qk||!qb)re
 function targets(){const T=$('type')?$('type').selectedIndex:0;return [
  {n:'Nazwa',f:[['jfirm'],['scname'],['hname'],[],['oname']][T]||[]},{n:'Ulica',f:[['jfstreet'],['scstreet'],['hstreet'],['wstreet'],['ostreet']][T]||[]},
  {n:'Kod i miasto',f:[['jfzip','jfcity'],['sczip','sccity'],['hzip','hcity'],['wzip','wcity'],['ozip','ocity']][T]||[],zc:1}]}
-function lines(text,url){const L=String(text).split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=3&&/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]{2}/.test(s)).slice(0,25);
- const tg=targets().filter(t=>t.f.length);
- const m=modal('<div class="oct">Nie znalazłem NIP, KRS ani REGON</div><img class="ocimg" src="'+url+'" alt=""><div class="ocs">'+(L.length?'Odczytany tekst – stuknij, do którego pola ma trafić linia. Możesz też zrobić wyraźniejsze zdjęcie (z bliska, prosto, dobre światło).':'Na zdjęciu nie udało się odczytać tekstu. Zrób zdjęcie z bliska, prosto i przy dobrym świetle.')+'</div>'
-  +(L.length?'<div class="ocl">'+L.map((s,i)=>'<div class="oci" data-i="'+i+'"><span>'+esc(s)+'</span><span class="ocx">'+tg.map((t,j)=>'<button type="button" class="sb" data-j="'+j+'">'+t.n+'</button>').join('')+'</span></div>').join('')+'</div>':'')
-  +'<div class="ocb"><button type="button" class="sb" data-r>'+CAM+'Inne zdjęcie</button><button type="button" class="sb pri" data-x>Gotowe</button></div>');
- m.querySelectorAll('.oci .sb').forEach(b=>b.onclick=()=>{const row=b.closest('.oci'),s=L[+row.dataset.i],t=tg[+b.dataset.j];const set=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};
+// najbardziej prawdopodobny numer z odczytanego tekstu (do poprawienia ręcznie)
+function guess(text){const runs=[];digitize(String(text||'')).split('\n').forEach(l=>{(l.match(/\d(?:[ \-–.‐]{0,2}\d)*/g)||[]).forEach(r=>{const d=r.replace(/\D/g,'');if(d.length>=7)runs.push(d)})});
+ runs.sort((a,b)=>Math.abs(a.length-10)-Math.abs(b.length-10)||b.length-a.length);return runs[0]||''}
+// podobne numery z poprawną cyfrą kontrolną – typowe pomyłki pisma ręcznego
+const CONF={'0':'689','1':'747','2':'7z','3':'85','4':'91','5':'63','6':'508','7':'12','8':'360','9':'47'};
+function similar(d){const out=[];const add=v=>{if(okNIP(v)&&v!==d&&!out.includes(v))out.push(v)};
+ if(d.length==10){for(let i=0;i<10;i++)for(const c of (CONF[d[i]]||''))if(/\d/.test(c))add(d.slice(0,i)+c+d.slice(i+1))}
+ if(d.length==11)for(let i=0;i<11;i++)add(d.slice(0,i)+d.slice(i+1));
+ return out.slice(0,4)}
+const fmtN=v=>v.length==10?v.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/,'$1-$2-$3-$4'):v;
+function lines(text,url,kind){const L=String(text).split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>=3&&/[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]{2}/.test(s)).slice(0,25);
+ const tg=targets().filter(t=>t.f.length),g0=guess(text),num=kind=='num';
+ const m=modal('<div class="oct">'+(num?'Sprawdź odczytany numer':'Nie znalazłem NIP, KRS ani REGON')+'</div><img class="ocimg" src="'+url+'" alt="">'
+  +'<div class="ocnum"><label>Numer ze zdjęcia – popraw cyfry, jeśli trzeba<input id="ocN" inputmode="numeric" autocomplete="off" value="'+esc(fmtN(g0))+'" placeholder="np. 731-103-91-37"></label><div class="ocst" id="ocS"></div><div class="ocsug" id="ocG"></div>'
+  +'<div class="ocb"><button type="button" class="sb pri" id="ocU" disabled>To jest NIP – pobierz dane</button></div></div>'
+  +(L.length?(num?'<details class="ocdt"><summary>Odczytany tekst ('+L.length+')</summary>':'<div class="ocs">Albo wstaw linie odczytanego tekstu do pól:</div>')+'<div class="ocl">'+L.map((s,i)=>'<div class="oci" data-i="'+i+'"><span>'+esc(s)+'</span><span class="ocx"><button type="button" class="sb" data-n>Numer</button>'+tg.map((t,j)=>'<button type="button" class="sb" data-j="'+j+'">'+t.n+'</button>').join('')+'</span></div>').join('')+'</div>'+(num?'</details>':''):'')
+  +'<div class="ocb"><button type="button" class="sb" data-r>'+CAM+'Inne zdjęcie</button><button type="button" class="sb" data-x>Zamknij</button></div>');
+ const N=m.querySelector('#ocN'),S=m.querySelector('#ocS'),G=m.querySelector('#ocG'),U=m.querySelector('#ocU');
+ const kindN=d=>okNIP(d)?'nip':(d.length==10&&/^00/.test(d))?'krs':(d.length==9||d.length==14)&&okREG(d)?'regon':'';
+ const chk=()=>{const d=N.value.replace(/\D/g,''),k=kindN(d);U.disabled=!k;U.dataset.k=k;U.textContent=k=='krs'?'To jest KRS – pobierz dane':k=='regon'?'To jest REGON – pobierz dane':'To jest NIP – pobierz dane';
+  S.className='ocst '+(k?'ok':d?'bad':'');S.textContent=k?(k=='nip'?'✓ Poprawny NIP (zgadza się cyfra kontrolna)':k=='krs'?'✓ Numer KRS':'✓ Poprawny REGON'):d?(d.length!=10?'NIP ma 10 cyfr – jest '+d.length+'. Porównaj ze zdjęciem.':'Cyfra kontrolna się nie zgadza – któraś cyfra jest źle odczytana. Porównaj ze zdjęciem.'):'Wpisz numer ze zdjęcia.';
+  const sg=k?[]:similar(d);G.innerHTML=sg.length?'<span>Może chodzi o:</span>'+sg.map(v=>'<button type="button" class="sb" data-v="'+v+'">'+fmtN(v)+'</button>').join(''):'';
+  G.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{N.value=fmtN(b.dataset.v);chk()})};
+ N.addEventListener('input',chk);chk();
+ U.onclick=()=>{const d=N.value.replace(/\D/g,''),k=U.dataset.k;if(!k)return;close();apply(k,d,{nip:[],krs:[],regon:[]})};
+ m.querySelectorAll('.oci .sb').forEach(b=>b.onclick=()=>{const row=b.closest('.oci'),s=L[+row.dataset.i];
+  if('n' in b.dataset){N.value=fmtN(s.replace(/\D/g,''));chk();N.focus();N.scrollIntoView({block:'center',behavior:'smooth'});return}
+  const t=tg[+b.dataset.j];const set=(id,v)=>{const e=$(id);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};
   if(t.zc){const z=s.match(/\b\d{2}\s?-\s?\d{3}\b/);if(z){set(t.f[0],z[0].replace(/\s/g,''));set(t.f[1],s.replace(z[0],'').replace(/^[\s,.-]+|[\s,.-]+$/g,''))}else set(t.f[1],s)}
-  else set(t.f[0],t.n=='Ulica'?s.replace(/^ul\.?\s*/i,'ul. ').replace(/^(?!ul\.|al\.|pl\.|os\.)/i,''):s);row.classList.add('used')});
+  else set(t.f[0],s);row.classList.add('used')});
  m.querySelector('[data-r]').onclick=()=>{close();chooser()};m.querySelector('[data-x]').onclick=close}
 // przycisk przy polu „NIP, KRS lub REGON”
 const qb=$('qb');if(qb){const b=document.createElement('button');b.type='button';b.id='ocrb';b.className='sb';b.innerHTML=CAM+'<span>Wczytaj ze zdjęcia / aparatu</span>';b.title='Zdjęcie pieczątki, wydruku z CEIDG/KRS, faktury lub kartki z NIP – numer odczyta się sam, a dane pobiorą z rejestru';
