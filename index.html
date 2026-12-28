@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.28-79";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.28-81";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5010,7 +5010,7 @@ const wrap=s=>s.replace(/.{1,76}/g,'$&\r\n');
 const ab64=async b=>{const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
 // kopiowanie adresata do schowka (działa też poza HTTPS – stary sposób przez zaznaczenie tekstu)
 function copyTo(t){if(!t)return false;try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:-100px;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();if(ok)return true}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(t);return true}catch(e){}return false}
-const mime=n=>/\.pdf$/i.test(n)?'application/pdf':/\.zip$/i.test(n)?'application/zip':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const mime=n=>/\.jpe?g$/i.test(n)?'image/jpeg':/\.png$/i.test(n)?'image/png':/\.pdf$/i.test(n)?'application/pdf':/\.zip$/i.test(n)?'application/zip':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 async function eml(to,subj,body,files){const B='=_dpd_'+Math.random().toString(36).slice(2);const L=[];
  L.push('X-Unsent: 1');if(to)L.push('To: '+to.split(/\s*[;,]\s*/).filter(Boolean).join(', '));L.push('Subject: '+hdr(subj),'MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','','This is a multi-part message in MIME format.','');
  const html='<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt">'+esc(body).replace(/\n/g,'<br>')+'</bo'+'dy></ht'+'ml>';
@@ -6465,7 +6465,7 @@ async function fetchGlb(k){const f='automat_'+k+'.glb';
  if(window.__VIZM&&window.__VIZM[k]){const s=atob(window.__VIZM[k]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
  if(window.OFFLINE)throw new Error('offline');
  const urls=/^https?:$/.test(location.protocol)?[f,APP+f]:[APP+f];let last;
- for(const u of urls){try{const r=await fetch(u,{cache:'force-cache'});if(r.ok)return await r.arrayBuffer();last=new Error(r.status==404?'404':'HTTP '+r.status)}catch(e){if(!last)last=e}}throw last||new Error('brak pliku')}
+ for(const u of urls){try{let r=await fetch(u);if(!r.ok)r=await fetch(u,{cache:'reload'});if(r.ok)return await r.arrayBuffer();last=new Error(r.status==404?'404':'HTTP '+r.status)}catch(e){if(!last)last=e}}throw last||new Error('brak pliku')}
 async function parseGlb(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('to nie jest plik GLB');
  let o=12,J=null,B=null;while(o<buf.byteLength){const len=dv.getUint32(o,true),typ=dv.getUint32(o+4,true);if(typ===0x4E4F534A)J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,o+8,len)));else if(typ===0x004E4942)B=buf.slice(o+8,o+8+len);o+=8+len}
  const acc=i=>{const a=J.accessors[i],bv=J.bufferViews[a.bufferView],C={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType],nc={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
@@ -6551,7 +6551,8 @@ function open(){if(document.querySelector('.ov.vzo'))return;
    <label>Kierunek światła<input type="range" id="vzL" min="-180" max="180" value="-40"></label>
   </div>
   <label class="vzcapl" id="vzcapw">Podpis<input id="vzcapt" value="${esc(['Wizualizacja automatu DPD',pudo,adr].filter(Boolean).join(' · '))}"></label>
-  <p class="mut vzn">Wizualizacja poglądowa – rzeczywisty wygląd i wymiary mogą się różnić.</p>
+  <div class="vzaddr"><button type="button" class="sb vzadd" id="vzadd" title="Zapisuje tę wizualizację w zestawie – potem możesz zmienić ustawienia lub zdjęcie i dodać kolejny wariant">＋ Dodaj wariant do zestawu</button><p class="mut vzn">Wizualizacja poglądowa – rzeczywisty wygląd i wymiary mogą się różnić.</p></div>
+  <div class="vzset" id="vzset" hidden><div class="vzsh"><b class="vzcnt"></b><span class="mut">Pobierz i Wyślij mailem obejmą cały zestaw.</span><button type="button" class="vzclr" id="vzclr">Usuń wszystkie</button></div><div class="vzthumbs"></div></div>
  </div>
  <div class="ab"><button type="button" class="sb" id="vzx">Zamknij</button><span class="vzsp"></span><button type="button" class="sb" id="vzdl" disabled>Pobierz JPG</button><button type="button" class="sb" id="vzcp" disabled title="Kopiuje obraz – wklej go w treść maila skrótem Ctrl+V">Kopiuj do maila</button><button type="button" class="sb pri" id="vzml" disabled title="Nowa wiadomość z wizualizacją w załączniku">Wyślij mailem</button></div></div>`;
  document.body.appendChild(o);
@@ -6587,16 +6588,30 @@ function open(){if(document.querySelector('.ov.vzo'))return;
  const name=()=>('Wizualizacja automatu DPD'+(pudo?' '+pudo:'')+(g('lc')?' '+g('lc'):'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+'.jpg';
  const save=(b,n)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);HTMLAnchorElement.prototype.click.call(a);a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
  const msg=t=>{const i=o.querySelector('#vzi');i.textContent=t;i.classList.add('vzok');setTimeout(()=>i.classList.remove('vzok'),2500)};
- o.querySelector('#vzdl').onclick=async()=>{save(await out(),name());msg('Pobrano „'+name()+'”.')};
- o.querySelector('#vzcp').onclick=async()=>{const b=o.querySelector('#vzcp');try{const jb=await out();const im=await createImageBitmap(jb);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
+ // zestaw wariantów: kilka wizualizacji (różne zdjęcia lub ustawienia) do jednego maila albo ZIP
+ const set=[];const SB=o.querySelector('#vzset');
+ const nameN=k=>name().replace(/\.jpg$/,'')+(set.length>1||k>1?' '+k:'')+'.jpg';
+ const files=async()=>set.length?set.map((v,k)=>({name:nameN(k+1),blob:v.blob})):[{name:name(),blob:await out()}];
+ const drawSet=()=>{SB.hidden=!set.length;SB.querySelector('.vzthumbs').innerHTML=set.map((v,k)=>'<figure data-k="'+k+'"><img src="'+v.url+'" alt="Wariant '+(k+1)+'"><figcaption>'+(k+1)+'</figcaption><button type="button" class="vzdel" data-k="'+k+'" title="Usuń ten wariant" aria-label="Usuń wariant '+(k+1)+'">×</button></figure>').join('');
+  SB.querySelector('.vzcnt').textContent='Zestaw: '+set.length+' '+(set.length==1?'wariant':set.length<5?'warianty':'wariantów');
+  SB.querySelectorAll('.vzdel').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;URL.revokeObjectURL(set[k].url);set.splice(k,1);drawSet();msg('Usunięto wariant '+(k+1)+'.')});
+  SB.querySelectorAll('figure img').forEach(im=>im.onclick=()=>{const w=window.open('','_blank');if(w){w.document.title='Wariant';w.document.body.style.cssText='margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh';const i2=w.document.createElement('img');i2.src=im.src;i2.style.cssText='max-width:100%;max-height:100vh';w.document.body.appendChild(i2)}});
+  const n=set.length;o.querySelector('#vzdl').textContent=n>1?'Pobierz ZIP ('+n+')':'Pobierz JPG';o.querySelector('#vzml').textContent=n>1?'Wyślij mailem ('+n+')':'Wyślij mailem';o.querySelector('#vzcp').hidden=n>1};
+ o.querySelector('#vzadd').onclick=async()=>{if(!photo)return;const blob=await out();set.push({blob,url:URL.createObjectURL(blob)});drawSet();
+  msg('Dodano wariant '+set.length+'. Zmień ustawienia albo wczytaj „Inne zdjęcie”, żeby przygotować kolejny.')};
+ o.querySelector('#vzclr').onclick=()=>{if(!set.length||!confirm('Usunąć wszystkie warianty z zestawu?'))return;set.forEach(v=>URL.revokeObjectURL(v.url));set.length=0;drawSet();msg('Zestaw wyczyszczony.')};
+ o.querySelector('#vzdl').onclick=async()=>{const fl=await files();if(fl.length==1){save(fl[0].blob,fl[0].name);msg('Pobrano „'+fl[0].name+'”.');return}
+  const z=new JSZip();fl.forEach(f=>z.file(f.name,f.blob));const zn=name().replace(/\.jpg$/,'')+'.zip';save(await z.generateAsync({type:'blob'}),zn);msg('Pobrano „'+zn+'” ('+fl.length+' wizualizacji).')};
+ o.querySelector('#vzcp').onclick=async()=>{const b=o.querySelector('#vzcp');try{const jb=set.length?set[0].blob:await out();const im=await createImageBitmap(jb);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
    const png=await new Promise(r=>c.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);b.textContent='Skopiowano ✓';msg('Obraz jest w schowku – w treści maila naciśnij Ctrl+V.')}
   catch(e){b.textContent='Nie udało się';msg('Ta przeglądarka nie pozwala skopiować obrazu – użyj „Pobierz JPG” albo „Wyślij mailem”.')}setTimeout(()=>b.textContent='Kopiuj do maila',2200)};
- o.querySelector('#vzml').onclick=async()=>{const blob=await out(),n=name(),to=g('ce');const subj='Wizualizacja lokalizacji automatu DPD'+(pudo?' – '+pudo:'')+(adr?' – '+adr:'');
-  const body='Dzień dobry,\n\nw załączeniu przesyłam wizualizację automatu paczkowego DPD w proponowanej lokalizacji'+(adr?' ('+adr+')':'')+'.\nWizualizacja ma charakter poglądowy.\n\nZ poważaniem';
-  const touch=matchMedia('(pointer:coarse)').matches;const file=new File([blob],n,{type:'image/jpeg'});
-  if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:subj,text:body});return}catch(e){if(e&&e.name=='AbortError')return}}
-  if(window.__emlMake&&!touch){save(await window.__emlMake(to,subj,body,[{name:n,blob}]),n.replace(/\.jpg$/,'')+'.eml');msg('Pobrano wiadomość „'+n.replace(/\.jpg$/,'')+'.eml” – otwórz ją, Outlook pokaże nowy e-mail z wizualizacją w załączniku.');return}
-  save(blob,n);location.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);msg('Pobrano obraz – dołącz go w poczcie spinaczem z „Pobranych”.')};
+ o.querySelector('#vzml').onclick=async()=>{const fl=await files(),to=g('ce'),many=fl.length>1;const subj='Wizualizacja lokalizacji automatu DPD'+(pudo?' – '+pudo:'')+(adr?' – '+adr:'');
+  const body='Dzień dobry,\n\nw załączeniu przesyłam '+(many?'wizualizacje ('+fl.length+' warianty'+(fl.length>4?'':'')+')':'wizualizację')+' automatu paczkowego DPD w proponowanej lokalizacji'+(adr?' ('+adr+')':'')+'.\nWizualizacja ma charakter poglądowy.\n\nZ poważaniem';
+  const touch=matchMedia('(pointer:coarse)').matches;const ff=fl.map(f=>new File([f.blob],f.name,{type:'image/jpeg'}));
+  if(touch&&navigator.canShare&&navigator.canShare({files:ff})){try{await navigator.share({files:ff,title:subj,text:body});return}catch(e){if(e&&e.name=='AbortError')return}}
+  const base=name().replace(/\.jpg$/,'');
+  if(window.__emlMake&&!touch){save(await window.__emlMake(to,subj,body,fl),base+'.eml');msg('Pobrano wiadomość „'+base+'.eml” – otwórz ją, Outlook pokaże nowy e-mail z '+(many?'wizualizacjami ('+fl.length+')':'wizualizacją')+' w załączniku.');return}
+  fl.forEach(f=>save(f.blob,f.name));location.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);msg('Pobrano '+(many?'obrazy':'obraz')+' – dołącz w poczcie spinaczem z „Pobranych”.')};
  setTimeout(()=>o.querySelector('#vzph').focus(),30)}
 window.__vizOpen=open;
 const st=document.createElement('style');st.textContent=`.vzd{max-width:980px}.vzd .vzi{margin:-4px 0 12px;transition:color .3s}.vzd .vzi.vzok{color:#1f7a45}
@@ -6610,7 +6625,10 @@ const st=document.createElement('style');st.textContent=`.vzd{max-width:980px}.v
 .vzd .vzsm{padding:6px 12px!important;font-size:12.5px!important;min-height:0!important;margin-left:auto}
 .vzd .vzgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 14px}.vzd .vzgrid label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:0}.vzd .vzgrid input{width:100%;accent-color:var(--red,#dc0032);margin:0;padding:0}
 .vzd .vzcapl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:10px 0 0}.vzd .vzcapl[hidden]{display:none}.vzd .vzcapl input{font:inherit;font-size:13.5px;font-weight:400;padding:8px 10px;border-radius:9px}
-.vzd .vzn{font-size:12px;margin:8px 0 0}.vzd .ab{align-items:center}.vzd .vzsp{flex:1}
+.vzd .vzn{font-size:12px;margin:0}.vzd .vzaddr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}.vzd .vzadd{border-color:var(--red,#dc0032)!important;color:var(--red,#dc0032)!important;padding:8px 14px!important;font-size:13px!important;min-height:0!important}
+.vzd .vzset{margin-top:10px;border:1px solid var(--l,#e5e0dc);border-radius:12px;padding:10px 12px}.vzd .vzset[hidden]{display:none}.vzd .vzsh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}.vzd .vzsh .mut{font-size:12px}.vzd .vzclr{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;color:var(--red,#dc0032);text-decoration:underline}
+.vzd .vzthumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}.vzd .vzthumbs figure{position:relative;margin:0;flex:0 0 auto}.vzd .vzthumbs img{display:block;height:84px;border-radius:8px;cursor:zoom-in;border:1px solid var(--l,#ddd)}.vzd .vzthumbs figcaption{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
+.vzd .vzdel{all:unset;cursor:pointer;position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--red,#dc0032);color:#fff;font-size:15px;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}.vzd .ab{align-items:center}.vzd .vzsp{flex:1}
 @media(max-width:760px){.vzd .vzgrid{grid-template-columns:1fr 1fr}.vzd .ab{flex-wrap:wrap}.vzd .vzsp{display:none}}
 #mmviz{--ico:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%275%27 width=%2718%27 height=%2714%27 rx=%272%27/%3E%3Cpath d=%27M3 16l5-5 4 4 3-3 6 6%27/%3E%3Ccircle cx=%2716%27 cy=%279%27 r=%271.5%27/%3E%3C/svg%3E")}`;
 document.head.appendChild(st);
