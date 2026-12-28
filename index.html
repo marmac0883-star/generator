@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.28-81";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.28-84";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6537,30 +6537,33 @@ async function model(k,set){if(!cache[k])cache[k]=fetchGlb(k).then(parseGlb);try
 function open(){if(document.querySelector('.ov.vzo'))return;
  const pudo=g('pudo'),adr=[g('ls'),[g('lz'),g('lc')].filter(Boolean).join(' ')].filter(Boolean).join(', ');
  const o=document.createElement('div');o.className='ov vzo';
- o.innerHTML=`<div class="dlg wide vzd" role="dialog" aria-modal="true" aria-labelledby="vzh"><h2 id="vzh">Wizualizacja lokalizacji</h2>
- <p class="mut vzi" id="vzi">Wczytaj zdjęcie miejsca – automat DPD pojawi się na zdjęciu. Przesuń go myszką lub palcem, dopasuj wielkość i obrót. Zdjęcie nie jest nigdzie wysyłane.</p>
- <div class="vzst" id="vzst"><div class="vzem" id="vzem"><button type="button" class="sb pri" id="vzph">Wczytaj zdjęcie miejsca</button><small>JPG lub PNG, np. zdjęcie z telefonu</small></div><canvas id="vzc" hidden></canvas><div class="vzld" id="vzld" hidden>Wczytuję model automatu…</div></div>
- <div class="vzct" id="vzct" hidden>
-  <div class="vzrow"><span class="vzl">Automat</span><div class="vzseg" id="vzm">${MODELS.map(([k,t],i)=>`<button type="button" data-k="${k}" class="${i?'':'on'}">${t}</button>`).join('')}</div>
-   <label class="vzck"><input type="checkbox" id="vzsh" checked> cień</label><label class="vzck" title="Dopasowuje jasność i barwę automatu do światła na zdjęciu"><input type="checkbox" id="vzmt" checked> dopasuj do zdjęcia</label><label class="vzck"><input type="checkbox" id="vzcap"${pudo||adr?' checked':''}> podpis na dole</label><button type="button" class="sb vzsm" id="vzph2">Inne zdjęcie</button></div>
-  <div class="vzgrid">
+ o.innerHTML=`<div class="dlg wide vzd" role="dialog" aria-modal="true" aria-labelledby="vzh"><div class="vzhd"><h2 id="vzh">Wizualizacja lokalizacji</h2>
+ <p class="mut vzi" id="vzi">Wczytaj zdjęcie miejsca – automat DPD pojawi się na zdjęciu. Zdjęcie nie jest nigdzie wysyłane.</p></div>
+ <div class="vzbody"><div class="vzst" id="vzst"><div class="vzem" id="vzem"><button type="button" class="sb pri" id="vzph">Wczytaj zdjęcie miejsca</button><small>JPG lub PNG, np. zdjęcie z telefonu</small></div>
+  <div class="vzcw" id="vzcw" hidden><canvas id="vzc"></canvas><div class="vzbox" id="vzbox" hidden><span class="vzhr" id="vzhr" title="Przeciągnij w lewo lub prawo, żeby obrócić">⟲</span><span class="vzhs" id="vzhs" title="Przeciągnij, żeby zmienić wielkość"></span></div></div>
+  <div class="vzld" id="vzld" hidden>Wczytuję model automatu…</div><p class="vzhint" id="vzhint" hidden>Przeciągnij automat, żeby go przesunąć · ⟲ u góry – obrót · róg – wielkość · kółko myszy – wielkość, z Shift – obrót · kliknięcie w zdjęcie stawia tam automat</p></div>
+ <div class="vzside"><div class="vzct" id="vzct" hidden>
+  <div class="vzrow"><span class="vzl">Automat</span><div class="vzseg" id="vzm">${MODELS.map(([k,t],i)=>`<button type="button" data-k="${k}" class="${i?'':'on'}">${t}</button>`).join('')}</div><button type="button" class="sb vzsm" id="vzph2">Inne zdjęcie</button></div>
+  <div class="vzchk"><label class="vzck"><input type="checkbox" id="vzsh" checked> cień</label><label class="vzck" title="Dopasowuje jasność i barwę automatu do światła na zdjęciu"><input type="checkbox" id="vzmt" checked> dopasuj do zdjęcia</label><label class="vzck"><input type="checkbox" id="vzcap"${pudo||adr?' checked':''}> podpis na dole</label></div>
+  <details class="vzfine"><summary>Dokładne ustawienia</summary><div class="vzgrid">
    <label>Wielkość<input type="range" id="vzS" min="5" max="95" value="38"></label>
    <label>Obrót<input type="range" id="vzY" min="-180" max="180" value="-25"></label>
    <label>Kąt patrzenia<input type="range" id="vzT" min="-10" max="45" value="8"></label>
    <label>Jasność<input type="range" id="vzB" min="50" max="150" value="100"></label>
    <label>Kierunek światła<input type="range" id="vzL" min="-180" max="180" value="-40"></label>
-  </div>
+  </div></details>
   <label class="vzcapl" id="vzcapw">Podpis<input id="vzcapt" value="${esc(['Wizualizacja automatu DPD',pudo,adr].filter(Boolean).join(' · '))}"></label>
-  <div class="vzaddr"><button type="button" class="sb vzadd" id="vzadd" title="Zapisuje tę wizualizację w zestawie – potem możesz zmienić ustawienia lub zdjęcie i dodać kolejny wariant">＋ Dodaj wariant do zestawu</button><p class="mut vzn">Wizualizacja poglądowa – rzeczywisty wygląd i wymiary mogą się różnić.</p></div>
-  <div class="vzset" id="vzset" hidden><div class="vzsh"><b class="vzcnt"></b><span class="mut">Pobierz i Wyślij mailem obejmą cały zestaw.</span><button type="button" class="vzclr" id="vzclr">Usuń wszystkie</button></div><div class="vzthumbs"></div></div>
+  <button type="button" class="sb vzadd" id="vzadd" title="Zapisuje tę wizualizację – potem zmień ustawienia albo zdjęcie i przygotuj kolejną">＋ Zapisz i dodaj kolejną wizualizację</button>
+  <div class="vzset" id="vzset" hidden><div class="vzsh"><b class="vzcnt"></b><button type="button" class="vzclr" id="vzclr">Usuń wszystkie</button></div><div class="vzthumbs"></div><span class="mut vzsn">„Pobierz” i „Wyślij mailem” obejmą wszystkie zapisane.</span></div>
+  <p class="mut vzn">Wizualizacja poglądowa – rzeczywisty wygląd i wymiary mogą się różnić.</p>
  </div>
- <div class="ab"><button type="button" class="sb" id="vzx">Zamknij</button><span class="vzsp"></span><button type="button" class="sb" id="vzdl" disabled>Pobierz JPG</button><button type="button" class="sb" id="vzcp" disabled title="Kopiuje obraz – wklej go w treść maila skrótem Ctrl+V">Kopiuj do maila</button><button type="button" class="sb pri" id="vzml" disabled title="Nowa wiadomość z wizualizacją w załączniku">Wyślij mailem</button></div></div>`;
+ <div class="ab vzab"><button type="button" class="sb pri" id="vzml" disabled title="Nowa wiadomość z wizualizacją w załączniku">Wyślij mailem</button><button type="button" class="sb" id="vzdl" disabled>Pobierz JPG</button><button type="button" class="sb" id="vzcp" disabled title="Kopiuje obraz – wklej go w treść maila skrótem Ctrl+V">Kopiuj do maila</button><button type="button" class="sb" id="vzx">Zamknij</button></div></div></div></div>`;
  document.body.appendChild(o);
  const C=o.querySelector('#vzc'),st=o.querySelector('#vzst'),ld=o.querySelector('#vzld');const s={k:'bialy',x:.5,y:.82,size:.38,yaw:-25,tilt:8,br:1,light:-40,sh:1,match:1,tint:[1,1,1]};let photo=null,m=null,busy=false;
  const close=()=>{o.remove()};o.querySelector('#vzx').onclick=close;
  const analyze=im=>{try{const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);const d=x.getImageData(0,12,48,36).data;let r=0,g2=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g2+=d[i+1];b+=d[i+2];n++}r/=n*255;g2/=n*255;b/=n*255;
   const lum=0.2126*r+0.7152*g2+0.0722*b,avg=(r+g2+b)/3||1;s.tint=[r,g2,b].map(v=>1+0.35*(v/avg-1));s.br=Math.min(1.1,Math.max(0.6,0.55+lum*0.95));const e=o.querySelector('#vzB');if(e)e.value=Math.round(s.br*100)}catch(e){}};
- const pickPhoto=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photo=im;analyze(im);o.querySelector('#vzem').hidden=true;C.hidden=false;o.querySelector('#vzct').hidden=false;['vzdl','vzcp','vzml'].forEach(i=>o.querySelector('#'+i).disabled=false);s.x=.5;s.y=.82;load()};im.onerror=()=>{o.querySelector('#vzi').textContent='Nie udało się otworzyć tego zdjęcia – wybierz plik JPG lub PNG.'};im.src=u};i.click()};
+ const pickPhoto=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photo=im;analyze(im);o.querySelector('#vzem').hidden=true;o.querySelector('#vzcw').hidden=false;o.querySelector('#vzhint').hidden=false;o.querySelector('#vzct').hidden=false;['vzdl','vzcp','vzml'].forEach(i=>o.querySelector('#'+i).disabled=false);s.x=.5;s.y=.82;load()};im.onerror=()=>{o.querySelector('#vzi').textContent='Nie udało się otworzyć tego zdjęcia – wybierz plik JPG lub PNG.'};im.src=u};i.click()};
  o.querySelector('#vzph').onclick=pickPhoto;o.querySelector('#vzph2').onclick=pickPhoto;
  const load=async()=>{ld.hidden=false;ld.textContent='Wczytuję model automatu…';try{m=await model(s.k);ld.hidden=true;if(!R){R=makeGL(document.createElement('canvas'));if(!R)throw new Error('webgl')}R.key=null;paint()}
   catch(e){m=null;ld.hidden=false;ld.textContent=e&&e.message=='offline'?'W trybie offline model automatu jest niedostępny – kliknij „offline” pod logo, aby wrócić do pracy online.':e&&e.message=='webgl'?'Ta przeglądarka nie obsługuje grafiki 3D (WebGL).':e&&e.message=='404'?'Na stronie aplikacji nie ma jeszcze pliku modelu (automat_'+s.k+'.glb). Wgraj go razem z resztą plików albo wskaż plik modelu poniżej.':'Nie udało się pobrać modelu automatu (brak internetu albo blokada sieci). Wskaż plik modelu poniżej albo użyj wersji offline.';ld.insertAdjacentHTML('beforeend','<br><button type="button" class="sb vzsm" id="vzgl">Wybierz plik modelu (.glb)</button>');const gb=o.querySelector('#vzgl');if(gb)gb.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.glb';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{cache[s.k]=Promise.resolve(await parseGlb(await f.arrayBuffer()));load()}catch(err){ld.textContent='To nie jest prawidłowy plik modelu .glb.'}};i.click()};paint()}};
@@ -6569,19 +6572,41 @@ function open(){if(document.querySelector('.ov.vzo'))return;
   if(m&&R){if(R.key!==s.k){upload(R,m);R.key=s.k}const M=draw(R,m,s,W,H);if(s.sh)shadow(x,m,s,M,W,H);const bl=Math.max(0,H/1600);if(bl>0.3)x.filter='blur('+bl.toFixed(2)+'px)';x.drawImage(R.gl.canvas,0,0);x.filter='none'}
   if(cap){x.fillStyle='#fff';x.fillRect(0,H,W,capH);x.fillStyle='#dc0032';x.fillRect(0,H,Math.max(4,capH*0.12),capH);x.fillStyle='#222';x.font='600 '+Math.round(capH*0.42)+'px Arial, sans-serif';x.textBaseline='middle';
    let t=o.querySelector('#vzcapt').value.trim();while(t&&x.measureText(t).width>W-capH*0.9)t=t.slice(0,-2)+'…';x.fillText(t,capH*0.45,H+capH/2)}return cv};
- let raf=0;const paint=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!photo)return;const bw=st.clientWidth||800,bh=Math.min(window.innerHeight*0.56,640);const k=Math.min(bw/photo.naturalWidth,bh/photo.naturalHeight,1);
+ let raf=0;const paint=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!photo)return;const bw=(st.clientWidth||800)-16,bh=Math.max(200,(st.clientHeight||500)-46);const k=Math.min(bw/photo.naturalWidth,bh/photo.naturalHeight,1);
   const W=Math.max(1,Math.round(photo.naturalWidth*k)),H=Math.max(1,Math.round(photo.naturalHeight*k));const dpr=Math.min(2,window.devicePixelRatio||1);const cv=render(Math.round(W*dpr),Math.round(H*dpr),false);
-  C.width=cv.width;C.height=cv.height;C.style.width=W+'px';C.style.height=H+'px';C.getContext('2d').drawImage(cv,0,0)})};
+  C.width=cv.width;C.height=cv.height;C.style.width=W+'px';C.style.height=H+'px';C.getContext('2d').drawImage(cv,0,0);box(W,H)})};
+ const BX=o.querySelector('#vzbox');let bb=null;
+ const box=(W,H)=>{if(!m){BX.hidden=true;bb=null;return}const M=mats(m,s,W,H);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const X of [m.mn[0],m.mx[0]])for(const Y of [m.mn[1],m.mx[1]])for(const Z of [m.mn[2],m.mx[2]]){const c=xf(M.pr,xf(M.mv,[X,Y,Z,1]));const px=((c[0]/c[3]+M.off[0])+1)/2*W,py=(1-(c[1]/c[3]+M.off[1]))/2*H;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  bb={x0,y0,x1,y1,W,H};BX.hidden=false;BX.style.left=x0+'px';BX.style.top=y0+'px';BX.style.width=(x1-x0)+'px';BX.style.height=(y1-y0)+'px'};
  // sterowanie
- const bind=(id,key,f)=>{const e=o.querySelector('#'+id);e.oninput=()=>{s[key]=f(+e.value);paint()}};
+ const bind=(id,key,f)=>{const e=o.querySelector('#'+id);e.oninput=()=>{s[key]=f(+e.value);paint()}};new ResizeObserver(()=>paint()).observe(st);
  bind('vzS','size',v=>v/100);bind('vzY','yaw',v=>v);bind('vzT','tilt',v=>v);bind('vzB','br',v=>v/100);bind('vzL','light',v=>v);
  o.querySelector('#vzsh').onchange=e=>{s.sh=e.target.checked?1:0;paint()};o.querySelector('#vzmt').onchange=e=>{s.match=e.target.checked?1:0;if(s.match&&photo)analyze(photo);else{s.br=1;o.querySelector('#vzB').value=100}paint()};
  const capw=o.querySelector('#vzcapw'),capc=o.querySelector('#vzcap');const capu=()=>{capw.hidden=!capc.checked};capc.onchange=capu;capu();
  o.querySelectorAll('#vzm button').forEach(b=>b.onclick=()=>{o.querySelectorAll('#vzm button').forEach(x=>x.classList.toggle('on',x===b));s.k=b.dataset.k;load()});
- let drag=null;C.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.x,sy:s.y};C.setPointerCapture(e.pointerId);C.classList.add('dr')});
- C.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=C.getBoundingClientRect();s.x=Math.min(1,Math.max(0,drag.sx+(e.clientX-drag.x)/r.width));s.y=Math.min(1.1,Math.max(0.05,drag.sy+(e.clientY-drag.y)/r.height));paint()});
- const up=()=>{drag=null;C.classList.remove('dr')};C.addEventListener('pointerup',up);C.addEventListener('pointercancel',up);
- C.addEventListener('wheel',e=>{e.preventDefault();s.size=Math.min(.95,Math.max(.05,s.size*(e.deltaY<0?1.06:1/1.06)));o.querySelector('#vzS').value=Math.round(s.size*100);paint()},{passive:false});
+ const CW=o.querySelector('#vzcw');const syncS=()=>{o.querySelector('#vzS').value=Math.round(s.size*100);o.querySelector('#vzY').value=Math.round(((s.yaw+540)%360)-180)};
+ const clampS=()=>{s.size=Math.min(.95,Math.max(.05,s.size));s.x=Math.min(1,Math.max(0,s.x));s.y=Math.min(1.1,Math.max(0.05,s.y))};
+ const pts=new Map();let drag=null;
+ const rel=e=>{const r=C.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+ CW.addEventListener('pointerdown',e=>{if(!photo)return;e.preventDefault();pts.set(e.pointerId,[e.clientX,e.clientY]);CW.setPointerCapture(e.pointerId);
+  if(pts.size==2){const [a,b]=[...pts.values()];drag={t:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),an:Math.atan2(b[1]-a[1],b[0]-a[0]),size:s.size,yaw:s.yaw};return}
+  const [u,v,r]=rel(e),h=e.target.id;
+  if(h=='vzhr'){drag={t:'rot',x:e.clientX,yaw:s.yaw};CW.classList.add('rot');return}
+  if(h=='vzhs'){const bx=s.x*r.width+r.left,by=s.y*r.height+r.top;drag={t:'size',d:Math.hypot(e.clientX-bx,e.clientY-by)||1,size:s.size,bx,by};return}
+  const inBox=bb&&u*bb.W>=bb.x0-8&&u*bb.W<=bb.x1+8&&v*bb.H>=bb.y0-8&&v*bb.H<=bb.y1+8;
+  if(!inBox){s.x=u;s.y=v;clampS();paint()}
+  drag={t:'move',x:e.clientX,y:e.clientY,sx:s.x,sy:s.y};CW.classList.add('dr')});
+ CW.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(!drag)return;const r=C.getBoundingClientRect();
+  if(drag.t=='pinch'&&pts.size>=2){const [a,b]=[...pts.values()];s.size=drag.size*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.d;s.yaw=drag.yaw+(Math.atan2(b[1]-a[1],b[0]-a[0])-drag.an)*180/Math.PI}
+  else if(drag.t=='rot')s.yaw=drag.yaw+(e.clientX-drag.x)*0.6;
+  else if(drag.t=='size')s.size=drag.size*Math.hypot(e.clientX-drag.bx,e.clientY-drag.by)/drag.d;
+  else if(drag.t=='move'){s.x=drag.sx+(e.clientX-drag.x)/r.width;s.y=drag.sy+(e.clientY-drag.y)/r.height}
+  clampS();syncS();paint()});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2&&drag&&drag.t=='pinch')drag=null;if(!pts.size){drag=null;CW.classList.remove('dr','rot')}};CW.addEventListener('pointerup',up);CW.addEventListener('pointercancel',up);
+ CW.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))s.yaw+=((e.deltaY||e.deltaX)>0?6:-6);else s.size*=e.deltaY<0?1.06:1/1.06;clampS();syncS();paint()},{passive:false});
+ o.addEventListener('keydown',e=>{if(!photo||/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!='range')return;const k=e.key,st2=e.shiftKey?0.02:0.005;let hit=1;
+  if(k=='ArrowLeft')s.x-=st2;else if(k=='ArrowRight')s.x+=st2;else if(k=='ArrowUp')s.y-=st2;else if(k=='ArrowDown')s.y+=st2;else if(k=='+'||k=='=')s.size*=1.05;else if(k=='-')s.size/=1.05;else if(k=='['||k==',')s.yaw-=5;else if(k==']'||k=='.')s.yaw+=5;else hit=0;
+  if(hit&&e.target.type!='range'){e.preventDefault();clampS();syncS();paint()}});
  window.addEventListener('resize',paint);
  // wynik
  const out=()=>{const k=Math.min(1,2400/Math.max(photo.naturalWidth,photo.naturalHeight));const cv=render(Math.round(photo.naturalWidth*k),Math.round(photo.naturalHeight*k),capc.checked);return new Promise(r=>cv.toBlob(b=>r(b),'image/jpeg',0.9))};
@@ -6592,21 +6617,21 @@ function open(){if(document.querySelector('.ov.vzo'))return;
  const set=[];const SB=o.querySelector('#vzset');
  const nameN=k=>name().replace(/\.jpg$/,'')+(set.length>1||k>1?' '+k:'')+'.jpg';
  const files=async()=>set.length?set.map((v,k)=>({name:nameN(k+1),blob:v.blob})):[{name:name(),blob:await out()}];
- const drawSet=()=>{SB.hidden=!set.length;SB.querySelector('.vzthumbs').innerHTML=set.map((v,k)=>'<figure data-k="'+k+'"><img src="'+v.url+'" alt="Wariant '+(k+1)+'"><figcaption>'+(k+1)+'</figcaption><button type="button" class="vzdel" data-k="'+k+'" title="Usuń ten wariant" aria-label="Usuń wariant '+(k+1)+'">×</button></figure>').join('');
-  SB.querySelector('.vzcnt').textContent='Zestaw: '+set.length+' '+(set.length==1?'wariant':set.length<5?'warianty':'wariantów');
-  SB.querySelectorAll('.vzdel').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;URL.revokeObjectURL(set[k].url);set.splice(k,1);drawSet();msg('Usunięto wariant '+(k+1)+'.')});
+ const drawSet=()=>{SB.hidden=!set.length;SB.querySelector('.vzthumbs').innerHTML=set.map((v,k)=>'<figure data-k="'+k+'"><img src="'+v.url+'" alt="Wariant '+(k+1)+'"><figcaption>'+(k+1)+'</figcaption><button type="button" class="vzdel" data-k="'+k+'" title="Usuń tę wizualizację" aria-label="Usuń wizualizację '+(k+1)+'">×</button></figure>').join('');
+  SB.querySelector('.vzcnt').textContent='Zapisane wizualizacje: '+set.length;
+  SB.querySelectorAll('.vzdel').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;URL.revokeObjectURL(set[k].url);set.splice(k,1);drawSet();msg('Usunięto wizualizację nr '+(k+1)+'.')});
   SB.querySelectorAll('figure img').forEach(im=>im.onclick=()=>{const w=window.open('','_blank');if(w){w.document.title='Wariant';w.document.body.style.cssText='margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh';const i2=w.document.createElement('img');i2.src=im.src;i2.style.cssText='max-width:100%;max-height:100vh';w.document.body.appendChild(i2)}});
   const n=set.length;o.querySelector('#vzdl').textContent=n>1?'Pobierz ZIP ('+n+')':'Pobierz JPG';o.querySelector('#vzml').textContent=n>1?'Wyślij mailem ('+n+')':'Wyślij mailem';o.querySelector('#vzcp').hidden=n>1};
  o.querySelector('#vzadd').onclick=async()=>{if(!photo)return;const blob=await out();set.push({blob,url:URL.createObjectURL(blob)});drawSet();
-  msg('Dodano wariant '+set.length+'. Zmień ustawienia albo wczytaj „Inne zdjęcie”, żeby przygotować kolejny.')};
- o.querySelector('#vzclr').onclick=()=>{if(!set.length||!confirm('Usunąć wszystkie warianty z zestawu?'))return;set.forEach(v=>URL.revokeObjectURL(v.url));set.length=0;drawSet();msg('Zestaw wyczyszczony.')};
+  msg('Zapisano wizualizację nr '+set.length+'. Zmień ustawienia albo wczytaj „Inne zdjęcie” i przygotuj kolejną.')};
+ o.querySelector('#vzclr').onclick=()=>{if(!set.length||!confirm('Usunąć wszystkie zapisane wizualizacje?'))return;set.forEach(v=>URL.revokeObjectURL(v.url));set.length=0;drawSet();msg('Usunięto wszystkie zapisane wizualizacje.')};
  o.querySelector('#vzdl').onclick=async()=>{const fl=await files();if(fl.length==1){save(fl[0].blob,fl[0].name);msg('Pobrano „'+fl[0].name+'”.');return}
   const z=new JSZip();fl.forEach(f=>z.file(f.name,f.blob));const zn=name().replace(/\.jpg$/,'')+'.zip';save(await z.generateAsync({type:'blob'}),zn);msg('Pobrano „'+zn+'” ('+fl.length+' wizualizacji).')};
  o.querySelector('#vzcp').onclick=async()=>{const b=o.querySelector('#vzcp');try{const jb=set.length?set[0].blob:await out();const im=await createImageBitmap(jb);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
    const png=await new Promise(r=>c.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);b.textContent='Skopiowano ✓';msg('Obraz jest w schowku – w treści maila naciśnij Ctrl+V.')}
   catch(e){b.textContent='Nie udało się';msg('Ta przeglądarka nie pozwala skopiować obrazu – użyj „Pobierz JPG” albo „Wyślij mailem”.')}setTimeout(()=>b.textContent='Kopiuj do maila',2200)};
  o.querySelector('#vzml').onclick=async()=>{const fl=await files(),to=g('ce'),many=fl.length>1;const subj='Wizualizacja lokalizacji automatu DPD'+(pudo?' – '+pudo:'')+(adr?' – '+adr:'');
-  const body='Dzień dobry,\n\nw załączeniu przesyłam '+(many?'wizualizacje ('+fl.length+' warianty'+(fl.length>4?'':'')+')':'wizualizację')+' automatu paczkowego DPD w proponowanej lokalizacji'+(adr?' ('+adr+')':'')+'.\nWizualizacja ma charakter poglądowy.\n\nZ poważaniem';
+  const body='Dzień dobry,\n\nw załączeniu przesyłam '+(many?'wizualizacje ('+fl.length+' warianty)':'wizualizację')+' automatu paczkowego DPD w proponowanej lokalizacji'+(adr?' ('+adr+')':'')+'.\nWizualizacja ma charakter poglądowy.\n\nZ poważaniem';
   const touch=matchMedia('(pointer:coarse)').matches;const ff=fl.map(f=>new File([f.blob],f.name,{type:'image/jpeg'}));
   if(touch&&navigator.canShare&&navigator.canShare({files:ff})){try{await navigator.share({files:ff,title:subj,text:body});return}catch(e){if(e&&e.name=='AbortError')return}}
   const base=name().replace(/\.jpg$/,'');
@@ -6614,22 +6639,37 @@ function open(){if(document.querySelector('.ov.vzo'))return;
   fl.forEach(f=>save(f.blob,f.name));location.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);msg('Pobrano '+(many?'obrazy':'obraz')+' – dołącz w poczcie spinaczem z „Pobranych”.')};
  setTimeout(()=>o.querySelector('#vzph').focus(),30)}
 window.__vizOpen=open;
-const st=document.createElement('style');st.textContent=`.vzd{max-width:980px}.vzd .vzi{margin:-4px 0 12px;transition:color .3s}.vzd .vzi.vzok{color:#1f7a45}
-.vzd .vzst{position:relative;display:flex;justify-content:center;align-items:center;min-height:260px;background:var(--c,#f3f0ed);border-radius:14px;overflow:hidden}
+const st=document.createElement('style');st.textContent=`.ov.vzo{padding:1.5vh 1.5vw!important;align-items:center!important}
+.vzd{width:min(1560px,97vw)!important;max-width:none!important;height:96vh!important;max-height:96vh!important;display:flex!important;flex-direction:column;overflow:hidden!important;padding:16px 18px!important;box-sizing:border-box}
+.vzd .vzhd{flex:0 0 auto}.vzd h2{margin:0 0 2px}.vzd .vzi{margin:0 0 10px;transition:color .3s;font-size:13.5px}.vzd .vzi.vzok{color:#1f7a45}
+.vzd .vzbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+.vzd .vzst{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;background:var(--c,#f3f0ed);border-radius:14px;overflow:hidden;padding:8px}
 .vzd .vzem{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;text-align:center}.vzd .vzem small{color:var(--mut,#777);font-size:12.5px}
-.vzd canvas{display:block;max-width:100%;cursor:grab;touch-action:none}.vzd canvas.dr{cursor:grabbing}
-.vzd .vzld .vzsm{margin:8px 0 0!important;background:#fff!important;color:#222!important}.vzd .vzld{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:7px 12px;border-radius:9px;max-width:90%;text-align:center}
-.vzd .vzct{margin-top:12px}.vzd .vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:10px}.vzd .vzl{font-size:13px;font-weight:600;color:var(--t,#222)}
+.vzd .vzcw{position:relative;line-height:0;touch-action:none;cursor:crosshair;user-select:none}.vzd .vzcw[hidden]{display:none}.vzd canvas{display:block;border-radius:6px}
+.vzd .vzbox{position:absolute;border:1.5px dashed rgba(255,255,255,.9);outline:1px dashed rgba(0,0,0,.45);border-radius:4px;cursor:move;box-sizing:border-box;opacity:.0;transition:opacity .15s}
+.vzd .vzcw:hover .vzbox,.vzd .vzcw.dr .vzbox,.vzd .vzcw.rot .vzbox{opacity:1}.vzd .vzbox[hidden]{display:none}
+.vzd .vzhr,.vzd .vzhs{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--red,#dc0032);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);line-height:26px;text-align:center;font-size:17px;font-weight:700}
+.vzd .vzhr{left:50%;top:-38px;transform:translateX(-50%);cursor:ew-resize}.vzd .vzhr::after{content:'';position:absolute;left:50%;top:26px;height:12px;border-left:1.5px dashed rgba(255,255,255,.9)}
+.vzd .vzhs{right:-13px;bottom:-13px;width:18px;height:18px;border-radius:5px;cursor:nwse-resize;border:2px solid #fff}
+.vzd .vzhint{position:static;margin:8px 4px 0;font-size:11.5px;line-height:1.35;color:var(--mut,#666);text-align:center}.vzd .vzhint[hidden]{display:none}
+.vzd .vzld{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:7px 12px;border-radius:9px;max-width:90%;text-align:center;line-height:1.4}.vzd .vzld .vzsm{margin:8px 0 0!important;background:#fff!important;color:#222!important}
+.vzd .vzside{display:flex;flex-direction:column;min-height:0;gap:10px}.vzd .vzct{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px}.vzd .vzct[hidden]{display:none}
+.vzd .vzrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.vzd .vzl{font-size:13px;font-weight:600;color:var(--t,#222)}
 .vzd .vzseg{display:inline-flex;border:1.5px solid var(--l,#e0dbd7);border-radius:10px;overflow:hidden}.vzd .vzseg button{all:unset;cursor:pointer;padding:6px 14px;font-size:13px;color:var(--t,#222)}.vzd .vzseg button.on{background:var(--red,#dc0032);color:#fff}
+.vzd .vzchk{display:flex;flex-wrap:wrap;gap:8px 16px}
 .vzd .vzck{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px;font-size:13px!important;font-weight:400!important;color:var(--t,#222);margin:0!important}.vzd .vzck input{width:auto!important;margin:0!important}
 .vzd .vzsm{padding:6px 12px!important;font-size:12.5px!important;min-height:0!important;margin-left:auto}
-.vzd .vzgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 14px}.vzd .vzgrid label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:0}.vzd .vzgrid input{width:100%;accent-color:var(--red,#dc0032);margin:0;padding:0}
-.vzd .vzcapl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:10px 0 0}.vzd .vzcapl[hidden]{display:none}.vzd .vzcapl input{font:inherit;font-size:13.5px;font-weight:400;padding:8px 10px;border-radius:9px}
-.vzd .vzn{font-size:12px;margin:0}.vzd .vzaddr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}.vzd .vzadd{border-color:var(--red,#dc0032)!important;color:var(--red,#dc0032)!important;padding:8px 14px!important;font-size:13px!important;min-height:0!important}
-.vzd .vzset{margin-top:10px;border:1px solid var(--l,#e5e0dc);border-radius:12px;padding:10px 12px}.vzd .vzset[hidden]{display:none}.vzd .vzsh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}.vzd .vzsh .mut{font-size:12px}.vzd .vzclr{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;color:var(--red,#dc0032);text-decoration:underline}
-.vzd .vzthumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}.vzd .vzthumbs figure{position:relative;margin:0;flex:0 0 auto}.vzd .vzthumbs img{display:block;height:84px;border-radius:8px;cursor:zoom-in;border:1px solid var(--l,#ddd)}.vzd .vzthumbs figcaption{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
-.vzd .vzdel{all:unset;cursor:pointer;position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--red,#dc0032);color:#fff;font-size:15px;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}.vzd .ab{align-items:center}.vzd .vzsp{flex:1}
-@media(max-width:760px){.vzd .vzgrid{grid-template-columns:1fr 1fr}.vzd .ab{flex-wrap:wrap}.vzd .vzsp{display:none}}
+.vzd .vzfine{border:1px solid var(--l,#e5e0dc);border-radius:10px;padding:8px 10px}.vzd .vzfine summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--t,#222)}
+.vzd .vzgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}.vzd .vzgrid label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:0}.vzd .vzgrid input{width:100%;accent-color:var(--red,#dc0032);margin:0;padding:0}
+.vzd .vzcapl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut,#666);margin:0}.vzd .vzcapl[hidden]{display:none}.vzd .vzcapl input{font:inherit;font-size:13.5px;font-weight:400;padding:8px 10px;border-radius:9px}
+.vzd .vzadd{border-color:var(--red,#dc0032)!important;color:var(--red,#dc0032)!important;padding:10px 14px!important;font-size:13.5px!important;min-height:0!important;width:100%;justify-content:center}
+.vzd .vzset{border:1px solid var(--l,#e5e0dc);border-radius:12px;padding:10px}.vzd .vzset[hidden]{display:none}.vzd .vzsh{display:flex;align-items:baseline;gap:10px;font-size:13px;margin-bottom:8px}.vzd .vzsn{display:block;font-size:11.5px;margin-top:6px}
+.vzd .vzclr{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;color:var(--red,#dc0032);text-decoration:underline}
+.vzd .vzthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;padding:10px 10px 2px 2px;overflow:visible}.vzd .vzthumbs figure{position:relative;margin:0}.vzd .vzthumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;cursor:zoom-in;border:1px solid var(--l,#ddd)}.vzd .vzthumbs figcaption{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
+.vzd .vzdel{all:unset;cursor:pointer;position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--red,#dc0032);color:#fff;font-size:15px;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.vzd .vzn{font-size:11.5px;margin:0}
+.vzd .vzab{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important;flex:0 0 auto}.vzd .vzab{position:static!important;bottom:auto!important;background:none!important;box-shadow:none!important;padding:0!important}.vzd .vzab .sb{width:100%;justify-content:center;margin:0!important}.vzd .vzab #vzml,.vzd .vzab #vzx{grid-column:1/-1}.vzd .vzab #vzcp[hidden]{display:none}.vzd .vzab #vzcp[hidden]~#vzx{grid-column:auto}
+@media(max-width:900px){.vzd{height:auto!important;max-height:96vh!important;overflow:auto!important}.vzd .vzbody{display:flex;flex-direction:column}.vzd .vzst{height:44vh;flex:0 0 auto}.vzd .vzct{overflow:visible;flex:0 0 auto}.vzd .vzside{min-height:auto}.vzd .vzhint{display:none}}
 #mmviz{--ico:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%275%27 width=%2718%27 height=%2714%27 rx=%272%27/%3E%3Cpath d=%27M3 16l5-5 4 4 3-3 6 6%27/%3E%3Ccircle cx=%2716%27 cy=%279%27 r=%271.5%27/%3E%3C/svg%3E")}`;
 document.head.appendChild(st);
 const init=()=>{const r=$('mmreg');if(!r)return setTimeout(init,500);if($('mmviz'))return;const b=document.createElement('button');b.type='button';b.className='sb mmi';b.id='mmviz';b.textContent='Wizualizacja lokalizacji';b.title='Automat DPD na zdjęciu miejsca – dla klienta';
