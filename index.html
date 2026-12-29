@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-20";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-32";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5535,6 +5535,9 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
+ ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
+  'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
+  'Ikony automatu i punktu Pickup w panelu bocznym']],
  ['2026-12-21',['Wypowiedzenie umowy najmu (automat) – terminy liczone wg umowy, kontrola dnia skutku',
   'Aneksy Pickup: dodatkowy punkt i podwyższona prowizja',
   'Wersje robocze osobno dla każdego dokumentu (umowa, aneks, wypowiedzenie, protokół… – Pickup Station i Punkt Pickup); po wejściu do zakładki generator proponuje przywrócenie wersji roboczej właśnie tego dokumentu i pokazuje, gdzie są inne',
@@ -6178,7 +6181,7 @@ function build(){if(built)return;built=true;
  const logo=document.querySelector('header .brand .logo img');
  side=document.createElement('nav');side.id='lySide';side.setAttribute('aria-label','Dokumenty i narzędzia');
  side.innerHTML='<div class="lybr">'+(logo?'<img src="'+logo.src+'" alt="DPD">':'')+'<div><b>Sieć DPD Pickup</b><div class="lyvl"><button type="button" class="bv" id="lyVer" title="Co nowego w tej wersji"></button><i>·</i><button type="button" class="bv lynet" id="lyNet"></button></div></div></div>'
-  +'<div class="lysc"><div class="seg" role="tablist" aria-label="Obszar"><button type="button" data-g="0" title="DPD Pickup Station – automaty paczkowe">'+IC.box+'<span>Pickup Station</span></button><button type="button" data-g="1" title="Punkt DPD Pickup – umowy z Agentem">'+IC.shop+'<span>Punkt Pickup</span></button></div>'
+  +'<div class="lysc"><div class="seg" role="tablist" aria-label="Obszar"><button type="button" data-g="0" title="DPD Pickup Station – automaty paczkowe">'+'<svg viewBox="0 0 48 48" aria-hidden="true" class="lyreal" style="width:26px;height:26px;flex:none;margin:-3px -2px -3px -3px"><rect x="5" y="6" width="38" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M5 18h38M5 30h38M18 6v36M31 18v24" stroke="currentColor" stroke-width="3"/><rect x="21" y="9" width="7" height="6" rx="1.2" fill="currentColor"/><circle cx="14.5" cy="24" r="1.4" fill="currentColor"/><circle cx="27.5" cy="24" r="1.4" fill="currentColor"/><circle cx="40" cy="24" r="1.4" fill="currentColor"/><path d="M9 42v3M39 42v3" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>'+'<span>Pickup Station</span></button><button type="button" data-g="1" title="Punkt DPD Pickup – umowy z Agentem">'+'<svg viewBox="0 0 48 48" aria-hidden="true" class="lyreal" style="width:26px;height:26px;flex:none;margin:-3px -2px -3px -3px"><path d="M6 19 9 8h30l3 11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/><path d="M6 19c0 3 2.2 5 4.5 5S15 22 15 19c0 3 2.2 5 4.5 5S24 22 24 19c0 3 2.2 5 4.5 5S33 22 33 19c0 3 2.2 5 4.5 5S42 22 42 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/><path d="M9 25v17h30V25" fill="none" stroke="currentColor" stroke-width="3.6"/><rect x="13" y="30" width="10" height="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 31h9v8h-9z" fill="currentColor" opacity=".9"/></svg>'+'<span>Punkt Pickup</span></button></div>'
   +'<div class="lab">Dokumenty</div><div id="lyDocs"></div><div class="lab2" title="Narzędzia">'+IC.tool+'<span>Narzędzia</span></div><div id="lyTools">'
   +TOOLS.map(([id,ic,t])=>'<button type="button" class="it" data-t="'+id+'" title="'+t+'"><span class="ic">'+IC[ic]+'</span><span class="tx"><b>'+t+'</b></span></button>').join('')+'</div></div>'
   +'<div class="lyft"><div id="lyOff"></div><button type="button" class="it" id="lyCol" title="Zwiń / rozwiń panel"><span class="ic">'+IC.col+'</span><span class="tx"><b>Zwiń panel</b></span></button></div>';
@@ -6363,20 +6366,57 @@ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 /* ---------- tekst z pliku Word ---------- */
 async function readDocx(blob){if(!window.JSZip)throw new Error('brak modułu ZIP');let z;try{z=await JSZip.loadAsync(blob)}catch(e){throw new Error('to nie jest plik Word (.docx)')}
  const doc=z.file('word/document.xml');if(!doc)throw new Error('to nie jest plik Word (.docx)');
- const parts=[['Treść','word/document.xml']];Object.keys(z.files).sort().forEach(n=>{if(/^word\/header\d*\.xml$/.test(n))parts.push(['Nagłówek',n]);else if(/^word\/footer\d*\.xml$/.test(n))parts.push(['Stopka',n]);else if(n=='word/footnotes.xml')parts.push(['Przypisy',n])});
+ const parts=[['Treść','word/document.xml']];Object.keys(z.files).sort().forEach(n=>{if(/^word\/header[^/]*\.xml$/.test(n))parts.push(['Nagłówek',n]);else if(/^word\/footer[^/]*\.xml$/.test(n))parts.push(['Stopka',n]);else if(n=='word/footnotes.xml')parts.push(['Przypisy',n])});
  const out={paras:[],ins:0,del:0,insT:[],delT:[],comments:[]};const seen=new Set();
  for(const [lab,n] of parts){const x=new DOMParser().parseFromString(await z.file(n).async('string'),'application/xml');
   for(const p of x.getElementsByTagNameNS(W,'p')){let t='';
    const walk=e=>{for(const c of e.childNodes){if(c.nodeType!=1)continue;const ln=c.localName;
      if(ln=='del'||ln=='moveFrom'){const d=[...c.getElementsByTagNameNS(W,'delText'),...c.getElementsByTagNameNS(W,'t')].map(q=>q.textContent).join('');if(d.trim()){out.del++;out.delT.push(d.trim())}continue}
      if(ln=='ins'||ln=='moveTo'){const d=[...c.getElementsByTagNameNS(W,'t')].map(q=>q.textContent).join('');if(d.trim()){out.ins++;out.insT.push(d.trim())}}
-     if(ln=='t')t+=c.textContent;else if(ln=='tab')t+=' ';else if(ln=='br'||ln=='cr')t+=' ';else if(ln=='noBreakHyphen')t+='-';
+     if(ln=='t')t+=c.textContent;else if(ln=='tab')t+=' ';else if(ln=='br'||ln=='cr')t+=' ';else if(ln=='noBreakHyphen')t+='-';else if(ln=='sym'){const ch=parseInt(c.getAttributeNS(W,'char')||'',16);if(ch)t+=String.fromCharCode(ch<0x100?0xF000+ch:ch)}
      else if(ln=='pPr'||ln=='rPr'||ln=='instrText'||ln=='fldChar'||ln=='delText')continue;else if(ln=='p')continue;else walk(c)}};
    walk(p);t=norm(t);if(!t)continue;
    if(lab!='Treść'){if(seen.has(lab+t))continue;seen.add(lab+t)}
    out.paras.push({lab,t})}}
  const cm=z.file('word/comments.xml');if(cm){const x=new DOMParser().parseFromString(await cm.async('string'),'application/xml');for(const c of x.getElementsByTagNameNS(W,'comment')){const t=norm([...c.getElementsByTagNameNS(W,'t')].map(q=>q.textContent).join(' '));if(t)out.comments.push({a:c.getAttributeNS(W,'author')||'',t})}}
  return out}
+
+/* ---------- tekst z pliku PDF (PDF.js, ten sam moduł co „Wczytaj dane z PDF”) ---------- */
+const isPdf=f=>/\.pdf$/i.test(f.name||'')||f.type=='application/pdf';
+const pdfLib=async()=>{for(let i=0;i<50&&!(window.pdfjsLib&&globalThis.pdfjsWorker);i++)await new Promise(r=>setTimeout(r,100));if(!window.pdfjsLib)throw new Error('moduł PDF nie został załadowany');window.pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.mjs';return window.pdfjsLib};
+async function readPdf(blob){const L=await pdfLib();let doc;try{doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,useSystemFonts:false,verbosity:0}).promise}catch(e){throw new Error(/password/i.test(e&&e.name||'')?'PDF jest zabezpieczony hasłem':'to nie jest prawidłowy plik PDF')}
+ const pages=[];
+ for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();let line='',lines=[],lastY=null,lastH=0,sup=false;
+  for(const it of tc.items){if(!('str' in it))continue;const y=it.transform?Math.round(it.transform[5]):lastY;const h=it.height||0;
+   // indeks górny/dolny (m², przypisy) – mniejsza czcionka tuż obok: ta sama linia, bez odstępu
+   const small=lastY!=null&&y!=null&&Math.abs(y-lastY)>2&&Math.abs(y-lastY)<Math.max(h,lastH)&&((h&&lastH&&h<lastH*0.85)||sup)&&it.str.trim().length<=3;
+   if(lastY!=null&&y!=null&&Math.abs(y-lastY)>2&&!small&&line.trim()){lines.push(line);line=''}
+   line+=it.str;if(it.hasEOL&&!small){if(line.trim())lines.push(line);line=''}
+   if(small){sup=!sup}else{sup=false;lastY=y;lastH=h}}
+  if(line.trim())lines.push(line);pages.push(lines.map(norm).filter(Boolean))}
+ const nw=pages.flat().join(' ').split(/\s+/).filter(Boolean).length;
+ if(nw<25*doc.numPages&&nw<300)throw new Error('ten PDF to skan (zdjęcie strony) – nie ma w nim tekstu do porównania. Porównać można PDF zapisany z Worda');
+ // nagłówki i stopki powtarzane na stronach oraz numery stron
+ const cnt=new Map();pages.forEach(ls=>new Set(ls.map(l=>l.replace(/\d+/g,'#'))).forEach(k=>cnt.set(k,(cnt.get(k)||0)+1)));
+ const rep=k=>pages.length>=3&&(cnt.get(k)||0)>=Math.max(3,pages.length*0.5);
+ const pnum=/^(strona|str\.|page)?\s*\d+\s*((z|\/|of)\s*\d+)?$/i;
+ let t=pages.map(ls=>ls.filter(l=>!pnum.test(l)&&!rep(l.replace(/\d+/g,'#'))).join('\n')).join('\n');
+ t=t.replace(/(\p{Ll})-\n(\p{Ll})/gu,'$1$2').replace(/\n/g,' ');
+ return {paras:[{lab:'Treść',t:norm(t)}],ins:0,del:0,insT:[],delT:[],comments:[],pdf:true,pages:doc.numPages}}
+const readAny=f=>isPdf(f)?readPdf(f):readDocx(f);
+/* porównanie słowo po słowie całego tekstu – gdy jedna ze stron jest PDF-em (inny podział na wiersze i akapity) */
+function compareFlat(A,B){const W=A.pdf?B:A;const hf=W.pdf?[]:W.paras.filter(p=>p.lab=='Nagłówek'||p.lab=='Stopka').map(p=>p.t).filter(t=>t.length>3).sort((x,y)=>y.length-x.length);
+ const txt=X=>{if(!X.pdf)return X.paras.filter(p=>p.lab=='Treść').map(p=>p.t).join(' ');let t=' '+X.paras[0].t+' ';hf.forEach(h=>{t=t.split(h).join(' ')});return t};
+ const tok=X=>txt(X).split(/\s+/).filter(Boolean).flatMap(w=>w.match(/[\p{L}\p{N}]+|[^\p{L}\p{N}]/gu)||[]).map(w=>w+' ');
+ const a=tok(A),b=tok(B);const wd=diff(a,b,2500);if(wd.length>=a.length+b.length&&a.length&&b.length&&!wd.some(o=>o[0]=='='))throw new Error('pliki różnią się prawie w całości – czy to na pewno ta sama umowa?');
+ const ch=[];let k=0;while(k<wd.length){if(wd[k][0]=='='){k++;continue}let s=k,e=k;while(e<wd.length){if(wd[e][0]!='='){e++;continue}let g=e;while(g<wd.length&&wd[g][0]=='=')g++;if(g<wd.length&&g-e<6){e=g;continue}break}
+  const seg=wd.slice(Math.max(0,s-16),Math.min(wd.length,e+16));const core=wd.slice(s,e);
+  const num=core.some(o=>o[0]!='='&&/\d/.test(o[1]));const real=core.some(o=>o[0]!='='&&/[\p{L}\p{N}]/u.test(o[1]));
+  const pdfSide=A.pdf&&!B.pdf?'-':B.pdf&&!A.pdf?'+':null;const chg=core.filter(o=>o[0]!='=');
+  if(pdfSide&&chg.every(o=>o[0]==pdfSide)&&/^(((\d{1,2}|[a-zA-Z]|[ivxlIVXL]{1,5})[.)])|[•●▪◦·○■□➢✓\uF000-\uF0FF-]|\d+(\.\d+)+\.?)+$/.test(chg.map(o=>o[1]).join('').replace(/\s/g,''))){k=e;continue}
+  if(real)ch.push({lab:'Treść',ctx:null,wd:seg,num,onlyA:!core.some(o=>o[0]=='+'),onlyB:!core.some(o=>o[0]=='-'),flat:true});k=e}
+ return ch}
+const tidy=h=>h.replace(/ ([,.;:!?)\]%”])/g,'$1').replace(/([(\[„]) /g,'$1');
 /* drobiazgi, które Word lub klient zmieniają bez znaczenia (cudzysłowy, myślniki, spacje) */
 const norm=s=>String(s).replace(/[\u00a0\u2007\u202f\t]/g,' ').replace(/\u00ad/g,'').replace(/[“”„‟″"]/g,'"').replace(/[‘’‚‛′`]/g,"'").replace(/[‐‑‒–—―−]/g,'-').replace(/…/g,'...').replace(/\s+/g,' ').trim();
 
@@ -6410,16 +6450,16 @@ function render(wd){const out=[];const CT=16;let run=[];const flush=(last)=>{if(
 /* ---------- okno ---------- */
 function open(){if(document.querySelector('.ov.cmo'))return;const o=document.createElement('div');o.className='ov cmo';let fA=null,fB=null;
  o.innerHTML=`<div class="dlg wide cmd" role="dialog" aria-modal="true" aria-labelledby="cmh"><h2 id="cmh">Porównaj z plikiem od klienta</h2>
- <p class="mut cmi">Sprawdza, czy klient nie zmienił treści umowy przed podpisem. Porównywany jest cały tekst Worda: treść, załączniki, nagłówki i stopki. Pliki nie są nigdzie wysyłane.</p>
- <div class="cmz"><div class="cmf" id="cmA" tabindex="0"><b>1. Wersja wysłana do klienta</b><span class="cmn" id="cmAn">Przeciągnij plik .docx albo</span><div class="cmb"><button type="button" class="sb" id="cmAf">Wybierz plik</button><button type="button" class="sb" id="cmAg" title="Tworzy dokument z danych, które są teraz w formularzu (np. po otwarciu z historii)">Z formularza</button></div></div>
- <div class="cmf" id="cmB" tabindex="0"><b>2. Plik odesłany przez klienta</b><span class="cmn" id="cmBn">Przeciągnij plik .docx albo</span><div class="cmb"><button type="button" class="sb" id="cmBf">Wybierz plik</button></div></div></div>
+ <p class="mut cmi">Sprawdza, czy klient nie zmienił treści umowy przed podpisem. Porównywany jest cały tekst umowy z załącznikami – pliki Word (.docx) albo PDF. Pliki nie są nigdzie wysyłane.</p>
+ <div class="cmz"><div class="cmf" id="cmA" tabindex="0"><b>1. Wersja wysłana do klienta</b><span class="cmn" id="cmAn">Przeciągnij plik .docx lub .pdf albo</span><div class="cmb"><button type="button" class="sb" id="cmAf">Wybierz plik</button><button type="button" class="sb" id="cmAg" title="Tworzy dokument z danych, które są teraz w formularzu (np. po otwarciu z historii)">Z formularza</button></div></div>
+ <div class="cmf" id="cmB" tabindex="0"><b>2. Plik odesłany przez klienta</b><span class="cmn" id="cmBn">Przeciągnij plik .docx lub .pdf albo</span><div class="cmb"><button type="button" class="sb" id="cmBf">Wybierz plik</button></div></div></div>
  <div id="cmR" class="cmr" aria-live="polite"></div>
- <p class="mut cml">Nie są porównywane: wygląd tekstu (czcionka, pogrubienie), obrazki (np. logo, pieczątki) oraz pliki PDF. Różnice w cudzysłowach, myślnikach i odstępach są pomijane.</p>
+ <p class="mut cml">Nie są porównywane: wygląd tekstu (czcionka, pogrubienie), obrazki (np. logo, pieczątki, podpisy) i skany. Przy PDF pomijane są też nagłówki, stopki i numery stron. Różnice w cudzysłowach, myślnikach i odstępach są pomijane.</p>
  <div class="ab"><button type="button" class="sb" id="cmx">Zamknij</button><button type="button" class="sb pri" id="cmgo" disabled>Porównaj</button></div></div>`;
  document.body.appendChild(o);const R=o.querySelector('#cmR'),go=o.querySelector('#cmgo');const close=()=>o.remove();
  o.querySelector('#cmx').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});
- const upd=()=>{go.disabled=!(fA&&fB);o.querySelector('#cmAn').textContent=fA?'✓ '+fA.name:'Przeciągnij plik .docx albo';o.querySelector('#cmBn').textContent=fB?'✓ '+fB.name:'Przeciągnij plik .docx albo';o.querySelector('#cmA').classList.toggle('ok',!!fA);o.querySelector('#cmB').classList.toggle('ok',!!fB)};
- const pick=side=>{const i=document.createElement('input');i.type='file';i.accept='.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';i.onchange=()=>{const f=i.files&&i.files[0];if(f){side=='A'?fA=f:fB=f;R.innerHTML='';upd()}};i.click()};
+ const upd=()=>{go.disabled=!(fA&&fB);o.querySelector('#cmAn').textContent=fA?'✓ '+fA.name:'Przeciągnij plik .docx lub .pdf albo';o.querySelector('#cmBn').textContent=fB?'✓ '+fB.name:'Przeciągnij plik .docx lub .pdf albo';o.querySelector('#cmA').classList.toggle('ok',!!fA);o.querySelector('#cmB').classList.toggle('ok',!!fB)};
+ const pick=side=>{const i=document.createElement('input');i.type='file';i.accept='.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';i.onchange=()=>{const f=i.files&&i.files[0];if(f){side=='A'?fA=f:fB=f;R.innerHTML='';upd()}};i.click()};
  o.querySelector('#cmAf').onclick=()=>pick('A');o.querySelector('#cmBf').onclick=()=>pick('B');
  ['A','B'].forEach(s=>{const z=o.querySelector('#cm'+s);z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dr')});z.addEventListener('dragleave',()=>z.classList.remove('dr'));
   z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('dr');const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){s=='A'?fA=f:fB=f;R.innerHTML='';upd()}})});
@@ -6431,20 +6471,21 @@ function open(){if(document.querySelector('.ov.cmo'))return;const o=document.cre
   catch(e){R.innerHTML='<p class="cmw">Nie udało się utworzyć dokumentu: '+esc(e.message||e)+'</p>'}
   finally{o.style.display='';b.disabled=false;b.textContent='Z formularza';upd()}};
  go.onclick=async()=>{go.disabled=true;R.innerHTML='<p class="mut">Porównuję…</p>';
-  try{const [A,B]=await Promise.all([readDocx(fA).catch(e=>{throw new Error('plik 1: '+e.message)}),readDocx(fB).catch(e=>{throw new Error('plik 2: '+e.message)})]);
-   const ch=compare(A,B);R.innerHTML=result(ch,A,B)}catch(e){R.innerHTML='<p class="cmw">Nie udało się porównać – '+esc(e.message||e)+'.</p>'}
+  try{const [A,B]=await Promise.all([readAny(fA).catch(e=>{throw new Error('plik 1: '+e.message)}),readAny(fB).catch(e=>{throw new Error('plik 2: '+e.message)})]);
+   const ch=(A.pdf||B.pdf)?compareFlat(A,B):compare(A,B);R.innerHTML=result(ch,A,B)}catch(e){R.innerHTML='<p class="cmw">Nie udało się porównać – '+esc(e.message||e)+'.</p>'}
   go.disabled=false;const r=o.querySelector('.cmsum');if(r)r.scrollIntoView({block:'nearest'})};
  upd()}
 function result(ch,A,B){const tr=B.ins+B.del,cm=B.comments.length;let h='';
- if(!ch.length&&!tr&&!cm)return '<div class="cmsum ok"><b>✓ Treść zgodna z wersją wysłaną</b><span>Tekst obu plików jest taki sam ('+A.paras.length+' akapitów).</span></div>';
+ const pdfN=(A.pdf||B.pdf)?'<p class="cmnote">Porównano z PDF-em: liczy się sam tekst – podział na strony i wiersze, nagłówki, stopki i numery stron są pomijane'+(!A.pdf?'; z pliku Word brana jest treść bez nagłówków i stopek':'')+'.</p>':'';
+ if(!ch.length&&!tr&&!cm)return '<div class="cmsum ok"><b>✓ Treść zgodna z wersją wysłaną</b><span>'+((A.pdf||B.pdf)?'Tekst obu plików jest taki sam.':'Tekst obu plików jest taki sam ('+A.paras.length+' akapitów).')+'</span></div>'+pdfN;
  const nn=ch.filter(c=>c.num).length;
  h+='<div class="cmsum bad"><b>'+(ch.length?'Znaleziono zmiany w treści: '+ch.length:'Tekst zgodny, ale plik zawiera uwagi klienta')+'</b><span>'+[nn?nn+' dotyczy liczb (kwoty, daty, numery)':'',tr?'zmiany śledzone w pliku klienta: '+B.ins+' dopisań, '+B.del+' usunięć':'',cm?'komentarze klienta: '+cm:''].filter(Boolean).join(' · ')+'</span></div>';
- if(tr)h+='<p class="cmnote">Plik klienta ma włączone śledzenie zmian. Porównanie pokazuje tekst tak, jakby wszystkie zmiany zostały zaakceptowane.</p>';
+ h+=pdfN;if(tr)h+='<p class="cmnote">Plik klienta ma włączone śledzenie zmian. Porównanie pokazuje tekst tak, jakby wszystkie zmiany zostały zaakceptowane.</p>';
  if(cm)h+='<h3>Komentarze w pliku klienta</h3><ul class="cmc">'+B.comments.map(c=>'<li>'+(c.a?'<b>'+esc(c.a)+':</b> ':'')+esc(c.t)+'</li>').join('')+'</ul>';
  if(ch.length){const ord=[...ch.filter(c=>c.num),...ch.filter(c=>!c.num)];
-  h+='<h3>Zmiany w treści</h3><ol class="cml2">'+ord.map(c=>'<li class="'+(c.num?'num':'')+'"><div class="cmt">'+(c.num?'<em>liczby</em>':'')+(c.lab!='Treść'?'<em>'+esc(c.lab)+'</em>':'')+(c.onlyA?'<em>usunięto</em>':c.onlyB?'<em>dopisano</em>':'<em>zmieniono</em>')+(c.ctx?'<small>po: „'+esc(c.ctx.length>70?c.ctx.slice(0,70)+'…':c.ctx)+'”</small>':'')+'</div><p>'+render(c.wd)+'</p></li>').join('')+'</ol>'}
+  h+='<h3>Zmiany w treści</h3><ol class="cml2">'+ord.map(c=>'<li class="'+(c.num?'num':'')+'"><div class="cmt">'+(c.num?'<em>liczby</em>':'')+(c.lab!='Treść'?'<em>'+esc(c.lab)+'</em>':'')+(c.onlyA?'<em>usunięto</em>':c.onlyB?'<em>dopisano</em>':'<em>zmieniono</em>')+(c.ctx?'<small>po: „'+esc(c.ctx.length>70?c.ctx.slice(0,70)+'…':c.ctx)+'”</small>':'')+'</div><p>'+(c.flat?tidy(render(c.wd)):render(c.wd))+'</p></li>').join('')+'</ol>'}
  return h}
-window.__cmpOpen=open;window.__cmpCore={readDocx,compare,diff};
+window.__cmpOpen=open;window.__cmpCore={readDocx,readPdf,compare,compareFlat,diff};
 const st=document.createElement('style');st.textContent=`.cmd{max-width:760px}.cmd .cmi{margin:-4px 0 14px}
 .cmd .cmz{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cmd .cmf{border:2px dashed var(--l,#ddd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -6896,7 +6937,7 @@ const nrm=s=>String(s||'').toLocaleLowerCase('pl').normalize('NFD').replace(/[\u
 function dupOf(x,skipId){const out=[];const e=x.email.toLowerCase(),a=nrm(x.ls)+'|'+nrm(x.lc);const hasA=!!(nrm(x.ls)&&nrm(x.lc));
  offers().forEach(y=>{if(y.id==skipId)return;if((e&&y.email.toLowerCase()==e)||(hasA&&nrm(y.ls)+'|'+nrm(y.lc)==a))out.push('oferta '+dstr(y.t)+' ('+(STS[y.s]||'')+(y.s=='x'&&y.why?': '+y.why:'')+') – '+(adrOf(y)||y.email))});
  let H=[];try{H=JSON.parse(localStorage.getItem('dpd_hist')||'[]')}catch(err){}
- H.forEach(h=>{const f=(h.st||{}).f||{};const he=String(f.ce||f.pkMail||'').toLowerCase();const ha=nrm(f.ls)+'|'+nrm(f.lc);if((e&&he&&he==e)||(hasA&&ha==a))out.push((h.mode=='umowa'?'umowa najmu':h.mode=='pickup'?'umowa Pickup':h.mode)+' z '+new Date(h.t).toLocaleDateString('pl-PL')+' – '+h.label)});
+ H.forEach(h=>{const f=(h.st||{}).f||{};const he=String(f.ce||f.pkMail||'').toLowerCase();const ha=nrm(f.ls)+'|'+nrm(f.lc);if((e&&he&&he==e)||(hasA&&ha==a))out.push(({umowa:'umowa najmu',aneks:'aneks',wyp:'wypowiedzenie',bank:'zmiana konta',prot:'protokół',pickup:'umowa Pickup'}[h.mode]||h.mode)+' z '+new Date(h.t).toLocaleDateString('pl-PL')+' – '+h.label)});
  return out.slice(0,4)}
 const adrOf=x=>[x.ls,[x.lz,x.lc].filter(Boolean).join(' ')].filter(Boolean).join(', ')||x.lc||'';
 const fill=(s,x,extra)=>String(s).replace(/\{adres\}/g,adrOf(x)||'…').replace(/\{miasto\}/g,x.lc||'…').replace(/\{firma\}/g,x.firma||'').replace(/\{data\}/g,dstr(x.t)).replace(/\s+–\s*$/,'');
@@ -6928,18 +6969,28 @@ function open(tab){if(document.querySelector('.ov.ofo'))return;const o=document.
   <label>Miejscowość<input id="ofC" autocomplete="off"></label><label>Ulica i nr<input id="ofS" autocomplete="off"></label><label>Kod pocztowy <small> (opcjonalnie)</small><input id="ofZ" autocomplete="off" placeholder="00-000"></label><label>Notatka <small> (tylko dla Ciebie)</small><input id="ofN" autocomplete="off" placeholder="np. rozmowa z właścicielem, plac przy sklepie"></label></div>
   <div class="ofprev"><b>Wiadomość:</b> <span id="ofSub"></span><small>Załączniki: ${files.length?files.map(f=>esc(f.name)).join(', '):'<em>brak – dodaj je w „Wzory i załączniki”</em>'}${(window.__vizAtt||[]).length?'':''}</small>
   ${(window.__vizAtt||[]).length?'<label class="ofck"><input type="checkbox" id="ofViz" checked> dołącz też przygotowaną wizualizację ('+window.__vizAtt.length+')</label>':''}</div>
-  <div class="ofdup" id="ofDup" hidden></div><label class="ofck ofcal"><input type="checkbox" id="ofCal"${T.cal?' checked':''}> dodaj przypomnienie do kalendarza (Outlook) za ${T.days} dni</label>
+  <div class="ofdup" id="ofDup" hidden></div><label class="sw ofcal"><input type="checkbox" id="ofCal"${T.cal?' checked':''}> Przypomnienie w kalendarzu Outlook za ${T.days} dni</label>
   <button type="button" class="sb pri ofgo" id="ofGo">Otwórz e-mail z ofertą</button>`;
   V.querySelectorAll('.ofseg button').forEach(b=>b.onclick=()=>{ty=b.dataset.t;LS('dpd_offer_last',ty);vNew()});
   const cur=()=>({type:ty,email:V.querySelector('#ofE').value.trim(),firma:V.querySelector('#ofF').value.trim(),lc:V.querySelector('#ofC').value.trim(),ls:V.querySelector('#ofS').value.trim(),lz:V.querySelector('#ofZ').value.trim(),note:V.querySelector('#ofN').value.trim(),t:now()});
   const sub=()=>{const x=cur();V.querySelector('#ofSub').textContent=fill(T[ty].subj,x);const D=dupOf(x),b=V.querySelector('#ofDup');b.hidden=!D.length;b.innerHTML=D.length?'<b>Uwaga – ten adres lub e-mail już się pojawił:</b>'+D.map(t=>'<span>• '+esc(t)+'</span>').join(''):''};V.querySelectorAll('input').forEach(i=>i.addEventListener('input',sub));sub();
+  V.querySelector('#ofCal').onchange=e=>{const t=LS('dpd_offer_tpl')||{};t.cal=e.target.checked;LS('dpd_offer_tpl',t)};
   V.querySelector('#ofGo').onclick=async()=>{const x=cur();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email)){msg('Wpisz poprawny adres e-mail klienta.');V.querySelector('#ofE').focus();return}
    if(!x.lc&&!x.ls){msg('Wpisz przynajmniej miejscowość albo ulicę – po tym rozpoznasz ofertę w rejestrze.');V.querySelector('#ofC').focus();return}
    if(/\(wklej tu treść/.test(T[ty].body)){show('set');msg('Najpierw wklej treść swojego maila dla „'+TYPES[ty]+'” – wtedy oferta wyjdzie z Twoim tekstem.');return}
    let fl=files.map(f=>({name:f.name,blob:f.blob}));const vz=V.querySelector('#ofViz');if(vz&&vz.checked)(window.__vizAtt||[]).forEach((im,i)=>fl.push({name:'Wizualizacja lokalizacji'+(window.__vizAtt.length>1?' '+(i+1):'')+'.jpg',blob:im.blob}));
-   const how=await send(x.email,fill(T[ty].subj,x),fill(T[ty].body,x),fl,'Oferta DPD '+(x.lc||x.ls));if(!how)return;
-   x.id=now().toString(36);x.s='w';x.log=[];const a=offers();a.unshift(x);save(a);cnt();const cal=V.querySelector('#ofCal');if(cal&&cal.checked&&how!='share')icsFile(x,iso(now()+T.days*dayMs),'Oferta');
-   msg((how=='eml'?'Pobrano gotową wiadomość (.eml) – otwórz ją, Outlook pokaże nowy e-mail z ofertą i załącznikami. ':'')+'Oferta zapisana w rejestrze „Wysłane”. Przypomnienie pojawi się po '+T.days+' dniach bez odpowiedzi'+(V.querySelector('#ofCal')&&V.querySelector('#ofCal').checked&&how!='share'?' – pobrano też plik kalendarza (.ics): otwórz go, a Outlook doda przypomnienie.':'.'))}}
+   const go=V.querySelector('#ofGo');if(go.disabled)return;go.disabled=true;const subj=fill(T[ty].subj,x),body=fill(T[ty].body,x),base='Oferta DPD '+(x.lc||x.ls);
+   let how;try{how=await send(x.email,subj,body,fl,base)}finally{go.disabled=false}if(!how)return;
+   x.id=now().toString(36);x.s='w';x.log=[];const a=offers();a.unshift(x);save(a);cnt();
+   const calOn=V.querySelector('#ofCal').checked&&how!='share'&&how!='mailto';if(calOn)icsFile(x,iso(now()+T.days*dayMs),'Oferta');V.querySelector('.ofcal').hidden=true;
+   go.hidden=true;V.querySelectorAll('#ofE,#ofF,#ofC,#ofS,#ofZ,#ofN').forEach(i=>i.disabled=true);
+   const d=document.createElement('div');d.className='ofdone';
+   d.innerHTML='<b>✓ '+(how=='eml'?'E-mail z ofertą jest gotowy':'Oferta przekazana')+'</b>'+(how=='eml'?'<p>Kliknij pobrany plik <i>'+esc(base)+'.eml</i> na pasku pobierania – Outlook otworzy nową wiadomość z załącznikami. Wystarczy kliknąć „Wyślij”.</p><details><summary>Jak sprawić, żeby Outlook otwierał się sam?</summary><p>Raz, przy pierwszym pobraniu: na liście pobranych plików (ikona strzałki w prawym górnym rogu przeglądarki) kliknij ⋯ przy pliku .eml i wybierz <b>„Zawsze otwieraj pliki tego typu”</b>. Od tej pory po kliknięciu „Otwórz e-mail z ofertą” od razu pokaże się okno Outlooka.</p></details>':'')+(calOn?'<p>📅 Pobrano też przypomnienie do kalendarza (.ics) – otwórz je, a Outlook doda je na '+dstr(now()+T.days*dayMs)+', 9:00.</p>':'')+'<p class="mut">Oferta zapisana w „Wysłane”. Generator przypomni o niej po '+T.days+' dniach bez odpowiedzi.</p><div class="ofdb">'+(how!='share'&&how!='mailto'&&!calOn?'<button type="button" class="sb" data-d="cal">📅 Dodaj też do kalendarza Outlook</button>':'')+(how=='eml'?'<button type="button" class="sb" data-d="again">Pobierz e-mail ponownie</button>':'')+'<button type="button" class="sb pri" data-d="new">Nowa oferta</button></div>';
+   go.after(d);msg('');
+   d.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const k=b.dataset.d;
+    if(k=='cal'){icsFile(x,iso(now()+T.days*dayMs),'Oferta');b.disabled=true;b.textContent='📅 Pobrano przypomnienie – otwórz plik .ics'}
+    else if(k=='again'){await send(x.email,subj,body,fl,base)}
+    else{show('new')}})}}
  /* rejestr */
  let fq='',fdue=false;
  function vList(){const a=offers();const n=s=>String(s||'').toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -7007,7 +7058,7 @@ const st=document.createElement('style');st.textContent=`.ofd{max-width:860px}.o
 .ofd .ofset{border:1px solid var(--l,#e5e0dc);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.ofd .ofset h4{margin:0;font-size:14px;color:var(--t,#222)}
 .ofd .offiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.ofd .ofchip{display:inline-flex;align-items:center;gap:5px;background:var(--c,#f1eeeb);border-radius:999px;padding:3px 4px 3px 10px;font-size:12.5px}.ofd .ofchip button{all:unset;cursor:pointer;width:20px;height:20px;text-align:center;border-radius:50%;color:var(--red,#dc0032)}.ofd .ofadd{padding:5px 11px!important;font-size:12.5px!important;min-height:0!important}
 .ofd .ofdays{flex-direction:row!important;align-items:center!important;gap:8px!important}.ofd .ofdays input{width:70px}.ofd code{background:var(--c,#f1eeeb);border-radius:4px;padding:0 4px}
-.ofd .ofdup{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff4e0;color:#7a4b00;font-size:13px;display:flex;flex-direction:column;gap:2px}.ofd .ofcal{margin:0 0 10px!important}
+.ofd .ofdup{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff4e0;color:#7a4b00;font-size:13px;display:flex;flex-direction:column;gap:2px}html[data-theme=dark] .ofd .ofdone{background:#16301f;color:#cfe9d6}html[data-theme=dark] .ofd .ofdone summary{color:#8ab4f8}html[data-theme=dark] .ofd .ofdup{background:#3a2e14;color:#f3d79a}.ofd label.ofcal{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:0 0 12px;font-weight:500;font-size:14px}.ofd label.ofcal input{margin:0}.ofd .ofdone{margin:4px 0 0;padding:12px 14px;border-radius:12px;background:#eaf6ee;color:#1d4d2b;font-size:13.5px}.ofd .ofdone p{margin:6px 0}.ofd .ofdone details{margin:6px 0;font-size:13px}.ofd .ofdone summary{cursor:pointer;color:#0b5394}.ofd .ofdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ofd .ofdb .pri{margin-left:auto}
 .ofd .oflog{display:flex;flex-direction:column;gap:2px;margin-top:5px;font-size:12.5px;color:var(--t,#333);border-left:2.5px solid var(--l,#ddd);padding-left:8px}.ofd .oflog span{color:var(--t,#333)!important;font-weight:400!important;background:none!important}.ofd .oflog b{color:var(--mut,#666)!important;font-weight:600;margin-right:4px}.ofd .ofnext{display:inline-block;margin-top:5px;font-size:12px;font-weight:600;color:#1f6f8b}
 .ofd .ofnote{margin-top:8px;display:flex;flex-direction:column;gap:7px}.ofd .ofnote textarea{min-height:54px}.ofd .ofnr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px}.ofd .ofnr label{display:flex;align-items:center;gap:6px}.ofd .ofnr input[type=date]{width:auto;padding:6px 8px}.ofd .ofnr .pri{margin-left:auto;padding:6px 12px!important;font-size:12.5px!important;min-height:0!important}
 .ofd .ofreas{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ofd .ofreas .sb{padding:5px 10px!important;font-size:12.5px!important;min-height:0!important}
