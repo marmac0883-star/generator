@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-75";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-76";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6916,7 +6916,15 @@ const st=document.createElement('style');st.textContent=`.ov.vzo{padding:1.5vh 1
 .vzd .vzbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
 .vzd .vzst{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;background:var(--c,#f3f0ed);border-radius:14px;overflow:hidden;padding:8px}
 .vzd .vzem{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 20px;text-align:center}.vzd .vzem small{color:var(--mut,#777);font-size:12.5px}
-.vzd .vztb{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px}.vzd .vztb[hidden]{display:none}.vzd .vztb button{all:unset;cursor:pointer;background:rgba(255,255,255,.94);color:#222;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}.vzd .vztb button:disabled{opacity:.45;cursor:default}.vzd .vztb button:not(:disabled):hover{background:#fff;color:var(--red,#dc0032)}.vzd .vzzm{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}.vzd .vzzm button{box-shadow:none!important;background:none!important;padding:6px 10px!important;font-size:15px!important}.vzd .vzzm b{font-size:12px;color:#222;min-width:40px;text-align:center}.vzd .vzzm #vzzf{font-size:12.5px!important;border-left:1px solid #ddd!important;border-radius:0!important}.vzd .vzzm [hidden]{display:none}
+.vzd .vztb{position:absolute;left:10px;top:10px;z-index:5;display:flex;gap:6px}.vzd .vztb[hidden]{display:none}.vzd .vztb button{all:unset;cursor:pointer;background:rgba(255,255,255,.94);color:#222;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}.vzd .vztb button:disabled{opacity:.45;cursor:default}
+.vztb{align-items:center!important;gap:0!important;background:rgba(255,255,255,.96);border-radius:10px;box-shadow:0 1px 5px rgba(0,0,0,.28);padding:2px;height:34px;box-sizing:border-box}
+.vztb>button,.vztb .vzzm{box-shadow:none!important;background:none!important}
+.vztb>button{height:30px!important;min-height:0!important;line-height:30px!important;padding:0 10px!important;margin:0!important;border-radius:8px!important;display:inline-flex!important;align-items:center;gap:4px;font-size:12.5px!important;width:auto!important;min-width:0!important}
+.vztb>button:not(:disabled):hover{background:#f3f1f0!important}
+.vztb>button:disabled{opacity:.38!important}
+.vztb .vzzm{height:30px;border-left:1px solid #e3e0de;border-radius:0!important;margin-left:2px;padding-left:2px}
+.vztb .vzzm button{height:30px!important;min-height:0!important;line-height:30px!important;padding:0 9px!important;margin:0!important;width:auto!important;min-width:0!important}
+.vztb .vzpc{background:var(--red,#dc0032)!important;color:#fff!important}.vzd .vztb button:not(:disabled):hover{background:#fff;color:var(--red,#dc0032)}.vzd .vzzm{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.94);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}.vzd .vzzm button{box-shadow:none!important;background:none!important;padding:6px 10px!important;font-size:15px!important}.vzd .vzzm b{font-size:12px;color:#222;min-width:40px;text-align:center}.vzd .vzzm #vzzf{font-size:12.5px!important;border-left:1px solid #ddd!important;border-radius:0!important}.vzd .vzzm [hidden]{display:none}
 .vzd .vztb .vzpc{background:var(--red,#dc0032);color:#fff}.vzd .vztb .vzpc[hidden]{display:none}
 .vzd .vzcw{position:relative;line-height:0;touch-action:none;cursor:default;user-select:none}.vzd .vzcw[hidden]{display:none}.vzd canvas{display:block;border-radius:6px}
 .vzd .vzbox{position:absolute;border:1px solid rgba(60,60,60,.75);box-shadow:0 0 0 1px rgba(255,255,255,.55);box-sizing:border-box;opacity:0;transition:opacity .15s;cursor:move}
