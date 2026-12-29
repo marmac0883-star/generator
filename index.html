@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-50";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-52";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5603,7 +5603,7 @@ new MutationObserver(()=>{const d=document.querySelector('.dlg.hlpd');if(!d||d.q
 try{const k='dpd_ver',was=localStorage.getItem(k);if(was&&was!==V){setTimeout(()=>{const m=$('m');if(m){m.innerHTML='Zaktualizowano do wersji '+esc(V)+' – <a href="#" id="vnl">zobacz, co nowego</a>';const a=$('vnl');if(a)a.onclick=e=>{e.preventDefault();m.textContent='';news()};setTimeout(()=>{if($('vnl'))m.textContent=''},15000)}},1500)}localStorage.setItem(k,V)}catch(e){}
 // PWA: sprawdzanie, czy na serwerze jest nowsza wersja
 const bar=document.createElement('div');bar.id='upd';bar.hidden=true;bar.innerHTML='<span>Dostępna nowa wersja generatora.</span><button type="button" class="sb pri" id="updr">Odśwież</button><button type="button" class="updx" id="updx" aria-label="Zamknij">×</button>';document.body.appendChild(bar);
-$('updr').onclick=()=>location.reload();$('updx').onclick=()=>bar.hidden=true;
+$('updr').onclick=async()=>{const b=$('updr');b.disabled=true;b.textContent='Pobieram…';try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(e){}location.reload()};$('updx').onclick=()=>bar.hidden=true;
 let busy=false;async function check(){if(busy||!/^https?:/.test(location.protocol)||!navigator.onLine)return;busy=true;
  try{const u=new URL(location.href);u.hash='';u.searchParams.set('v',Date.now());const r=await fetch(u.toString(),{cache:'no-store'});if(r.ok){const t=await r.text();const m=t.match(/window\.APPVER\s*=\s*"([^"]+)"/);if(m&&m[1]!==V)bar.hidden=false}}catch(e){}busy=false}
 setTimeout(check,4000);setInterval(check,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
