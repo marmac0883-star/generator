@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-10";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-13";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6357,7 +6357,7 @@ const mob=()=>innerWidth<=760&&!document.body.classList.contains('lay2');let bus
 const fit=()=>{const h=document.querySelector('body>header'),m=document.querySelector('body>main')||document.querySelector('main'),a=m&&m.querySelector('div.acts');if(!h||!a)return;
  busy=true;h.style.paddingBottom='';m.style.marginTop='';
  if(mob()&&a.offsetParent!==null){const E=Math.round(a.getBoundingClientRect().bottom-h.getBoundingClientRect().bottom+16);
-  if(E>0){h.style.paddingBottom=(parseFloat(getComputedStyle(h).paddingBottom)+E)+'px';m.style.marginTop=(parseFloat(getComputedStyle(m).marginTop)-E)+'px'}}
+  if(E>0){h.style.paddingBottom=(parseFloat(getComputedStyle(h).paddingBottom)+E)+'px';m.style.marginTop=(parseFloat(getComputedStyle(m).marginTop)-E)+'px';h.style.paddingBottom=(parseFloat(h.style.paddingBottom)-18)+'px'}}
  busy=false};
 const go=()=>{const a=document.querySelector('main div.acts');if(!a)return setTimeout(go,200);fit();
  try{new ResizeObserver(()=>{if(!busy)requestAnimationFrame(fit)}).observe(a)}catch(e){}
