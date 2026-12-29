@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-32";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-34";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6062,7 +6062,10 @@ body.lay2 header{display:none!important}
 body.lay2{--lyw:${SW}px}body.lay2.lymini{--lyw:${MINI}px}
 #lySide,#lyTop{display:none}
 body.lay2 #lySide{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--lyw);background:color-mix(in srgb,var(--bg) 70%,var(--c));border-right:1px solid var(--l);z-index:40;padding:14px 12px 0;box-sizing:border-box}
-#lySide .lysc{flex:1;overflow-y:auto;overflow-x:hidden;margin:0 -12px;padding:0 12px 12px;scrollbar-width:thin}
+#lySide .lysc{flex:1;overflow-y:auto;overflow-x:hidden;margin:0 -12px;padding:0 12px 12px;scrollbar-width:thin;display:flex;flex-direction:column;min-height:0}
+#lySide .lysc>*{flex:none}#lySide .lysc>#lyTools{flex:0 1 auto;min-height:118px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;margin:0 -6px;padding:0 6px}
+#lySide #lyTools.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+#lySide.lyfit .lybr{padding-bottom:10px;margin-bottom:8px}#lySide.lyfit .seg button{padding:8px 12px}#lySide.lyfit .lab{margin:10px 10px 4px}#lySide.lyfit #lyDocs .it .tx small{display:none}#lySide.lyfit #lyDocs .it{padding:6px 10px}#lySide.lyfit .lab2{margin:10px 0 4px;padding:7px 12px}#lySide.lyfit #lyTools .it{padding:5px 10px}
 #lySide .lybr{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;margin-bottom:10px;border-bottom:1px solid var(--l)}
 #lySide .lybr img{height:30px;width:auto;border-radius:6px;flex:none}#lySide .lybr b{font-size:13.5px;color:var(--t);display:block;line-height:1.2}
 #lySide .lybr div{min-width:0}#lySide .lybr .bv{background:none;border:0;padding:0;font-size:11px;color:var(--mut);cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;display:block}#lySide .lybr .bv:hover{color:var(--red)}
@@ -6186,6 +6189,12 @@ function build(){if(built)return;built=true;
   +TOOLS.map(([id,ic,t])=>'<button type="button" class="it" data-t="'+id+'" title="'+t+'"><span class="ic">'+IC[ic]+'</span><span class="tx"><b>'+t+'</b></span></button>').join('')+'</div></div>'
   +'<div class="lyft"><div id="lyOff"></div><button type="button" class="it" id="lyCol" title="Zwiń / rozwiń panel"><span class="ic">'+IC.col+'</span><span class="tx"><b>Zwiń panel</b></span></button></div>';
  document.body.appendChild(side);
+  { let fq=0;const fit=()=>{fq=0;if(!document.body.classList.contains('lay2'))return;const sc=side.querySelector('.lysc'),T=$('lyTools');if(!sc||!T)return;side.classList.remove('lyfit');
+    const over=()=>sc.scrollHeight>sc.clientHeight+1||T.scrollHeight>T.clientHeight+1;if(over()&&!document.body.classList.contains('lymini'))side.classList.add('lyfit');
+    side.querySelectorAll('#lyDocs .it').forEach(b=>{if(!b.title){const t=b.querySelector('.tx b'),m=b.querySelector('.tx small');if(t)b.title=t.textContent+(m&&m.textContent?' – '+m.textContent:'')}});mk()};
+   const mk=()=>{const T=$('lyTools');if(T)T.classList.toggle('more',T.scrollHeight>T.clientHeight+1&&T.scrollTop+T.clientHeight<T.scrollHeight-4)};
+   const q=()=>{if(!fq)fq=requestAnimationFrame(fit)};window.addEventListener('resize',q);new MutationObserver(q).observe(side.querySelector('#lyDocs')||side,{childList:true});new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});
+   side.querySelector('#lyTools')&&side.querySelector('#lyTools').addEventListener('scroll',mk,{passive:true});setTimeout(q,300);window.__lyFit=q }
  side.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const g=$('grp');const t=g&&g.children[+b.dataset.g];if(t)t.click();setTimeout(render,60)});
  side.querySelectorAll('#lyTools .it').forEach(b=>b.onclick=()=>{const t=$(b.dataset.t);if(t)t.click()});
  $('lyCol').onclick=e=>{e.stopPropagation();if(narrow()){drawer(!document.body.classList.contains('lydrw'));return}const m=!document.body.classList.contains('lymini');LS('dpd_lymini',m?'1':'0');apply()};
