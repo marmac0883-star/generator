@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-79";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-82";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6749,7 +6749,7 @@ function open(opt){opt=opt||{};if(document.querySelector('.ov.vzo'))return;
   if(bl>0.3)x.filter='blur('+bl.toFixed(2)+'px)';x.drawImage(R.gl.canvas,0,0);x.filter='none'}
   if(cap){x.fillStyle='#fff';x.fillRect(0,H,W,capH);x.fillStyle='#dc0032';x.fillRect(0,H,Math.max(4,capH*0.12),capH);x.fillStyle='#222';x.font='600 '+Math.round(capH*0.42)+'px Arial, sans-serif';x.textBaseline='middle';
    let t=o.querySelector('#vzcapt').value.trim();while(t&&x.measureText(t).width>W-capH*0.9)t=t.slice(0,-2)+'…';x.fillText(t,capH*0.45,H+capH/2)}return cv};
- let raf=0;const paint=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!photo)return;const bw=(st.clientWidth||800)-16,bh=Math.max(200,(st.clientHeight||500)-46);const k=Math.min(bw/photo.naturalWidth,bh/photo.naturalHeight,1);
+ let raf=0;const paint=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!photo)return;const bw=(st.clientWidth||800)-16,bh=Math.max(160,(st.clientHeight||500)-46-(o.querySelector('#vztb').hidden?0:48));const k=Math.min(bw/photo.naturalWidth,bh/photo.naturalHeight,1);
   const W=Math.max(1,Math.round(photo.naturalWidth*k)),H=Math.max(1,Math.round(photo.naturalHeight*k));const dpr=Math.min(2,window.devicePixelRatio||1);const cv=render(Math.round(W*dpr),Math.round(H*dpr),false,CW&&CW.classList.contains('sel'),VW);
   C.width=cv.width;C.height=cv.height;C.style.width=W+'px';C.style.height=H+'px';C.getContext('2d').drawImage(cv,0,0);box(W,H);zoomUI();drawMk2()})};
  const VW={z:1,x:0,y:0};const clampV=()=>{VW.z=Math.min(6,Math.max(1,VW.z));const w=1/VW.z;VW.x=Math.min(1-w,Math.max(0,VW.x));VW.y=Math.min(1-w,Math.max(0,VW.y))};
@@ -6968,13 +6968,20 @@ const st=document.createElement('style');st.textContent=`.ov.vzo{padding:1.5vh 1
 .vzd .vzn{font-size:11.5px;margin:0}
 .vzemb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.vzemb.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,136px));gap:12px}.vzd .vzemb.tiles .sb{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}.vzemb.tiles .sb span{display:block}.vzemb.tiles .sb{min-width:0!important;width:100%!important;aspect-ratio:1/0.92;flex-direction:column!important;gap:10px!important;padding:12px 8px!important;border-radius:18px!important;font-size:14px!important;font-weight:700!important;line-height:1.15;text-align:center}.vzemb.tiles .sb svg{width:36px;height:36px;flex:none}.vzemb.tiles .sb:not(.pri){border:1.5px solid var(--l,#e6e2e0)!important;background:var(--c,#fff)!important;color:var(--t,#222)!important}.vzemb.tiles .sb:not(.pri) svg{color:var(--red,#dc0032)}.vzemb [hidden]{display:none!important}.vzemb .sb{min-width:200px;justify-content:center}.vzd .vzab .sb:disabled{opacity:.42;cursor:default}.vzd .vzab{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important;flex:0 0 auto}.vzd .vzab{position:static!important;bottom:auto!important;background:none!important;box-shadow:none!important;padding:0!important}.vzd .vzab .sb{width:100%;justify-content:center;margin:0!important}.vzd .vzab #vzml,.vzd .vzab #vzx,.vzd .vzab #vzgo{grid-column:1/-1}.vzd .vzab #vzcp[hidden]{display:none}.vzd .vzab #vzcp[hidden]~#vzx{grid-column:auto}
 .vztb{flex-wrap:nowrap}@media(max-width:600px){.vzd .vztb .t{display:none}.vzd .vztb{left:6px;top:6px}}
-@media(max-width:900px){.vzd{height:auto!important;max-height:96vh!important;overflow:auto!important}.vzd .vzbody{display:flex;flex-direction:column}.vzd .vzst{height:44vh;flex:0 0 auto}.vzd .vzct{overflow:visible;flex:0 0 auto}.vzd .vzside{min-height:auto}.vzd .vzhint{display:none}}
+@media(max-width:900px){.vzd{height:auto!important;max-height:96vh!important;overflow:auto!important}.vzd .vzbody{display:flex;flex-direction:column}.vzd .vzst{height:60vh;flex:0 0 auto}.vzd .vzct{overflow:visible;flex:0 0 auto}.vzd .vzside{min-height:auto}.vzd .vzhint{display:none}}
 .vizattw{grid-column:1/-1;display:flex;align-items:center;gap:10px}.vizattw[hidden]{display:none}body[data-mode=pickup] .vizattw,body[data-mode=aneks] .vizattw,body[data-mode=bank] .vizattw,body[data-mode=wyp] .vizattw,body[data-mode=prot] .vizattw{display:none!important}.vizattw .vizon{flex:1;margin:0!important}.vizattw .vizrm{all:unset;cursor:pointer;font-size:13px;color:var(--red,#dc0032);text-decoration:underline;padding:0 6px}
 #mmviz{--ico:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%273%27 y=%275%27 width=%2718%27 height=%2714%27 rx=%272%27/%3E%3Cpath d=%27M3 16l5-5 4 4 3-3 6 6%27/%3E%3Ccircle cx=%2716%27 cy=%279%27 r=%271.5%27/%3E%3C/svg%3E")}`;
 document.head.appendChild(st);
 const init=()=>{const r=$('mmreg');if(!r)return setTimeout(init,500);if($('mmviz'))return;const b=document.createElement('button');b.type='button';b.className='sb mmi';b.id='mmviz';b.textContent='Wizualizacja lokalizacji';b.title='Automat DPD na zdjęciu miejsca – dla klienta';
  b.onclick=()=>{const m=document.querySelector('.moremenu');if(m){m.hidden=true;m.classList&&m.classList.remove('open')}open()};r.before(b)};init();
 })();
+
+;(()=>{const st=document.createElement('style');st.textContent=`
+.vzd .vzst:has(#vztb:not([hidden])){padding-top:48px}
+.vzd .vzcw canvas{box-shadow:0 0 0 1px rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.22);border-radius:3px}
+html[data-eff=dark] .vzd .vzcw canvas{box-shadow:0 0 0 1px rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.6)}
+.vzd .vztb>button[hidden],.vzd .vztb .vzpc[hidden]{display:none!important}.vzd .vztb .vzpc{white-space:nowrap}
+@media(max-width:600px){.vzd .vztb{left:50%!important;transform:translateX(-50%);top:6px!important}.vzd .vztb .vzpc{font-size:0!important}.vzd .vztb .vzpc::after{content:'✕ Anuluj';font-size:12.5px}.vzd .vzst{padding-left:6px;padding-right:6px}}`;document.head.appendChild(st)})();
 </script><script>/* Aneks / wypowiedzenie / rozwiązanie: „Wypełnij na podstawie umowy z historii” – pasek na górze pustego formularza */
 (()=>{const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
