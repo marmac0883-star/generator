@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.29-91";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-3";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -3943,8 +3943,8 @@ const st=document.createElement('style');st.textContent=`
 #ocm .ocsug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}#ocm .ocsug:empty{display:none}#ocm .ocsug .sb{width:auto;min-height:0;padding:6px 12px;font-weight:700;letter-spacing:.5px}
 #ocm .ocdt summary{cursor:pointer;font-size:13.5px;color:var(--mut,#666);padding:4px 0}#ocm .ocdt .ocl{margin-top:6px}
 #ocm .ocb .sb:disabled{opacity:.45}
-.imsc{position:absolute;right:6px;bottom:6px;width:34px;height:34px;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:9px}
-.imsc svg{width:18px;height:18px}.imlb{position:relative}.imlb input{padding-right:46px!important}`;
+.imw{position:relative;display:block;width:100%}.imw>input{width:100%;box-sizing:border-box}.imsc{position:absolute;right:5px;top:50%;bottom:auto!important;transform:translateY(-50%);margin:0!important;width:36px;height:36px;min-height:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:9px}
+.imsc svg{width:20px;height:20px;display:block}.imlb{position:relative}.imlb input{padding-right:46px!important}`;
 document.head.appendChild(st);
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const GAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
@@ -4045,7 +4045,7 @@ async function scanIMEI(){const f=await pick(true);if(!f)return '';
  if(found.length==1){close();return found[0]}
  return await new Promise(res=>{const mm=modal('<div class="oct">Znaleziono kilka numerów IMEI</div><div class="ocs">Telefon na dwie karty SIM ma dwa numery – wybierz właściwy (zwykle IMEI 1).</div><div class="ocb" style="flex-direction:column">'+found.map(v=>'<button type="button" class="sb" data-v="'+v+'">'+v+'</button>').join('')+'</div>');mm.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{close();res(b.dataset.v)})})}
 function imeiBtn(inp){if(!inp||inp.dataset.imsc)return;const lb=inp.closest('label');if(!lb)return;inp.dataset.imsc=1;lb.classList.add('imlb');
- const b=document.createElement('button');b.type='button';b.className='sb imsc';b.title='Zeskanuj IMEI aparatem (kod kreskowy)';b.innerHTML=CAM;lb.appendChild(b);
+ const b=document.createElement('button');b.type='button';b.className='sb imsc';b.title='Zeskanuj IMEI aparatem (kod kreskowy)';b.innerHTML=CAM;const w=document.createElement('span');w.className='imw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);w.appendChild(b);
  b.onclick=async e=>{e.preventDefault();e.stopPropagation();const v=await scanIMEI();if(v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}}
 const scanAll=()=>{imeiBtn($('pkWI'));document.querySelectorAll('input[data-pt=imei]').forEach(imeiBtn)};scanAll();
 new MutationObserver(scanAll).observe(document.body,{childList:true,subtree:true});
@@ -5658,6 +5658,7 @@ if(m)new MutationObserver(()=>{if(m.querySelector('.rtz'))return;if(!/^Gotowe/.t
 const st=document.createElement('style');st.textContent=`
 .dlg.trm{max-width:760px;max-height:calc(100vh - 40px);overflow:auto}.dlg.trm h3{font-size:13px;margin:14px 0 6px;color:var(--mut)}
 .trm .tl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ov .dlg #tall{flex:1 1 auto}@media(max-width:640px){.ov .dlg .ab:has(#tall){display:grid!important;grid-template-columns:1fr;gap:8px;margin-top:12px}.ov .dlg .ab #tall,.ov .dlg .ab:has(#tall) #tcl{width:100%!important;margin:0!important;justify-content:center}}
 .trm .tl li{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--l);border-radius:10px;background:var(--c)}
 .trm .tl li.tn{border-color:color-mix(in srgb,var(--red) 45%,var(--l))}.trm .tl li.tn .td small{color:var(--red);font-weight:700}.trm .tl li.tp{opacity:.6}
 .trm .td{display:flex;flex-direction:column;min-width:92px;font-size:13.5px}.trm .td small,.trm .tt small{font-size:12px;color:var(--mut)}
@@ -6589,7 +6590,7 @@ const init=()=>{const r=$('mmreg');if(!r)return setTimeout(init,500);if($('mmcmp
  window.__sig={get,has,text,open,ensure};
  const add=()=>{const m=document.querySelector('.moremenu');if(!m)return setTimeout(add,400);if($('mmsig'))return;const b=document.createElement('button');b.type='button';b.className='mmi';b.id='mmsig';b.textContent='Mój podpis';b.title='Imię, stanowisko, telefon i e-mail na końcu maili';b.onclick=()=>{m.hidden=true;open()};const fb=$('mmfb');if(fb)m.insertBefore(b,fb);else m.appendChild(b)};add();
 })();
-</script><script>window.__vzShareIco='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:7px"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>';
+</script><script>window.__vzShareIco='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:7px"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg>';
 /* Wizualizacja lokalizacji: model 3D automatu DPD na zdjęciu miejsca (WebGL, bez zewnętrznych bibliotek) */
 (()=>{const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -6972,6 +6973,8 @@ html[data-eff=dark] .vzd .vzcw canvas{box-shadow:0 0 0 1px rgba(255,255,255,.22)
 @media(max-width:600px){.vzd .vztb{left:50%!important;transform:translateX(-50%);top:4px!important;height:46px!important;padding:3px!important;border-radius:14px!important}.vzd .vztb>button,.vzd .vztb .vzzm,.vzd .vztb .vzzm button{height:40px!important;line-height:40px!important}.vzd .vztb>button{font-size:15px!important;padding:0 12px!important;border-radius:11px!important}.vzd .vztb .t{display:inline!important;font-size:13.5px}.vzd .vztb .vzzm button{font-size:20px!important;padding:0 12px!important}.vzd .vztb .vzzm b{font-size:14px!important;min-width:46px}.vzd .vzst:has(#vztb:not([hidden])){padding-top:56px}.vzd .vztb .vzpc{font-size:0!important}.vzd .vztb .vzpc::after{content:'✕ Anuluj';font-size:12.5px}.vzd .vzst{padding-left:6px;padding-right:6px}}`;document.head.appendChild(st)})();
 
 ;(()=>{const st=document.createElement('style');st.textContent=`.vzd #vzatt.done{border-color:#1f9d55!important;color:#1f9d55!important;background:color-mix(in srgb,#1f9d55 10%,transparent)!important}.vzd .vzattn{font-size:12.5px;color:var(--mut);margin:-2px 2px 4px;line-height:1.35}`;document.head.appendChild(st)})();
+
+;(()=>{const st=document.createElement('style');st.textContent='.vzd #vzml{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0}.vzd #vzml svg{display:block;flex:none;margin:0 8px 0 0!important;position:relative;top:0}.vzd #vzml span{line-height:1.2}';document.head.appendChild(st)})();
 </script><script>/* Aneks / wypowiedzenie / rozwiązanie: „Wypełnij na podstawie umowy z historii” – pasek na górze pustego formularza */
 (()=>{const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
