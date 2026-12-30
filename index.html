@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-6";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-8";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -1625,7 +1625,7 @@ const touched=new Set(),dismissed=new Set();
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#f')){dirty=true;touched.add(kindOf())}},true));
 const save=()=>{if(!ready||!dirty||cleared)return;try{const k=kindOf();if(!touched.has(k))return;const st=capture(false);delete st.t;const j=JSON.stringify(st);if(j==last[k])return;last[k]=j;
  const o=rd();if(hasData(st)){st.t=Date.now();o[k]=st}else delete o[k];wr(o)}catch(e){}};
-setInterval(save,2000);
+setInterval(save,2000);window.__draftSave=()=>{dirty=true;save()};window.__kind=()=>kindOf();addEventListener('pagehide',()=>{try{save()}catch(e){}});
 const e2=x=>String(x).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;');
 const desc=d=>{const F=d.f||{},isPk=d.mode=='pickup',ex=(F.pudo||'').trim(),adr=[(F.lc||'').trim(),(F.ls||'').trim()].filter(Boolean).join(', '),nL=(d.locs||[]).length,
  who=((isPk?[F.jfirm,F.hname,F.scname,F.jname]:[F.hname,F.jname,F.scname,F.oname,F.jfirm]).find(x=>x&&String(x).trim())||(F.wcity?'Wspólnota '+F.wcity:'')||'').trim();
@@ -5531,7 +5531,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej','Mapa i wizualizacja (Zał. 3) oraz Zał. 4 zawsze od nowej strony – także w podglądzie','„Inne sposoby”: szukanie po nazwie otwiera Google z gotowym zapytaniem o NIP/KRS (rejestry szukają tylko po numerze)','Miasta bez polskich znaków poprawiają się same (Lodz → Łódź); spacja w nazwach wielowyrazowych już nie znika']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej','Mapa i wizualizacja (Zał. 3) oraz Zał. 4 zawsze od nowej strony – także w podglądzie','„Inne sposoby”: szukanie po nazwie otwiera Google z gotowym zapytaniem o NIP/KRS (rejestry szukają tylko po numerze)','Miasta bez polskich znaków poprawiają się same (Lodz → Łódź); spacja w nazwach wielowyrazowych już nie znika','Po kliknięciu „Odśwież” przy nowej wersji wpisane dane wracają same, w tym samym dokumencie']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
@@ -5602,7 +5602,7 @@ new MutationObserver(()=>{const d=document.querySelector('.dlg.hlpd');if(!d||d.q
 try{const k='dpd_ver',was=localStorage.getItem(k);if(was&&was!==V){setTimeout(()=>{const m=$('m');if(m){m.innerHTML='Zaktualizowano do wersji '+esc(V)+' – <a href="#" id="vnl">zobacz, co nowego</a>';const a=$('vnl');if(a)a.onclick=e=>{e.preventDefault();m.textContent='';news()};setTimeout(()=>{if($('vnl'))m.textContent=''},15000)}},1500)}localStorage.setItem(k,V)}catch(e){}
 // PWA: sprawdzanie, czy na serwerze jest nowsza wersja
 const bar=document.createElement('div');bar.id='upd';bar.hidden=true;bar.innerHTML='<span>Dostępna nowa wersja generatora.</span><button type="button" class="sb pri" id="updr">Odśwież</button><button type="button" class="updx" id="updx" aria-label="Zamknij">×</button>';document.body.appendChild(bar);
-$('updr').onclick=async()=>{const b=$('updr');b.disabled=true;b.textContent='Pobieram…';try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(e){}location.reload()};$('updx').onclick=()=>bar.hidden=true;
+$('updr').onclick=async()=>{const b=$('updr');b.disabled=true;b.textContent='Pobieram…';try{if(window.__draftSave)window.__draftSave();const k=window.__kind&&window.__kind();const o=JSON.parse(localStorage.getItem('dpd_drafts')||'{}');if(k&&o[k])sessionStorage.setItem('dpd_upd_restore',k)}catch(e){}try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{await fetch(location.href.split('#')[0],{cache:'reload'})}catch(e){}location.reload()};$('updx').onclick=()=>bar.hidden=true;
 let busy=false;async function check(){if(busy||!/^https?:/.test(location.protocol)||!navigator.onLine)return;busy=true;
  try{const u=new URL(location.href);u.hash='';u.searchParams.set('v',Date.now());const r=await fetch(u.toString(),{cache:'no-store'});if(r.ok){const t=await r.text();const m=t.match(/window\.APPVER\s*=\s*"([^"]+)"/);if(m&&m[1]!==V)bar.hidden=false}}catch(e){}busy=false}
 setTimeout(check,4000);setInterval(check,30*60*1000);
@@ -6540,6 +6540,10 @@ document.addEventListener('change',e=>{const el=e.target;if(!e.isTrusted||!el.ma
  const hit=M.get(nz(v));if(!hit||hit===v)return;el.value=hit;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
  el.classList.remove('afl');void el.offsetWidth;el.classList.add('afl');el.addEventListener('animationend',()=>el.classList.remove('afl'),{once:true})},true);
 })();
+;(()=>{ // po kliknięciu „Odśwież” (nowa wersja) formularz wraca sam – bez pytania o wersję roboczą
+let k=null;try{k=sessionStorage.getItem('dpd_upd_restore')}catch(e){}if(!k)return;try{sessionStorage.removeItem('dpd_upd_restore')}catch(e){}
+const t0=Date.now();const tick=()=>{if(Date.now()-t0>12000)return;const one=document.getElementById('dr1'),multi=document.querySelector('.drgo[data-k="'+k+'"]');
+ const vis=e=>e&&e.offsetParent!==null;if(vis(multi)){multi.click();return}if(vis(one)){one.click();return}setTimeout(tick,250)};setTimeout(tick,600)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
