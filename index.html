@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-26";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-28";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6338,6 +6338,7 @@ body.lay2 #lySide .lybr{height:64px!important;box-sizing:border-box!important;ma
 body.lay2 #lySide .lybr img{height:35px!important;width:auto!important}
 body.lay2.lymini #lySide .lybr{padding:0!important;justify-content:center!important}
 body.lay2.lymini #lySide .lybr img{height:auto!important;width:46px!important}
+html[data-theme=light],html[data-theme=light] select,html[data-theme=light] input{color-scheme:light!important}html[data-theme=dark],html[data-theme=dark] select,html[data-theme=dark] input{color-scheme:dark!important}
 :root[data-eff=light] body.lay2 #lySide{box-shadow:1px 0 0 rgba(40,20,25,.05),7px 0 20px -10px rgba(40,20,25,.30);border-right-color:#d2cec9}
 :root[data-eff=light] body.lay2 #lyTop{box-shadow:0 1px 0 rgba(40,20,25,.05),0 7px 20px -10px rgba(40,20,25,.30);border-bottom-color:#d2cec9}
 :root[data-eff=light] body.lay2 #lySide .lybr{border-bottom-color:#d2cec9!important}
@@ -6368,6 +6369,34 @@ document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
 ;(()=>{ // telefon: przyklejony nagłówek sekcji – cień, gdy jest „przyklejony”
 let r=0;const f=()=>{r=0;if(document.body.classList.contains('lay2'))return;document.querySelectorAll('#f fieldset>legend').forEach(lg=>{if(!lg.offsetParent)return;const t=lg.getBoundingClientRect().top,ft=lg.parentElement.getBoundingClientRect().top;lg.classList.toggle('lystk',t<=12&&ft<t-4)})};
 addEventListener('scroll',()=>{if(!r)r=requestAnimationFrame(f)},{passive:true});addEventListener('resize',()=>{if(!r)r=requestAnimationFrame(f)})})();
+;(()=>{ // telefon: własne okienko wyboru zamiast systemowego (systemowe na Androidzie ignoruje tryb jasny/ciemny aplikacji)
+if(!matchMedia('(pointer:coarse)').matches)return;
+const css=document.createElement('style');css.textContent=`.lysel{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,10,14,.42);animation:lyself .16s ease}
+.lysel>div{width:100%;max-width:560px;max-height:72vh;display:flex;flex-direction:column;background:#fff;color:#1f1a1c;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(40,0,12,.25);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));animation:lysels .2s ease}
+.lysel .lysh{width:40px;height:4px;border-radius:2px;background:#d9d4d6;margin:2px auto 8px;flex:none}
+.lysel .lyst{font-size:13px;font-weight:600;color:#8a8285;padding:0 22px 8px;flex:none}
+.lysel ul{list-style:none;margin:0;padding:0 10px;overflow:auto}
+.lysel li{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:14px;font-size:16px;cursor:pointer}
+.lysel li+li{border-top:1px solid #f1eced}.lysel li.on{background:#fdecef;color:#a0001f;font-weight:600}.lysel li.on+li{border-top-color:transparent}
+.lysel li.dis{opacity:.4;pointer-events:none}.lysel li.grp{font-size:12px;font-weight:700;color:#8a8285;padding:12px 12px 4px;pointer-events:none;border:0}
+.lysel li i{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #c9c2c5;box-sizing:border-box}
+.lysel li.on i{border:6px solid #dc0032}
+html[data-eff=dark] .lysel>div{background:#2a282c;color:#efeeee;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+html[data-eff=dark] .lysel li+li{border-top-color:#3a373c}html[data-eff=dark] .lysel li.on{background:#3d1a23;color:#ff8aa4}
+html[data-eff=dark] .lysel li i{border-color:#6a666c}html[data-eff=dark] .lysel li.on i{border-color:#ff4d74}html[data-eff=dark] .lysel .lysh{background:#4a474d}
+@keyframes lyself{from{opacity:0}}@keyframes lysels{from{transform:translateY(40px);opacity:.6}}`;document.head.appendChild(css);
+const lab=s=>{let t='';if(s.id){const l=document.querySelector('label[for="'+CSS.escape(s.id)+'"]');if(l)t=l.textContent}if(!t){const l=s.closest('label');if(l)t=[...l.childNodes].filter(n=>n.nodeType==3||(n.tagName&&n.tagName!='SELECT'&&!n.querySelector('select'))).map(n=>n.textContent).join(' ')}return (t||'').replace(/\s+/g,' ').trim().slice(0,60)};
+const open=s=>{const o=document.createElement('div');o.className='lysel';o.setAttribute('role','dialog');const t=lab(s);
+ let h='<div><span class="lysh"></span>'+(t?'<div class="lyst"></div>':'')+'<ul role="listbox">';const items=[];
+ [...s.children].forEach(c=>{if(c.tagName=='OPTGROUP'){h+='<li class="grp"></li>';items.push({g:c.label});[...c.children].forEach(x=>{h+='<li role="option"></li>';items.push({o:x})})}else if(c.tagName=='OPTION'&&!c.hidden){h+='<li role="option"></li>';items.push({o:c})}});
+ o.innerHTML=h+'</ul></div>';if(t)o.querySelector('.lyst').textContent=t;
+ const lis=o.querySelectorAll('li');items.forEach((it,i)=>{const li=lis[i];if(it.g){li.textContent=it.g;return}li.textContent=it.o.textContent;li.appendChild(document.createElement('i'));if(it.o.disabled)li.classList.add('dis');if(it.o.selected)li.classList.add('on');
+  li.onclick=()=>{if(s.value!==it.o.value||!it.o.selected){it.o.selected=true;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}close()}});
+ const close=()=>{o.remove();removeEventListener('popstate',close)};o.onclick=e=>{if(e.target===o)close()};
+ document.body.appendChild(o);const on=o.querySelector('li.on');if(on)on.scrollIntoView({block:'center'})};
+document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');if(s&&!s.multiple&&!s.disabled&&s.size<=1){e.preventDefault()}},true);
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('select');if(s&&!s.multiple&&!s.disabled&&s.size<=1){e.preventDefault();s.focus({preventScroll:true});open(s)}},true);
+})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
