@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-53";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-58";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -731,6 +731,10 @@ try{if(T=='sp'&&!window.__annex&&val('hrep')){const t=text(16),m=t.match(/reprez
   if(k>=0||/^[\p{L}'’\- ]{3,60}$/u.test(nm)){const pr=[...R[0].childNodes].find(c=>c.localName=='rPr'),at=[...pr.childNodes].filter(c=>c.localName=='rFonts').pop(),b1=x.createElementNS(W,'w:b'),b2=x.createElementNS(W,'w:bCs');pr.insertBefore(b2,at?at.nextSibling:pr.firstChild);pr.insertBefore(b1,b2)}
   par.insertBefore(n,ref)})}}}catch(e){console.error('MYERR '+e.message)}
 if(window.applyLH&&$('lh')&&$('lh').checked&&!window.__annex)await applyLH(zip,x,'PL'+[pl||'…..',...exIds].join(', PL')+'/'+regCode(),1080);
+window.__pbFix=x=>{try{ /* „od nowej strony” także w podglądzie: pageBreakBefore → twardy podział strony (Word wygląda tak samo) */
+ const WN='http://schemas.openxmlformats.org/wordprocessingml/2006/main';[...x.getElementsByTagNameNS(WN,'pageBreakBefore')].forEach(el=>{const v=el.getAttributeNS(WN,'val');if(/^(0|false|off)$/i.test(v||''))return;const pPr=el.parentNode,pp=pPr&&pPr.parentNode;if(!pp||pp.localName!=='p'||!pp.parentNode||pp.parentNode.localName!=='body')return;
+  let pr=pp.previousSibling;while(pr&&pr.nodeType!==1)pr=pr.previousSibling;if(!pr||pr.getElementsByTagNameNS(WN,'sectPr').length)return;
+  pPr.removeChild(el);const r=x.createElementNS(WN,'w:r'),br=x.createElementNS(WN,'w:br');br.setAttributeNS(WN,'w:type','page');r.appendChild(br);pPr.nextSibling?pp.insertBefore(r,pPr.nextSibling):pp.appendChild(r)})}catch(e){}};window.__pbFix(x);
 zip.file('word/document.xml',new XMLSerializer().serializeToString(x));
 Object.keys(zip.files).forEach(k=>{if(zip.files[k].dir)delete zip.files[k]});return zip}
 $('go').onclick=async()=>{try{const b=await(await build()).generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=window.__docName('Umowa najmu');a.click();$('m').textContent='Gotowe. Sprawdź dokument przed podpisaniem.'}catch(e){$('m').textContent='Błąd: '+e.message}};
@@ -5527,7 +5531,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej','Mapa i wizualizacja (Zał. 3) oraz Zał. 4 zawsze od nowej strony – także w podglądzie','„Inne sposoby”: szukanie po nazwie otwiera Google z gotowym zapytaniem o NIP/KRS (rejestry szukają tylko po numerze)']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
@@ -6512,6 +6516,19 @@ const show=()=>{place();visUntil=Date.now()+1800;document.querySelectorAll('.lys
 try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const r=o.apply(this,arguments);if(this===window.localStorage&&k==='dpd_drafts'&&Date.now()-lastIn<4000)setTimeout(show,0);return r}}catch(e){}
 const go=()=>{place();const c=document.getElementById('lyCrumb');if(c)new MutationObserver(()=>{if(!c.querySelector('.lysv')){const s=mk();if(Date.now()<visUntil){s.style.transition='none';s.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>s.style.transition=''))}c.appendChild(s)}}).observe(c,{childList:true})};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,500)):setTimeout(go,500)})();
+;(()=>{ // „Inne sposoby” → szukanie po nazwie: rejestry (KRS, Wykaz VAT, GUS) szukają tylko po numerze, a pośrednik CEIDG odpowiada tylko na NIP – więc szukamy numeru w Google i prowadzimy dalej
+const go=()=>{const b=document.getElementById('sb'),box=document.getElementById('sr');if(!b||!box)return setTimeout(go,400);
+ b.textContent='Znajdź NIP w Google';b.title='Otwiera Google z nazwą firmy – skopiuj NIP lub KRS i wklej go w pole na górze sekcji';
+ const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+ b.onclick=()=>{const n=v('sn'),m=v('sm'),u=v('su').replace(/^ul\.\s*/i,'');box.textContent='';
+  const p=t=>{const d=document.createElement('div');d.textContent=t;d.style.margin='4px 0';box.append(d);return d};
+  const a=(h,t)=>{const x=document.createElement('a');x.href=h;x.target='_blank';x.rel='noopener';x.textContent=t;const d=document.createElement('div');d.style.margin='3px 0';d.append(x);box.append(d)};
+  if(!n){p('Wpisz nazwę firmy.');return}
+  const q=[n,m,u,'NIP KRS'].filter(Boolean).join(' ');window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+  p('Otworzyłem Google: „'+q+'”. Skopiuj z wyników NIP albo numer KRS i wklej go w pole „NIP, KRS lub REGON” na górze sekcji – resztę danych pobiorę z rejestru.');
+  const s=p('Dlaczego nie szukam sam: rejestry (KRS, Wykaz VAT, GUS) udostępniają wyszukiwanie tylko po numerze, nie po nazwie.');s.style.color='var(--m,#8a8285)';s.style.fontSize='13px';
+  a('https://wyszukiwarka-krs.ms.gov.pl/','Wyszukiwarka KRS (spółki)');a('https://aplikacja.ceidg.gov.pl/CEIDG/CEIDG.Public.UI/Search.aspx','Wyszukiwarka CEIDG (działalności gospodarcze)')}};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,800)):setTimeout(go,800)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
@@ -7064,7 +7081,7 @@ async function addViz(z){const ims=window.__vizAtt;const cb=$('vizon');if(!ims||
  {let pp=anchor.getElementsByTagNameNS(NS,'pPr')[0];if(!pp){pp=d.createElementNS(NS,'w:pPr');anchor.insertBefore(pp,anchor.firstChild)}if(!pp.getElementsByTagNameNS(NS,'pageBreakBefore').length){const pb=d.createElementNS(NS,'w:pageBreakBefore');const ps2=pp.getElementsByTagNameNS(NS,'pStyle')[0];if(ps2)ps2.after(pb);else pp.insertBefore(pb,pp.firstChild)}}
  z.file('word/_rels/document.xml.rels',rels);
  const ct=z.file('[Content_Types].xml');if(ct){let c=await ct.async('string');if(!/Extension="jpg"/i.test(c)){c=c.replace('<Types ','<Types ').replace(/(<Types[^>]*>)/,'$1<Default Extension="jpg" ContentType="image/jpeg"/>');z.file('[Content_Types].xml',c)}}
- z.file('word/document.xml',new XMLSerializer().serializeToString(d))}
+ if(window.__pbFix)window.__pbFix(d);z.file('word/document.xml',new XMLSerializer().serializeToString(d))}
 if(window.JSZip&&!JSZip.prototype.__viz){const g0=JSZip.prototype.generateAsync;JSZip.prototype.__viz=1;
  JSZip.prototype.generateAsync=function(){const a=arguments,self=this;if(!self.file('word/document.xml')||!window.__vizAtt)return g0.apply(self,a);return addViz(self).catch(e=>console.error('viz',e)).then(()=>g0.apply(self,a))}}
 const st=document.createElement('style');st.textContent=`.ov.vzo{padding:1.5vh 1.5vw!important;align-items:center!important}
