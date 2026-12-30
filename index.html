@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-45";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-52";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -4525,7 +4525,7 @@ const sum=$('sum');if(sum&&!$('rdy')){const b=document.createElement('button');b
   const mode=window.__mode?window.__mode():'umowa';const [nm,gt]=mode=='prot'||mode=='pickup'&&window.__pkDoc&&window.__pkDoc()=='pt'?['Protokół','gotowy']:mode=='pickup'&&window.__pkDoc&&window.__pkDoc()=='aw'?['Wypowiedzenie','gotowe']:mode=='aneks'||(mode=='pickup'&&window.__pkDoc&&window.__pkDoc()!='u')?['Aneks','gotowy']:mode=='bank'?['Oświadczenie','gotowe']:mode=='wyp'?['Wypowiedzenie','gotowe']:['Umowa','gotowa'];b.querySelector('.t1').textContent=nm+' '+gt+(pc==100?'':' w '+pc+'%');
   b.className=errs.length?'e':warns.length?'w':'k';
   {const ot=warns.length-todo.length,parts=[];if(errs.length)parts.push(errs.length+' '+pl(errs.length,'błąd','błędy','błędów'));if(todo.length)parts.push(todo.length+(errs.length||ot>0?' pustych':' do uzupełnienia'));if(ot>0)parts.push(todo.length?ot+' '+pl(ot,'uwaga','uwagi','uwag'):ot+' do sprawdzenia');b.querySelector('.t2').textContent=parts.length?parts.join(' · '):'✓ wszystko sprawdzone'}
-  const seen=new Set();list=errs.concat(warns).filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id));b.style.cursor=list.length?'pointer':'default';b.classList.toggle('nx',list.length>0);
+  const seen=new Set();list=errs.concat(warns).filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id));window.__rdyList=list;b.style.cursor=list.length?'pointer':'default';b.classList.toggle('nx',list.length>0);
   if(hint&&Date.now()<hint.until)b.querySelector('.t2').textContent=hint.txt};
  let list=[],lastId=null,hint=null;
  const go=back=>{if(!list.length||!window.__focusField)return;let i=list.findIndex(x=>x.id==lastId);i=i<0?(back?list.length-1:0):(back?(i-1+list.length)%list.length:(i+1)%list.length);
@@ -5527,7 +5527,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
@@ -6453,6 +6453,65 @@ let last=0;const glow=()=>{if(!mob()||!empty()||Date.now()-last<4000)return;cons
 const go=()=>{if(!document.getElementById('ld'))return setTimeout(go,300);setTimeout(glow,1300);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#grp button,.tabs button,#lx'))setTimeout(glow,700)},true)};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
+;(()=>{ // ślad po wczytaniu danych: pola wypełnione automatycznie (formularz, PDF, zdjęcie, rejestr, historia, kopia) łagodnie podświetlają się raz – w chwili, gdy pojawią się na ekranie
+const css=document.createElement('style');css.textContent=`@keyframes aflash{0%{box-shadow:0 0 0 0 rgba(0,150,80,0)}25%{box-shadow:0 0 0 3px rgba(0,150,80,.26)}100%{box-shadow:0 0 0 3px rgba(0,150,80,0)}}
+#f .afl{animation:aflash 2.4s ease-out 1}html[data-eff=dark] #f .afl{animation-name:aflashd}
+@keyframes aflashd{0%{box-shadow:0 0 0 0 rgba(60,200,120,0)}25%{box-shadow:0 0 0 3px rgba(60,200,120,.3)}100%{box-shadow:0 0 0 3px rgba(60,200,120,0)}}
+@media (prefers-reduced-motion:reduce){#f .afl{animation:none}}`;document.head.appendChild(css);
+const SEL='input[type=text],input:not([type]),input[type=email],input[type=tel],input[type=number],input[type=date],textarea,select';
+const val=new WeakMap();let quietUntil=Date.now()+2500;const TTL=5*60*1000;
+const fields=()=>{const f=document.getElementById('f');return f?[...f.querySelectorAll(SEL)]:[]};
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);const t=+el.dataset.afl||0;delete el.dataset.afl;if(!t||Date.now()-t>TTL)return;
+ setTimeout(()=>{el.classList.remove('afl');void el.offsetWidth;el.classList.add('afl');el.addEventListener('animationend',()=>el.classList.remove('afl'),{once:true})},120)}),{threshold:.6}):null;
+const snap=()=>fields().forEach(el=>val.set(el,el.value));
+const user=e=>{const el=e.target;if(!el||!el.matches||!el.matches(SEL))return;if(e.isTrusted){val.set(el,el.value);if(el.dataset.afl){delete el.dataset.afl;io&&io.unobserve(el)}el.classList.remove('afl')}};
+document.addEventListener('input',user,true);document.addEventListener('change',user,true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#grp button,.tabs button,#lyDocs .it,#lyGrp button,.seg button,[data-g],#lx,#lyClr'))quietUntil=Date.now()+1200},true);
+const tick=()=>{const fs=fields();if(Date.now()<quietUntil){fs.forEach(el=>val.set(el,el.value));return}
+ const ch=fs.filter(el=>val.has(el)&&val.get(el)!==el.value);const fresh=fs.filter(el=>!val.has(el));fresh.forEach(el=>val.set(el,el.value));
+ if(!ch.length)return;const filled=ch.filter(el=>String(el.value).trim()&&!el.readOnly&&!el.disabled&&el.type!=='hidden');ch.forEach(el=>val.set(el,el.value));
+ if(filled.length<2||document.activeElement&&filled.length<3&&filled.includes(document.activeElement))return;
+ const now=Date.now();filled.forEach(el=>{el.dataset.afl=now;if(io){io.unobserve(el);io.observe(el)}})};
+const go=()=>{if(!document.getElementById('f'))return setTimeout(go,300);snap();setInterval(tick,350)};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
+;(()=>{ // płynne przejścia: zmiana dokumentu i rozwijanie sekcji + podpowiedź następnego kroku po skompletowaniu sekcji
+const css=document.createElement('style');css.textContent=`@keyframes fsin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes fswap{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+#f>fieldset.fsin>*:not(legend){animation:fsin .22s ease-out}
+#f.fswap>fieldset{animation:fswap .24s ease-out}
+#rdyw .rnav.nx{transition:background-color .5s ease,color .5s ease,border-color .5s ease,box-shadow .5s ease}
+#rdyw .rnav.nx.nxhint{background:#fdecef!important;color:#dc0032!important;border-color:#f2b8c3!important;box-shadow:0 0 0 3px rgba(220,0,50,.08)!important}
+html[data-eff=dark] #rdyw .rnav.nx.nxhint{background:#3d1a23!important;color:#ff8aa4!important;border-color:#6b2a3a!important}
+@media (prefers-reduced-motion:reduce){#f>fieldset.fsin>*:not(legend),#f.fswap>fieldset{animation:none}}`;document.head.appendChild(css);
+const go=()=>{const f=document.getElementById('f');if(!f)return setTimeout(go,300);
+ // rozwijanie sekcji
+ new MutationObserver(ms=>ms.forEach(m=>{const fs=m.target;if(fs.tagName!=='FIELDSET'||fs.parentElement!==f)return;const was=(m.oldValue||'').split(/\s+/).includes('col');if(was&&!fs.classList.contains('col')){fs.classList.remove('fsin');void fs.offsetWidth;fs.classList.add('fsin');setTimeout(()=>fs.classList.remove('fsin'),300)}})).observe(f,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+ // zmiana dokumentu
+ let swT=0;const swap=()=>{clearTimeout(swT);swT=setTimeout(()=>{f.classList.remove('fswap');void f.offsetWidth;f.classList.add('fswap');setTimeout(()=>f.classList.remove('fswap'),320)},30)};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#grp button,.tabs.sub button,#lyDocs .it,#lyGrp button'))swap()},true);
+ // podpowiedź następnego kroku
+ const own=fs=>{const L=window.__rdyList||[];return L.some(x=>{const el=document.getElementById(x.id);return el&&fs.contains(el)})};
+ let pend=null,hT=0;const nx=()=>document.querySelector('#rdyw .rnav.nx');
+ const hint=()=>{const b=nx();if(!b||b.disabled)return;b.classList.add('nxhint');clearTimeout(hT);hT=setTimeout(()=>b.classList.remove('nxhint'),5000)};
+ document.addEventListener('input',e=>{if(!e.isTrusted)return;const fs=e.target.closest&&e.target.closest('#f>fieldset');if(!fs)return;if(pend&&pend.fs===fs)return;pend={fs,had:own(fs)}},true);
+ setInterval(()=>{if(!pend)return;const p=pend;if(document.activeElement&&p.fs.contains(document.activeElement)&&Date.now()%1){}
+  if(p.had&&!own(p.fs)){pend=null;hint()}else if(!p.had){pend=null}},700);
+ document.addEventListener('focusin',e=>{if(pend&&!pend.fs.contains(e.target))pend=pend.had?pend:null},true);
+ document.addEventListener('click',e=>{const b=nx();if(b&&(e.target===b||b.contains(e.target))){b.classList.remove('nxhint')}},true)};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
+;(()=>{ // ciche potwierdzenie zapisu wersji roboczej: „✓ zapisano” pojawia się na chwilę przy nazwie dokumentu (komputer) / przy „online” (telefon)
+const css=document.createElement('style');css.textContent=`.lysv{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;font-weight:500;color:#1a8f47;opacity:0;transition:opacity .35s ease;pointer-events:none;white-space:nowrap;vertical-align:baseline}
+.lysv.on{opacity:.9}.lysv svg{width:12px;height:12px}html[data-eff=dark] .lysv{color:#5fd08f}
+body.lay2 .brand>.lysv{display:none}body:not(.lay2) .brand>.lysv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barh,150px) + 10px);z-index:80;margin:0;padding:5px 12px;border-radius:999px;font-size:12.5px;color:#1a8f47;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.12)}html[data-eff=dark] body:not(.lay2) .brand>.lysv{color:#5fd08f;background:rgba(40,38,44,.92)}html[data-eff=dark] body:not(.lay2) .brand .lysv{color:#fff}
+@media (prefers-reduced-motion:reduce){.lysv{transition:none}}`;document.head.appendChild(css);
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const mk=()=>{const s=document.createElement('span');s.className='lysv';s.setAttribute('aria-live','polite');s.innerHTML=IC+'<span>zapisano</span>';return s};
+const place=()=>{const c=document.getElementById('lyCrumb');if(c&&!c.querySelector('.lysv'))c.appendChild(mk());const br=document.querySelector('body>header .brand');if(br&&!br.querySelector(':scope>.lysv'))br.appendChild(mk())};
+let lastIn=0,hT=0,visUntil=0;document.addEventListener('input',e=>{if(e.isTrusted)lastIn=Date.now()},true);document.addEventListener('change',e=>{if(e.isTrusted)lastIn=Date.now()},true);
+const show=()=>{place();visUntil=Date.now()+1800;document.querySelectorAll('.lysv').forEach(s=>s.classList.add('on'));clearTimeout(hT);hT=setTimeout(()=>document.querySelectorAll('.lysv').forEach(s=>s.classList.remove('on')),1800)};
+try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const r=o.apply(this,arguments);if(this===window.localStorage&&k==='dpd_drafts'&&Date.now()-lastIn<4000)setTimeout(show,0);return r}}catch(e){}
+const go=()=>{place();const c=document.getElementById('lyCrumb');if(c)new MutationObserver(()=>{if(!c.querySelector('.lysv')){const s=mk();if(Date.now()<visUntil){s.style.transition='none';s.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>s.style.transition=''))}c.appendChild(s)}}).observe(c,{childList:true})};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,500)):setTimeout(go,500)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
