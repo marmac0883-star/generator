@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-52";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-53";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -674,7 +674,7 @@ if($('mapon')&&$('mapon').checked){
  for(const o of pts){
   const la=parseFloat(String(o.lat).replace(',','.')),lo=parseFloat(String(o.lon).replace(',','.'));k++;
   const add=e=>anchor.parentNode.insertBefore(x.importNode(e,true),anchor);
-  add(para(run('Załącznik nr 3 do Umowy Najmu – Mapa lokalizacji Automatu'+(pts.length>1?' ('+k+'/'+pts.length+')':''),1),(k==1?'<w:pageBreakBefore/>':'<w:pageBreakBefore/>')+'<w:spacing w:after="160"/><w:jc w:val="center"/>'));
+  add(para('<w:r><w:br w:type="page"/></w:r>'+run('Załącznik nr 3 do Umowy Najmu – Mapa lokalizacji Automatu'+(pts.length>1?' ('+k+'/'+pts.length+')':''),1),'<w:spacing w:after="160"/><w:jc w:val="center"/>'));
   add(para(run('Automat '+(o.pudo?o.pudo+' ':'')+'– '+[o.ul,[o.lz,o.lc].filter(Boolean).join(' ')].filter(Boolean).join(', ')+' (szer. '+la.toFixed(6)+', dł. '+lo.toFixed(6)+')'),'<w:spacing w:after="160"/><w:jc w:val="center"/>'));
   for(const [kind,z,cap] of [['sat',18,'Zdjęcie satelitarne – zbliżenie'],['map',17,'Mapa OpenStreetMap – otoczenie (skala i kierunek północy na mapie)']]){
   const png=await mapPng(la,lo,z,1000,500,kind).catch(()=>null);
