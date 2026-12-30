@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-29";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-31";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -3077,7 +3077,7 @@ function signatures(xml){const doc=new DOMParser().parseFromString(xml,'applicat
  const rpr=()=>el('rPr',{},[el('rFonts',{ascii:'Calibri',hAnsi:'Calibri',cs:'Calibri',eastAsia:'Calibri'}),el('sz',{val:'20'}),el('szCs',{val:'20'})]);
  const para=(t,before)=>{const tt=el('t');tt.textContent=t;tt.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
   return el('p',{},[el('pPr',{},[el('keepNext',{}),el('spacing',{before:before||'0',after:'0',line:'240',lineRule:'auto'}),el('ind',{left:'0',right:'0',firstLine:'0'}),el('jc',{val:'center'}),rpr()]),el('r',{},[rpr(),tt])])};
- const cell=lab=>el('tc',{},[el('tcPr',{},[el('tcW',{w:'2500',type:'pct'})]),...(lab?[para(SIGDOTS,'360'),...[].concat(lab).map((l,k)=>para(l,k?'0':'60'))]:[para('','360')])]);
+ const cell=lab=>el('tc',{},[el('tcPr',{},[el('tcW',{w:'2500',type:'pct'})]),...(lab?[para(SIGDOTS,'840'),...[].concat(lab).map((l,k)=>para(l,k?'0':'60'))]:[para('','840')])]);
  const table=labs=>{const nb=['top','left','bottom','right','insideH','insideV'].map(s=>el(s,{val:'nil'}));
   return el('tbl',{},[el('tblPr',{},[el('tblW',{w:'5000',type:'pct'}),el('jc',{val:'center'}),el('tblBorders',{},nb),el('tblLayout',{type:'fixed'}),el('tblCellMar',{},[el('left',{w:'0',type:'dxa'}),el('right',{w:'0',type:'dxa'})]),el('tblLook',{val:'0000'})]),
    el('tblGrid',{},[el('gridCol',{w:'4536'}),el('gridCol',{w:'4536'})]),el('tr',{},[el('trPr',{},[el('cantSplit',{})]),cell(labs[0]),cell(labs[1])])])};
@@ -3098,7 +3098,7 @@ function signatures(xml){const doc=new DOMParser().parseFromString(xml,'applicat
   if(labs.length==1)labs=isDpd([].concat(labs[0])[0])?[labs[0],null]:[null,labs[0]];
   // zachowaj sectPr, jeśli siedział w usuwanym akapicie
   const sp=rm.map(r=>r.getElementsByTagNameNS(W,'sectPr')[0]).find(Boolean);
-  // puste akapity tuż przed podpisem usuwamy – odstęp zawsze ten sam (18 pt)
+  // puste akapity tuż przed podpisem usuwamy – odstęp zawsze ten sam (42 pt)
   let pv=n.previousSibling;while(pv&&pv.nodeType!=1)pv=pv.previousSibling;
   while(pv&&pv.localName=='p'&&!tx(pv).trim()&&!pv.getElementsByTagNameNS(W,'sectPr').length&&!pv.getElementsByTagNameNS(W,'drawing').length&&!pv.getElementsByTagNameNS(W,'br').length){const q=pv.previousSibling;pv.parentNode.removeChild(pv);pv=q;while(pv&&pv.nodeType!=1)pv=pv.previousSibling}
   if(pv&&pv.localName=='p'){let ppr=pv.getElementsByTagNameNS(W,'pPr')[0];if(!ppr){ppr=el('pPr');pv.insertBefore(ppr,pv.firstChild)}if(!ppr.getElementsByTagNameNS(W,'keepNext').length){const ps=ppr.getElementsByTagNameNS(W,'pStyle')[0];const kn=el('keepNext',{});ps?ps.after(kn):ppr.insertBefore(kn,ppr.firstChild)}}
@@ -3107,6 +3107,21 @@ function signatures(xml){const doc=new DOMParser().parseFromString(xml,'applicat
   if(sp){const holder=el('p',{},[el('pPr',{},[sp])]);tb.parentNode.insertBefore(holder,tb.nextSibling)}
   changed++}
  return changed?new XMLSerializer().serializeToString(doc):xml}
+/* tytuły paragrafów (§ …) i pogrubione nagłówki punktów trzymają się z następnym akapitem – nie zostają same na dole strony (tylko formatowanie, treść bez zmian) */
+function keepHeads(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const body=doc.getElementsByTagNameNS(W,'body')[0];if(!body)return xml;
+ const tx=n=>[...n.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+ const bold=r=>{const b=r.getElementsByTagNameNS(W,'b')[0];return !!b&&!/^(0|false|off)$/i.test(b.getAttributeNS(W,'val')||'')};
+ const isHead=p=>{const t=tx(p).replace(/\s+/g,' ').trim();if(!t||t.length>130)return false;if(p.getElementsByTagNameNS(W,'drawing').length||p.getElementsByTagNameNS(W,'sectPr').length)return false;
+  if(/^§\s*\d+/.test(t))return true;
+  const st=(p.getElementsByTagNameNS(W,'pStyle')[0]||{getAttributeNS:()=>''}).getAttributeNS(W,'val')||'';if(/heading|nag/i.test(st))return true;
+  const rs=[...p.getElementsByTagNameNS(W,'r')].filter(r=>tx(r).trim());if(!rs.length||!rs.every(bold))return false;
+  return !/[,;]$/.test(t)&&(t.length<=90||/^\d+(\.\d+)*\.?\s/.test(t))};
+ const keep=p=>{let ppr=p.getElementsByTagNameNS(W,'pPr')[0];if(ppr&&ppr.parentNode!==p)ppr=null;if(!ppr){ppr=doc.createElementNS(W,'w:pPr');p.insertBefore(ppr,p.firstChild)}
+  if(ppr.getElementsByTagNameNS(W,'keepNext').length)return 0;const kn=doc.createElementNS(W,'w:keepNext');const ps=ppr.getElementsByTagNameNS(W,'pStyle')[0];if(ps&&ps.parentNode===ppr)ps.after(kn);else ppr.insertBefore(kn,ppr.firstChild);return 1};
+ const ch=[...body.childNodes].filter(n=>n.nodeType==1);let c=0;
+ for(let i=0;i<ch.length;i++){const n=ch[i];if(n.localName!='p'||!isHead(n))continue;const nx=ch[i+1];if(!nx||nx.getElementsByTagNameNS(W,'sectPr').length)continue;c+=keep(n);
+  for(let k=i+1;k<ch.length&&k<i+4;k++){const m=ch[k];if(m.localName=='p'&&!tx(m).trim()&&!m.getElementsByTagNameNS(W,'sectPr').length&&!m.getElementsByTagNameNS(W,'drawing').length){keep(m)}else break}}
+ return c?new XMLSerializer().serializeToString(doc):xml}
 async function normalize(z){
  {const sf=z.file('word/settings.xml');if(sf){let s=await sf.async('string');
   s=s.replace(/(<w:compatSetting w:name="compatibilityMode"[^>]*w:val=")\d+(")/,'$115$2'); // nowy układ Worda (2013+) – poprawne justowanie
@@ -3116,7 +3131,7 @@ async function normalize(z){
    if(SYMF.test(a)||SYMF.test(h)||(num&&/Courier New/i.test(a)))return t;return '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/>'});
   if(n=='word/document.xml')x=x.replace(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/g,s=>{if(/w:orient="landscape"/.test(s))return s;
    return s.replace(/<w:pgMar\b[^>]*\/>/,'<w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>')});
-  if(n=='word/document.xml')x=signatures(x);
+  if(n=='word/document.xml')x=keepHeads(signatures(x));
   x=x.replace(/(<w:lang\b[^>]*?w:eastAsia=")(zh-CN|ja-JP|ko-KR|zh-TW)(")/g,'$1pl-PL$3'); // bez wschodnioazjatyckich reguł łamania wierszy
   if(n=='word/styles.xml'&&!/<w:docDefaults>[\s\S]*?<w:rFonts/.test(x))x=x.replace(/(<w:docDefaults>\s*<w:rPrDefault>\s*<w:rPr>)/,'$1<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/>');
   z.file(n,x)}
@@ -5511,7 +5526,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
