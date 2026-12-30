@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-35";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-41";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5527,7 +5527,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
@@ -6413,6 +6413,30 @@ const open=s=>{const o=document.createElement('div');o.className='lysel';o.setAt
 document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');if(s&&!s.multiple&&!s.disabled&&s.size<=1){e.preventDefault()}},true);
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('select');if(s&&!s.multiple&&!s.disabled&&s.size<=1){e.preventDefault();s.focus({preventScroll:true});open(s)}},true);
 })();
+;(()=>{ // „Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, powiększenie kółek z podpowiedzią, 2 rozbłyski przy pustym formularzu
+const css=document.createElement('style');css.textContent=`
+#lyWdg.wdg{background:linear-gradient(135deg,#e0103a,#b8002a)!important;border-color:transparent!important;box-shadow:0 6px 16px -7px rgba(200,0,40,.6)}
+#lyWdg .wdl,#lyWdg .wdl span,#lyWdg .wdv,#lyWdg .wdv svg{color:#fff!important}#lyWdg .wdl:hover,#lyWdg .wdv:hover{background:rgba(255,255,255,.16)!important}
+#lyWdg .wdc{background:#fff!important;color:#dc0032!important;position:relative;transition:transform .16s cubic-bezier(.3,1.6,.6,1),box-shadow .16s}
+#lyWdg .wdc:hover{background:#fff!important;color:#dc0032!important;transform:scale(1.18)!important;box-shadow:0 3px 10px rgba(90,0,20,.35)!important;z-index:2}
+#lyWdg button:focus-visible{outline-color:#fff!important}
+#lyWdg .wdc::after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%) scale(.85);white-space:nowrap;background:#26252a!important;color:#fff!important;font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .14s,transform .14s;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#lyWdg .wdc:hover::after{opacity:1;transform:translateX(-50%) scale(.85)}
+html[data-eff=dark] #lyWdg.wdg{background:linear-gradient(135deg,#c80d35,#9a0023)!important;box-shadow:0 6px 18px -6px rgba(0,0,0,.7)}
+html[data-eff=dark] #lyWdg .wdc,html[data-eff=dark] #lyWdg .wdc:hover{background:#fff!important;color:#c80d35!important}
+html[data-eff=dark] #lyWdg .wdc::after{background:#f1eff0!important;color:#1f1a1c!important}
+@keyframes wdpulse{0%{box-shadow:0 6px 16px -7px rgba(200,0,40,.6),0 0 0 0 rgba(220,0,50,.45)}70%{box-shadow:0 6px 16px -7px rgba(200,0,40,.6),0 0 0 12px rgba(220,0,50,0)}100%{box-shadow:0 6px 16px -7px rgba(200,0,40,.6),0 0 0 0 rgba(220,0,50,0)}}
+#lyWdg.wdpulse{animation:wdpulse 1.5s ease-out 2}
+@media (prefers-reduced-motion:reduce){#lyWdg.wdpulse{animation:none}#lyWdg .wdc{transition:none}}`;document.head.appendChild(css);
+const TIP={ld:'Z formularza klienta',pdfb:'Z wydruku PDF',ocrb:'Ze zdjęcia'};
+const empty=()=>{const f0=document.getElementById('f');if(!f0)return false;const f=[...f0.querySelectorAll('fieldset')].find(x=>x.offsetParent)||f0;return ![...f.querySelectorAll('input[type=text],input:not([type]),input[type=email],input[type=tel],textarea')].some(i=>i.offsetParent&&!i.readOnly&&!i.disabled&&i.value.trim())};
+let last=0;const pulse=()=>{const w=document.getElementById('lyWdg');if(!w||!w.offsetParent||!empty())return;if(Date.now()-last<4000)return;last=Date.now();w.classList.remove('wdpulse');void w.offsetWidth;w.classList.add('wdpulse')};
+const go=()=>{const w=document.getElementById('lyWdg');if(!w)return setTimeout(go,300);
+ w.querySelectorAll('.wdc').forEach(c=>{if(TIP[c.dataset.src])c.dataset.tip=TIP[c.dataset.src]});
+ w.addEventListener('animationend',()=>w.classList.remove('wdpulse'));
+ setTimeout(pulse,1200);
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#grp button,.tabs button,#lyDocs .it,#lyClr,[data-act=clear],#clr,#lx'))setTimeout(pulse,700)},true)};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
