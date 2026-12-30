@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-43";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.30-44";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6441,13 +6441,15 @@ document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
 const css=document.createElement('style');css.textContent=`@media (max-width:760px){
 body:not(.lay2) main div.acts button,body:not(.lay2) #grp button,body:not(.lay2) .tabs.sub button{transition:transform .12s ease,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 body:not(.lay2) main div.acts button:active,body:not(.lay2) #grp button:active,body:not(.lay2) .tabs.sub button:active{transform:scale(.94)}
-@keyframes acglow{0%{outline:3px solid rgba(255,255,255,.95);outline-offset:0}70%{outline:3px solid rgba(255,255,255,0);outline-offset:10px}100%{outline:3px solid rgba(255,255,255,0);outline-offset:10px}}
-body:not(.lay2) main div.acts button.acglow{animation:acglow 1.2s ease-out 2}}
+@keyframes acglow{0%{outline:2px solid rgba(255,255,255,0);outline-offset:0}35%{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}100%{outline:2px solid rgba(255,255,255,0);outline-offset:7px}}
+body:not(.lay2) main div.acts button.acglow{animation:acglow 1.8s ease-out 1}}
+@media (hover:none){button:hover,#grp button:hover,.tabs button:hover{transform:none!important}}
+@media (max-width:760px){body:not(.lay2) #grp button.on{box-shadow:0 2px 8px rgba(60,0,15,.22)!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){body:not(.lay2) main div.acts button.acglow{animation:none}body:not(.lay2) main div.acts button:active,body:not(.lay2) #grp button:active,body:not(.lay2) .tabs.sub button:active{transform:none}}`;document.head.appendChild(css);
 const mob=()=>innerWidth<=760&&!document.body.classList.contains('lay2');
 const empty=()=>{const f0=document.getElementById('f');if(!f0)return false;const f=[...f0.querySelectorAll('fieldset')].find(x=>x.offsetParent)||f0;return ![...f.querySelectorAll('input[type=text],input:not([type]),input[type=email],input[type=tel],textarea')].some(i=>i.offsetParent&&!i.readOnly&&!i.disabled&&i.value.trim())};
 let last=0;const glow=()=>{if(!mob()||!empty()||Date.now()-last<4000)return;const bs=['ld','pdfb','ocrb'].map(id=>document.getElementById(id)).filter(b=>b&&b.offsetParent);if(!bs.length)return;last=Date.now();
- bs.forEach((b,i)=>{b.classList.remove('acglow');setTimeout(()=>{void b.offsetWidth;b.classList.add('acglow')},i*220);b.addEventListener('animationend',()=>b.classList.remove('acglow'),{once:true})})};
+ bs.forEach((b,i)=>{b.classList.remove('acglow');setTimeout(()=>{void b.offsetWidth;b.classList.add('acglow')},0);b.addEventListener('animationend',()=>b.classList.remove('acglow'),{once:true})})};
 const go=()=>{if(!document.getElementById('ld'))return setTimeout(go,300);setTimeout(glow,1300);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#grp button,.tabs button,#lx'))setTimeout(glow,700)},true)};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',go):go()})();
