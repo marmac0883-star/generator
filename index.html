@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-8";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-10";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5531,7 +5531,7 @@ body[data-mode=wyp] .rgeo,body[data-mode=bank] .rgeo,body[data-pkdoc=ar] .rgeo{d
 (()=>{
 const $=id=>document.getElementById(id);const V=window.APPVER||'';if(!V)return;
 const LOG=[
- ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej','Mapa i wizualizacja (Zał. 3) oraz Zał. 4 zawsze od nowej strony – także w podglądzie','„Inne sposoby”: szukanie po nazwie otwiera Google z gotowym zapytaniem o NIP/KRS (rejestry szukają tylko po numerze)','Miasta bez polskich znaków poprawiają się same (Lodz → Łódź); spacja w nazwach wielowyrazowych już nie znika','Po kliknięciu „Odśwież” przy nowej wersji wpisane dane wracają same, w tym samym dokumencie']],
+ ['2026-12-30',['„Mój podpis” (menu ⋯): każdy wpisuje swoje dane – trafiają do ofert i do udostępnianej wizualizacji','Wizualizacja na telefonie: „Udostępnij (mail, WhatsApp…)”, „Zrób zdjęcie”, większy pasek, potwierdzenie dołączenia do Zał. 3','Oferty → Wysłane: „Podgląd” pokazuje temat, treść i załączniki wysłanej oferty; „Wyślij ponownie” jednym kliknięciem','Telefon: kafelki Pickup Station / Punkt Pickup, czytelniejsza górna część i więcej miejsca na formularz','Umowy z Agentem (A i B): tytuły paragrafów nie zostają same na dole strony, większy odstęp przed miejscem na podpis','„Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, podpowiedzi po najechaniu na kółka, delikatne rozbłyski przy pustym formularzu','Pola wypełnione automatycznie łagodnie podświetlają się, gdy pojawią się na ekranie','Płynne przejścia przy zmianie dokumentu i rozwijaniu sekcji','Po skompletowaniu sekcji strzałka „następne pole” delikatnie podpowiada dalszy krok','Ciche „✓ zapisano” przy każdym zapisie wersji roboczej','Mapa i wizualizacja (Zał. 3) oraz Zał. 4 zawsze od nowej strony – także w podglądzie','„Inne sposoby”: szukanie po nazwie otwiera Google z gotowym zapytaniem o NIP/KRS (rejestry szukają tylko po numerze)','Miasta bez polskich znaków poprawiają się same (Lodz → Łódź); spacja w nazwach wielowyrazowych już nie znika','Po kliknięciu „Odśwież” przy nowej wersji wpisane dane wracają same, w tym samym dokumencie','Komputer: przeciągnij plik w dowolne miejsce okna – formularz .docx, wydruk PDF albo zdjęcie wczytają się same']],
  ['2026-12-29',['Oferty dla klientów: gotowe wzory maili na automat i do Agenta (wyróżnienia, wyjustowany tekst, pełna stopka); po wysyłce jeden plik maila, suwak przypomnienia w kalendarzu Outlook',
   'Porównaj z plikiem klienta: także PDF (zapisany z Worda) – PDF z Wordem albo PDF z PDF-em; pomijane nagłówki, stopki, numery stron i numeracja punktów',
   'Ikony automatu i punktu Pickup w panelu bocznym',
@@ -6544,6 +6544,28 @@ document.addEventListener('change',e=>{const el=e.target;if(!e.isTrusted||!el.ma
 let k=null;try{k=sessionStorage.getItem('dpd_upd_restore')}catch(e){}if(!k)return;try{sessionStorage.removeItem('dpd_upd_restore')}catch(e){}
 const t0=Date.now();const tick=()=>{if(Date.now()-t0>12000)return;const one=document.getElementById('dr1'),multi=document.querySelector('.drgo[data-k="'+k+'"]');
  const vis=e=>e&&e.offsetParent!==null;if(vis(multi)){multi.click();return}if(vis(one)){one.click();return}setTimeout(tick,250)};setTimeout(tick,600)})();
+;(()=>{ // przeciągnij i upuść plik w dowolnym miejscu okna: .docx → formularz, .pdf → wydruk PDF, zdjęcie → odczyt ze zdjęcia
+if(!matchMedia('(pointer:fine)').matches)return;
+const css=document.createElement('style');css.textContent=`#lyDrop{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;background:rgba(30,20,24,.22);pointer-events:none}
+#lyDrop.on{display:flex;animation:lydf .15s ease}#lyDrop>div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 48px;border-radius:22px;background:var(--c,#fff);color:var(--t,#1f1a1c);border:2px dashed #e89aab;box-shadow:0 20px 50px rgba(40,0,12,.25);text-align:center}
+#lyDrop b{font-size:18px;font-weight:650}#lyDrop small{font-size:13px;color:#8a8285}#lyDrop .ic{width:52px;height:52px;border-radius:14px;background:#fde8ec;color:#dc0032;display:grid;place-items:center}#lyDrop .ic svg{width:28px;height:28px}
+html[data-eff=dark] #lyDrop>div{background:#2a282c;color:#efeeee;border-color:#8a3a4e}html[data-eff=dark] #lyDrop .ic{background:#3d1a23;color:#ff8aa4}
+@keyframes lydf{from{opacity:0}}@media (prefers-reduced-motion:reduce){#lyDrop.on{animation:none}}`;document.head.appendChild(css);
+const ov=document.createElement('div');ov.id='lyDrop';ov.innerHTML='<div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><b>Upuść plik, aby wczytać dane klienta</b><small>formularz (.docx) · wydruk PDF · zdjęcie</small></div>';
+const busy=()=>!!document.querySelector('.ov,.vzo,.sigo,.lysel');
+const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+let depth=0;const show=v=>{if(!ov.isConnected)document.body.appendChild(ov);ov.classList.toggle('on',v)};
+addEventListener('dragenter',e=>{if(!hasFiles(e)||busy())return;depth++;show(true)});
+addEventListener('dragleave',e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)show(false)});
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();if(!busy())e.dataTransfer.dropEffect='copy'});
+const msg=t=>{const m=document.getElementById('m');if(m){m.textContent=t}else alert(t)};
+const route=f=>{const n=(f.name||'').toLowerCase(),t=f.type||'';if(/\.docx$/.test(n))return 'ld';if(/\.pdf$/.test(n)||t=='application/pdf')return 'pdfb';if(/^image\//.test(t)||/\.(jpe?g|png|heic|webp)$/.test(n))return 'ocrb';return null};
+const feed=(btnId,f)=>{const P=HTMLInputElement.prototype,orig=P.click;let done=false;
+ P.click=function(){if(!done&&this.type==='file'){done=true;P.click=orig;try{const dt=new DataTransfer();dt.items.add(f);this.files=dt.files;this.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){orig.call(this)}return}return orig.call(this)};
+ const b=document.getElementById(btnId);if(b)b.click();setTimeout(()=>{if(!done)P.click=orig},1500)};
+addEventListener('drop',e=>{depth=0;show(false);if(!hasFiles(e))return;if(e.defaultPrevented)return;e.preventDefault();if(busy())return;
+ const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const r=route(f);if(!r){msg('Tego pliku nie da się wczytać. Upuść formularz klienta (.docx), wydruk PDF (CEIDG, KRS, biała lista) albo zdjęcie.');return}feed(r,f)});
+})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
