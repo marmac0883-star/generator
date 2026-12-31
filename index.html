@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-31";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-33";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5608,9 +5608,12 @@ let busy=false;async function check(){if(busy||!/^https?:/.test(location.protoco
 setTimeout(check,4000);setInterval(check,30*60*1000);
 // plik HTML na dysku: sprawdza, czy na stronie generatora jest nowsza wersja (wersja offline nie łączy się z siecią)
 const SITE='https://marmac0883-star.github.io/generator/';const vn=x=>{const m=String(x).match(/(\d{4})\.(\d{2})\.(\d{2})-(\d+)/);return m?+(m[1]+m[2]+m[3])*10000+ +m[4]:0};
-async function checkFile(){return; /* wyłączone: komunikat o nowej wersji dla pliku na dysku pokazuje extras2.js (z przyciskiem „Pobierz nowy plik”) */if(location.protocol!=='file:'||window.HARD||!navigator.onLine)return;
+async function checkFile(){if(location.protocol!=='file:'||window.HARD||!navigator.onLine)return;
  try{const r=await fetch(SITE+'index.html?v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-4095'}});if(!r.ok&&r.status!==206)return;const t=(await r.text()).slice(0,8000);const m=t.match(/window\.APPVER\s*=\s*"([^"]+)"/);
-  if(m&&vn(m[1])>vn(V)){bar.querySelector('span').textContent='Na stronie jest nowsza wersja generatora ('+m[1]+'). Ten plik na dysku sam się nie zaktualizuje.';const b=$('updr');b.textContent='Otwórz nową wersję';b.onclick=()=>window.open(SITE,'_blank','noopener');bar.hidden=false}}catch(e){}}
+  if(m&&vn(m[1])>vn(V)){bar.querySelector('span').textContent='Na stronie jest nowsza wersja generatora ('+m[1]+'). Ten plik na dysku sam się nie zaktualizuje.';bar.querySelector('span').textContent='Jest nowsza wersja generatora ('+m[1]+'). Ten plik na dysku sam się nie zaktualizuje.';const b=$('updr');b.textContent='Pobierz nowy plik';b.disabled=false;
+   b.onclick=async()=>{b.disabled=true;b.textContent='Pobieram…';try{const r2=await fetch(SITE+'index.html?v='+Date.now(),{cache:'no-store'});const t2=await r2.text();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t2],{type:'text/html'}));a.download='generator_DPD.html';document.body.appendChild(a);HTMLAnchorElement.prototype.click.call(a);a.remove();bar.querySelector('span').textContent='Pobrano nowy plik generator_DPD.html – otwórz go z Pobranych (stary możesz usunąć).';b.remove()}catch(e){b.disabled=false;b.textContent='Pobierz nowy plik'}};
+   if(!$('updo')){const o2=document.createElement('button');o2.type='button';o2.className='sb';o2.id='updo';o2.textContent='Otwórz aplikację';o2.onclick=()=>window.open(SITE,'_blank','noopener');b.after(o2)}
+   bar.hidden=false}}catch(e){}}
 setTimeout(checkFile,4000);setInterval(checkFile,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 const st=document.createElement('style');st.textContent=`
 .brand .btw{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -5902,7 +5905,7 @@ if(V&&!/^https?:/.test(location.protocol)){
    const bar=document.createElement('div');bar.id='updh';bar.innerHTML='<span>Jest nowsza wersja generatora (<b>'+esc(m[1])+'</b>).</span><button type="button" class="sb pri" id="updd">Pobierz nowy plik</button><a class="sb" id="updo" href="'+APP+'" target="_blank" rel="noopener">Otwórz aplikację</a><button type="button" class="updx" id="updhx" aria-label="Zamknij">×</button>';
    document.body.appendChild(bar);$('updhx').onclick=()=>bar.remove();
    $('updd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/html'}));a.download='generator_DPD.html';document.body.appendChild(a);HTMLAnchorElement.prototype.click.call(a);a.remove();bar.querySelector('span').innerHTML='Pobrano nowy plik <b>generator_DPD.html</b> – otwórz go z Pobranych (stary możesz usunąć).';$('updd').remove()}}catch(e){}};
- setTimeout(chk,5000)}
+ /* wyłączone: jeden komunikat u góry (version.js) */}
 
 const st=document.createElement('style');st.textContent=`
 #srchb{display:inline-flex;align-items:center;justify-content:center}
@@ -6647,6 +6650,8 @@ const go=()=>{const h=document.getElementById('helpb');if(!h)return setTimeout(g
  if(!b){b=document.createElement('button');b.type='button';b.id='lyAv';b.className='ib';h.after(b);b.addEventListener('click',()=>{if(window.__sig)window.__sig.open()})}
  draw(b);const o=Storage.prototype.setItem;if(!o.__av){const w=function(k,v){const r=o.apply(this,arguments);if(k==='dpd_sig')setTimeout(()=>{const x=document.getElementById('lyAv');if(x)draw(x)},0);return r};w.__av=1;Storage.prototype.setItem=w}};
 setTimeout(go,700)})();
+
+;(()=>{const s=document.createElement("style");s.textContent="#upd button.sb{white-space:nowrap}";document.head.appendChild(s)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
