@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-26";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-30";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6581,6 +6581,10 @@ document.addEventListener('click',e=>{if(bypass)return;const b=e.target.closest&
  if(b.id==='ld'){e.preventDefault();e.stopImmediatePropagation();pick(coarse?'.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document':'.docx,.pdf,application/pdf,image/*')}
  else if(b.id==='ocrb'&&coarse){e.preventDefault();e.stopImmediatePropagation();choose()}},true);
 const go=()=>{const w=document.getElementById('lyWdg');if(!w)return setTimeout(go,400);w.querySelectorAll('.wdc[data-src=pdfb],.wdc[data-src=ocrb]').forEach(c=>c.style.display='none');const sp=w.querySelector('.wdl span');if(sp&&sp.textContent.trim()=='Wczytaj dane')sp.textContent='Wczytaj dane klienta';
+ const tip='Formularz klienta (.docx), wydruk PDF (CEIDG, KRS, biała lista) albo zdjęcie. Możesz też przeciągnąć plik na okno.';
+ const v=document.getElementById('lyWd');if(v)v.style.display='none';
+ const wl=document.getElementById('lyWdl');if(wl&&!wl.__one){wl.__one=1;const nl=wl.cloneNode(true);nl.__one=1;nl.title=tip;nl.removeAttribute('aria-haspopup');wl.replaceWith(nl);nl.addEventListener('click',e=>{e.stopPropagation();const b=document.getElementById('ld');b&&b.click()})}
+ w.style.paddingRight='14px';
  const l=w.querySelector('.wdc[data-src=ld]');if(l){l.title='Z pliku – formularz (.docx), wydruk PDF albo zdjęcie; możesz też przeciągnąć plik na okno';l.setAttribute('aria-label','Wczytaj z pliku');l.dataset.tip='Z pliku';l.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>'}};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,900)):setTimeout(go,900)})();
 ;(()=>{ // telefon: „Więcej” → „Zdjęcie z galerii” (zapisane zdjęcie lub zrzut ekranu z danymi klienta)
@@ -6627,6 +6631,22 @@ document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest
 const go=()=>{if(!$('dn'))return setTimeout(go,300);if(!prof()&&owner())saveProf({name:DEF.name,phone:DEF.phone,email:DEF.email});apply();
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lx,#lyClr,[data-act=clear]'))setTimeout(apply,400)},true)};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,300)):setTimeout(go,300)})();
+;(()=>{ // ikonka profilu (inicjały) w prawym górnym rogu – otwiera „Mój profil”
+const css=document.createElement('style');css.textContent=`html body #lyAv.ib{position:relative!important;overflow:visible!important}html body #lyAv.ib svg{width:19px;height:19px}
+html body #lyAv.ib .avb{position:absolute;right:-7px;bottom:-5px;font:800 9.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.2px;padding:3px 4px 2px;border-radius:7px;background:#dc0032;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none}
+html[data-eff=dark] body #lyAv.ib .avb{background:#c80d35;box-shadow:0 0 0 2px #1d1f24}
+html body #lyAv.ib.no::after{content:"";position:absolute;right:0;top:0;width:8px;height:8px;border-radius:50%;background:#e0a100;box-shadow:0 0 0 2px #fff}
+html[data-eff=dark] body #lyAv.ib.no::after{box-shadow:0 0 0 2px #1d1f24}
+@media (max-width:760px){html body:not(.lay2) header .brand>.tools{flex:1 0 100%!important;width:100%!important;max-width:none!important}html body:not(.lay2) header .brand .tools #lyAv.ib{margin-left:auto!important;margin-right:6px!important}
+html body:not(.lay2) header .brand .tools #lyAv.ib .avb{background:#fff;color:#dc0032;box-shadow:0 0 0 2px #c8082f}html body:not(.lay2) header .brand .tools #lyAv.ib.no::after{box-shadow:0 0 0 2px #c8082f}}`;document.head.appendChild(css);
+const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('pl');
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const draw=b=>{let p=null;try{p=JSON.parse(localStorage.getItem('dpd_sig')||'null')}catch(e){}const has=!!(p&&p.name&&p.name.trim());
+ b.classList.toggle('has',has);b.classList.toggle('no',!has);b.innerHTML=has?IC+'<span class="avb">'+ini(p.name)+'</span>':IC;const t=has?('Mój profil: '+p.name.trim()):'Mój profil – uzupełnij swoje dane';b.title=t;b.setAttribute('aria-label',t)};
+const go=()=>{const h=document.getElementById('helpb');if(!h)return setTimeout(go,400);let b=document.getElementById('lyAv');
+ if(!b){b=document.createElement('button');b.type='button';b.id='lyAv';b.className='ib';h.after(b);b.addEventListener('click',()=>{if(window.__sig)window.__sig.open()})}
+ draw(b);const o=Storage.prototype.setItem;if(!o.__av){const w=function(k,v){const r=o.apply(this,arguments);if(k==='dpd_sig')setTimeout(()=>{const x=document.getElementById('lyAv');if(x)draw(x)},0);return r};w.__av=1;Storage.prototype.setItem=w}};
+setTimeout(go,700)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
