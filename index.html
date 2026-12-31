@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-14";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-15";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6578,7 +6578,7 @@ const pick=(accept,capture)=>{const i=document.createElement('input');i.type='fi
 document.addEventListener('click',e=>{if(bypass)return;const b=e.target.closest&&e.target.closest('#ld,#ocrb');if(!b)return;
  if(b.id==='ld'){e.preventDefault();e.stopImmediatePropagation();pick('.docx,.pdf,application/pdf,image/*')}
  else if(b.id==='ocrb'&&coarse){e.preventDefault();e.stopImmediatePropagation();pick('image/*','environment')}},true);
-const go=()=>{const w=document.getElementById('lyWdg');if(!w)return setTimeout(go,400);w.querySelectorAll('.wdc[data-src=pdfb],.wdc[data-src=ocrb]').forEach(c=>c.style.display='none');
+const go=()=>{const w=document.getElementById('lyWdg');if(!w)return setTimeout(go,400);w.querySelectorAll('.wdc[data-src=pdfb],.wdc[data-src=ocrb]').forEach(c=>c.style.display='none');const sp=w.querySelector('.wdl span');if(sp&&sp.textContent.trim()=='Wczytaj dane')sp.textContent='Wczytaj dane klienta';
  const l=w.querySelector('.wdc[data-src=ld]');if(l){l.title='Z pliku – formularz (.docx), wydruk PDF albo zdjęcie; możesz też przeciągnąć plik na okno';l.setAttribute('aria-label','Wczytaj z pliku');l.dataset.tip='Z pliku';l.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>'}};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,900)):setTimeout(go,900)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
