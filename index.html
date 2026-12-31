@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-33";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-34";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6550,14 +6550,18 @@ const t0=Date.now();const tick=()=>{if(Date.now()-t0>12000)return;const one=docu
 ;(()=>{ // przeciągnij i upuść plik w dowolnym miejscu okna: .docx → formularz, .pdf → wydruk PDF, zdjęcie → odczyt ze zdjęcia
 if(!matchMedia('(pointer:fine)').matches)return;
 const css=document.createElement('style');css.textContent=`#lyDrop{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;background:rgba(30,20,24,.22);pointer-events:none}
-#lyDrop.on{display:flex;animation:lydf .15s ease}#lyDrop>div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 48px;border-radius:22px;background:var(--c,#fff);color:var(--t,#1f1a1c);border:2px dashed #e89aab;box-shadow:0 20px 50px rgba(40,0,12,.25);text-align:center}
-#lyDrop b{font-size:18px;font-weight:650}#lyDrop small{font-size:13px;color:#8a8285}#lyDrop .ic{width:52px;height:52px;border-radius:14px;background:#fde8ec;color:#dc0032;display:grid;place-items:center}#lyDrop .ic svg{width:28px;height:28px}
-html[data-eff=dark] #lyDrop>div{background:#2a282c;color:#efeeee;border-color:#8a3a4e}html[data-eff=dark] #lyDrop .ic{background:#3d1a23;color:#ff8aa4}
+#lyDrop.on{display:flex;animation:lydf .15s ease}#lyDrop>div{position:fixed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box;border-radius:22px;background:rgba(255,255,255,.97);color:var(--t,#1f1a1c);border:2.5px dashed #dc0032;box-shadow:0 20px 50px rgba(40,0,12,.18);text-align:center}
+#lyDrop b{font-size:22px;font-weight:650}#lyDrop small{font-size:14px;color:#7a7275}#lyDrop .ic{width:56px;height:56px;border-radius:14px;background:#fde8ec;color:#dc0032;display:grid;place-items:center}#lyDrop .ic svg{width:28px;height:28px}
+html[data-eff=dark] #lyDrop>div{background:rgba(36,34,38,.97);color:#efeeee;border-color:#e0405f}html[data-eff=dark] #lyDrop .ic{background:#3d1a23;color:#ff8aa4}
 @keyframes lydf{from{opacity:0}}@media (prefers-reduced-motion:reduce){#lyDrop.on{animation:none}}`;document.head.appendChild(css);
-const ov=document.createElement('div');ov.id='lyDrop';ov.innerHTML='<div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><b>Upuść plik, aby wczytać dane klienta</b><small>formularz (.docx) · wydruk PDF · zdjęcie</small></div>';
+const ov=document.createElement('div');ov.id='lyDrop';ov.innerHTML='<div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><b>Upuść plik tutaj</b><small>formularz klienta (.docx) · wydruk PDF (CEIDG, KRS, biała lista) · zdjęcie</small></div>';
 const busy=()=>!!document.querySelector('.ov,.vzo,.sigo,.lysel');
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
-let depth=0;const show=v=>{if(!ov.isConnected)document.body.appendChild(ov);ov.classList.toggle('on',v)};
+let depth=0;const place=()=>{const bx=ov.firstElementChild,m=document.querySelector('main')||document.body,r=m.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+ const top=Math.max(8,(document.getElementById('lyTop')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom+12);
+ const bar=document.getElementById('rdyw')||document.querySelector('.bbar,#lyBar');let bot=12;if(bar){const br=bar.getBoundingClientRect();if(br.top>0&&br.top<H)bot=H-br.top+12}
+ const l=Math.max(12,r.left+12),rr=Math.max(12,W-r.right+12);bx.style.cssText='left:'+l+'px;right:'+rr+'px;top:'+top+'px;bottom:'+bot+'px'};
+ const show=v=>{if(!ov.isConnected)document.body.appendChild(ov);if(v&&!ov.classList.contains('on'))place();ov.classList.toggle('on',v)};
 addEventListener('dragenter',e=>{if(!hasFiles(e)||busy())return;depth++;show(true)});
 addEventListener('dragleave',e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)show(false)});
 addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();if(!busy())e.dataTransfer.dropEffect='copy'});
