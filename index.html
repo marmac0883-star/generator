@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-30";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-31";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5608,7 +5608,7 @@ let busy=false;async function check(){if(busy||!/^https?:/.test(location.protoco
 setTimeout(check,4000);setInterval(check,30*60*1000);
 // plik HTML na dysku: sprawdza, czy na stronie generatora jest nowsza wersja (wersja offline nie łączy się z siecią)
 const SITE='https://marmac0883-star.github.io/generator/';const vn=x=>{const m=String(x).match(/(\d{4})\.(\d{2})\.(\d{2})-(\d+)/);return m?+(m[1]+m[2]+m[3])*10000+ +m[4]:0};
-async function checkFile(){if(location.protocol!=='file:'||window.HARD||!navigator.onLine)return;
+async function checkFile(){return; /* wyłączone: komunikat o nowej wersji dla pliku na dysku pokazuje extras2.js (z przyciskiem „Pobierz nowy plik”) */if(location.protocol!=='file:'||window.HARD||!navigator.onLine)return;
  try{const r=await fetch(SITE+'index.html?v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-4095'}});if(!r.ok&&r.status!==206)return;const t=(await r.text()).slice(0,8000);const m=t.match(/window\.APPVER\s*=\s*"([^"]+)"/);
   if(m&&vn(m[1])>vn(V)){bar.querySelector('span').textContent='Na stronie jest nowsza wersja generatora ('+m[1]+'). Ten plik na dysku sam się nie zaktualizuje.';const b=$('updr');b.textContent='Otwórz nową wersję';b.onclick=()=>window.open(SITE,'_blank','noopener');bar.hidden=false}}catch(e){}}
 setTimeout(checkFile,4000);setInterval(checkFile,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
