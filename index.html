@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-35";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-37";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6230,7 +6230,7 @@ function build(){if(built)return;built=true;
  top.innerHTML='<div class="ti"><div class="tw"><span class="crumb" id="lyCrumb"></span><h1 id="lyH"></h1></div></div>'
   +'<button type="button" class="pch lypg" id="lyPch" title=""><i><b></b></i><span></span></button>'
   +'<button type="button" class="srch" id="lySrch" title="Szukaj w historii (Ctrl+K)">'+IC.srch+'Szukaj…<kbd>Ctrl K</kbd></button>'
-  +'<div class="wdg" id="lyWdg" role="group" aria-label="Wczytaj dane">'+'<button type="button" class="wdc" data-src="ld" title="Z formularza klienta (.docx)" aria-label="Wczytaj z formularza klienta">'+IC.docx+'</button>'+'<button type="button" class="wdc" data-src="pdfb" title="Z wydruku PDF (CEIDG, KRS, biała lista)" aria-label="Wczytaj z wydruku PDF">'+IC.pdf+'</button>'+'<button type="button" class="wdc" data-src="ocrb" title="Ze zdjęcia / aparatu (pieczątka, wydruk, numer, IMEI)" aria-label="Wczytaj ze zdjęcia">'+IC.cam+'</button>'+'<button type="button" class="wdl" id="lyWdl" title="Wczytaj dane klienta – wybierz źródło"><span>Wczytaj dane</span></button>'+'<button type="button" class="wdv" id="lyWd" aria-haspopup="menu" aria-label="Więcej o źródłach danych" title="Rozwiń opisy">'+IC.chev+'</button></div>'
+  +'<div class="wdg" id="lyWdg" role="group" aria-label="Wczytaj dane">'+'<button type="button" class="wdc" data-src="ld" title="Z pliku – formularz (.docx), wydruk PDF albo zdjęcie; możesz też przeciągnąć plik na okno" aria-label="Wczytaj z pliku">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>'+'</button>'+'<button type="button" class="wdc" data-src="pdfb" title="Z wydruku PDF (CEIDG, KRS, biała lista)" aria-label="Wczytaj z wydruku PDF">'+IC.pdf+'</button>'+'<button type="button" class="wdc" data-src="ocrb" title="Ze zdjęcia / aparatu (pieczątka, wydruk, numer, IMEI)" aria-label="Wczytaj ze zdjęcia">'+IC.cam+'</button>'+'<button type="button" class="wdl" id="lyWdl" title="Wczytaj dane klienta – wybierz źródło"><span>Wczytaj dane klienta</span></button>'+'<button type="button" class="wdv" id="lyWd" aria-haspopup="menu" aria-label="Więcej o źródłach danych" title="Rozwiń opisy">'+IC.chev+'</button></div>'
   +'<button type="button" class="ib" id="lyMore" aria-haspopup="menu" title="Więcej: import lokalizacji, motyw, zgłoś uwagę">'+IC.more+'</button>'
   +'<button type="button" class="lb" id="lyClr" title="Wyczyść formularz – można cofnąć przez 15 sekund">'+IC.trash+'<span class="l1">Wyczyść</span><span class="l2">&nbsp;formularz</span></button>';
  document.body.appendChild(top);
@@ -6422,6 +6422,7 @@ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest
 })();
 ;(()=>{ // „Wczytaj dane” na górnym pasku: wyraźny czerwony przycisk, powiększenie kółek z podpowiedzią, 2 rozbłyski przy pustym formularzu
 const css=document.createElement('style');css.textContent=`
+#lyWdg .wdc[data-src=pdfb],#lyWdg .wdc[data-src=ocrb],#lyWdg #lyWd{display:none!important}#lyWdg.wdg{padding-right:14px}
 #lyWdg.wdg{background:linear-gradient(135deg,#e0103a,#b8002a)!important;border-color:transparent!important;box-shadow:0 6px 16px -7px rgba(200,0,40,.6)}
 #lyWdg .wdl,#lyWdg .wdl span,#lyWdg .wdv,#lyWdg .wdv svg{color:#fff!important}#lyWdg .wdl:hover,#lyWdg .wdv:hover{background:rgba(255,255,255,.16)!important}
 #lyWdg .wdc{background:#fff!important;color:#dc0032!important;position:relative;transition:transform .16s cubic-bezier(.3,1.6,.6,1),box-shadow .16s}
@@ -6562,6 +6563,7 @@ let depth=0;const place=()=>{const bx=ov.firstElementChild,m=document.querySelec
  const bar=document.getElementById('rdyw')||document.querySelector('.bbar,#lyBar');let bot=12;if(bar){const br=bar.getBoundingClientRect();if(br.top>0&&br.top<H)bot=H-br.top+12}
  const l=Math.max(12,r.left+12),rr=Math.max(12,W-r.right+12);bx.style.cssText='left:'+l+'px;right:'+rr+'px;top:'+top+'px;bottom:'+bot+'px'};
  const show=v=>{if(!ov.isConnected)document.body.appendChild(ov);if(v&&!ov.classList.contains('on'))place();ov.classList.toggle('on',v)};
+ window.__lyDropShow=(v,pk)=>{const bt=ov.querySelector('b'),sm=ov.querySelector('small');if(v&&pk){bt.textContent='Wybierz plik w okienku';sm.innerHTML='Następnym razem możesz też po prostu przeciągnąć plik klienta w to miejsce';ov.classList.add('pk')}else{bt.textContent='Upuść plik tutaj';sm.textContent='formularz klienta (.docx) · wydruk PDF (CEIDG, KRS, biała lista) · zdjęcie';ov.classList.remove('pk')}show(v)};
 addEventListener('dragenter',e=>{if(!hasFiles(e)||busy())return;depth++;show(true)});
 addEventListener('dragleave',e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)show(false)});
 addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();if(!busy())e.dataTransfer.dropEffect='copy'});
@@ -6583,7 +6585,9 @@ window.__lyFeed=f=>{const r=route(f);if(!r){const m=document.getElementById('m')
 const choose=()=>{const o=document.createElement('div');o.className='lysel';o.innerHTML='<div><div class="lyst">Zdjęcie z danymi klienta</div><ul><li data-c="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#dc0032" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Zrób zdjęcie</li><li data-c="0"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#dc0032" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Wybierz z galerii (także zrzut ekranu)</li></ul></div>';
  o.addEventListener('click',ev=>{const li=ev.target.closest('li');if(li){o.remove();li.dataset.c=='1'?pick('image/*','environment'):pick('image/*')}else if(ev.target===o)o.remove()});document.body.appendChild(o)};
 const pick=(accept,capture)=>{const i=document.createElement('input');i.type='file';i.accept=accept;if(capture)i.setAttribute('capture',capture);i.style.display='none';document.body.appendChild(i);
- i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.remove();if(f)window.__lyFeed(f)},{once:true});HTMLInputElement.prototype.click.call(i)};
+ let shown=false;const hide=()=>{if(shown){shown=false;window.__lyDropShow&&window.__lyDropShow(false)}};
+ if(!coarse&&window.__lyDropShow&&!capture){shown=true;window.__lyDropShow(true,true);i.addEventListener('cancel',hide,{once:true});const fb=()=>setTimeout(hide,400);addEventListener('focus',fb,{once:true});document.addEventListener('keydown',hide,{once:true})}
+ i.addEventListener('change',()=>{hide();const f=i.files&&i.files[0];i.remove();if(f)window.__lyFeed(f)},{once:true});HTMLInputElement.prototype.click.call(i)};
 document.addEventListener('click',e=>{if(bypass)return;const b=e.target.closest&&e.target.closest('#ld,#ocrb');if(!b)return;
  if(b.id==='ld'){e.preventDefault();e.stopImmediatePropagation();pick(coarse?'.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document':'.docx,.pdf,application/pdf,image/*')}
  else if(b.id==='ocrb'&&coarse){e.preventDefault();e.stopImmediatePropagation();choose()}},true);
