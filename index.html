@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-34";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2026.12.31-35";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6656,6 +6656,25 @@ const go=()=>{const h=document.getElementById('helpb');if(!h)return setTimeout(g
 setTimeout(go,700)})();
 
 ;(()=>{const s=document.createElement("style");s.textContent="#upd button.sb{white-space:nowrap}";document.head.appendChild(s)})();
+;(()=>{ // komputer: pole „Przeciągnij tu plik klienta” na górze pustego formularza
+if(!matchMedia('(pointer:fine)').matches)return;
+const st=document.createElement('style');st.textContent=`.lyDz{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 18px;border:1.5px dashed #e3a3b1;border-radius:14px;background:#fff8f9;color:#5b5357;cursor:pointer;font-size:14px;text-align:left;width:100%;box-sizing:border-box;font-family:inherit;animation:lydzin .25s ease}
+.lyDz .i{width:38px;height:38px;border-radius:11px;background:#fde8ec;color:#dc0032;display:grid;place-items:center;flex:none}.lyDz .i svg{width:20px;height:20px}
+.lyDz b{color:#1f1a1c;font-weight:600}.lyDz small{display:block;color:#8a8285;font-size:12.5px;margin-top:2px}.lyDz:hover{border-color:#dc0032;background:#fff3f5}.lyDz:focus-visible{outline:2px solid #dc0032;outline-offset:2px}
+html[data-eff=dark] .lyDz{background:#2a2428;border-color:#7a3445;color:#cfc9cb}html[data-eff=dark] .lyDz:hover{border-color:#e0405f;background:#30272b}html[data-eff=dark] .lyDz b{color:#f1eff0}html[data-eff=dark] .lyDz .i{background:#3d1a23;color:#ff8aa4}html[data-eff=dark] .lyDz small{color:#9b9497}
+@keyframes lydzin{from{opacity:0}}@media (prefers-reduced-motion:reduce){.lyDz{animation:none}}`;document.head.appendChild(st);
+const filled=f=>[...f.querySelectorAll('input[type=text],input:not([type]),input[type=email],input[type=tel],textarea')].some(i=>i.offsetParent&&!i.readOnly&&!i.disabled&&i.value.trim());
+let off=false;
+const mk=()=>{const b=document.createElement('button');b.type='button';b.className='lyDz';b.title='Wczytaj dane klienta z pliku';
+ b.innerHTML='<span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span><span><b>Przeciągnij tu plik klienta</b> albo kliknij, aby wybrać<small>formularz (.docx) · wydruk PDF (CEIDG, KRS, biała lista) · zdjęcie</small></span>';
+ b.onclick=()=>{const l=document.getElementById('ld');l&&l.click()};return b};
+const tick=()=>{const f0=document.getElementById('f');if(!f0)return;const fs=[...f0.querySelectorAll('fieldset')].find(x=>x.offsetParent);const cur=document.querySelector('.lyDz');
+ if(!fs){cur&&cur.remove();return}
+ if(filled(fs))off=true;
+ if(off){cur&&cur.remove();return}
+ if(cur&&cur.parentNode===fs)return;cur&&cur.remove();const lg=fs.querySelector(':scope>legend');const b=mk();lg?lg.after(b):fs.prepend(b)};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lx,#lyClr,[data-act=clear],#clr,#grp button,.tabs button,#lyDocs .it,#lySide .seg button'))setTimeout(()=>{off=false;tick()},500)},true);
+const go=()=>{tick();setInterval(tick,700)};document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,1000)):setTimeout(go,1000)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
