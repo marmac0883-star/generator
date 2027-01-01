@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-41";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-43";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6072,10 +6072,10 @@ const IC={doc:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-
  docx:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12l1.2 5 1.3-3.5 1.3 3.5 1.2-5"/>'),
  pdf:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15h6M9 18h4M9 12h2"/>'),
  cam:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),loc:I('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
- tpl:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),prev:I('<path d="M15 6l-6 6 6 6"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};
+ tpl:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),tgt:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),prev:I('<path d="M15 6l-6 6 6 6"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};
 const ST=[['tU','doc'],['tA','plus'],['tW','x'],['tB','bank'],['tM','clip']];
 const PK=[['tPA','doc'],['tPB','doc'],['tPN','plus'],['tPR','pct'],['tPW','x'],['tPT','phone']];
-const TOOLS=[['mmoff','send','Oferty dla klientów'],['hsb','hist','Historia'],['mmterm','clock','Nadchodzące terminy'],['mmstat','chart','Statystyki'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmviz','img','Wizualizacja lokalizacji'],['mmokol','loc','Okolica lokalizacji'],['mmreg','xls','Rejestr (Excel)'],['mmcal','cal','Przypomnienia'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
+const TOOLS=[['mmoff','send','Oferty dla klientów'],['hsb','hist','Historia'],['mmterm','clock','Nadchodzące terminy'],['mmstat','chart','Statystyki'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmviz','img','Wizualizacja lokalizacji'],['mmokol','tgt','Okolica lokalizacji'],['mmreg','xls','Rejestr (Excel)'],['mmcal','cal','Przypomnienia'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
 const MQ=matchMedia('(min-width:900px) and (pointer:fine)');
 const SW=248,MINI=68,FULLMIN=1228; /* pełny panel, gdy obok mieści się formularz (248 + 948 + marginesy) */
 const lab=b=>{if(!b)return['',''];const t=[...b.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent).join(' ').trim()||b.textContent.trim();const s=b.querySelector('small');return[t.replace(s?s.textContent:'','').trim(),s?s.textContent.trim():'']};
@@ -6829,6 +6829,8 @@ const fromForm=()=>{const la=num(val('lat')),lo=num(val('lon'));const o={city:va
 const init=()=>{const m=document.querySelector('.moremenu'),v=document.getElementById('mmviz');if(!m||!v)return setTimeout(init,500);if(document.getElementById('mmokol'))return;
  const b=document.createElement('button');b.type='button';b.className='sb mmi';b.id='mmokol';b.textContent='Okolica lokalizacji';b.title='Automaty DPD i konkurencji w okolicy – odległości i liczba';b.onclick=()=>{const mm=document.querySelector('.moremenu');if(mm&&mm.classList.contains('on'))mm.classList.remove('on');open(fromForm())};v.after(b)};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',init):init()})();
+
+;(()=>{const s=document.createElement("style");s.textContent="#mmokol{--ico:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%278%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.5%27/%3E%3Cpath d=%27M12 2v3M12 19v3M2 12h3M19 12h3%27/%3E%3C/svg%3E\")}";document.head.appendChild(s)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
