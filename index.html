@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-26";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-27";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6726,6 +6726,43 @@ body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset:has(>.f-jcity)>*,body:not
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jcity,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jfcity,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lc{grid-column:1/5!important}
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jzip,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jfzip,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lz{grid-column:5/7!important}
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>:is(.f-jzip,.f-jfzip,.f-lz,.f-lat,.f-lon,.f-jcity,.f-jfcity,.f-lc)>.wn{position:static!important;display:block!important;margin-top:4px!important;font-size:11.5px!important;line-height:1.25!important;text-align:left!important;white-space:normal!important;order:9}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>:is(.f-jzip,.f-jfzip,.f-lz,.f-lat,.f-lon,.f-jcity,.f-jfcity,.f-lc){align-self:start!important}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lat{grid-column:1/4!important}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lon{grid-column:4/7!important}}`;document.head.appendChild(s)})();
+;(()=>{ // „Sprawdź okolicę” – punkty DPD i automaty konkurencji w pobliżu lokalizacji (Mapy Google / mapa DPD)
+const DPDMAP='https://www.dpd.com/pl/en/dpd-pickup/find-a-dpd-pickup-point/';
+const st=document.createElement('style');st.textContent=`.lyokb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#dc0032;padding:6px 2px;border-radius:8px;grid-column:1/-1;justify-self:start}.lyokb svg{width:17px;height:17px}.lyokb:hover{text-decoration:underline}.lyokb[aria-disabled=true]{color:#a29da0;cursor:default;text-decoration:none}
+html[data-eff=dark] .lyokb{color:#ff8aa4}html[data-eff=dark] .lyokb[aria-disabled=true]{color:#77737a}
+#lyOk{position:fixed;inset:0;z-index:100000;background:rgba(20,10,14,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+#lyOk .bx{background:var(--c,#fff);color:var(--t,#1f1a1c);border-radius:22px;padding:18px 16px 12px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#lyOk h3{margin:0 4px 2px;font-size:17px}#lyOk .sub{margin:0 4px 12px;font-size:12.5px;color:#8a8285;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lyOk a{display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:12px;color:inherit;text-decoration:none}#lyOk a:hover{background:#f6f3f2}
+#lyOk a .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fde8ec;color:#dc0032}#lyOk a .i svg{width:20px;height:20px}
+#lyOk a b{display:block;font-size:14.5px}#lyOk a small{display:block;font-size:12px;color:#8a8285;margin-top:1px}
+#lyOk .nt{font-size:11.5px;color:#8a8285;margin:8px 6px 4px;line-height:1.35}#lyOk .cl{all:unset;cursor:pointer;display:block;text-align:center;margin:8px auto 2px;padding:8px 18px;border-radius:12px;font-weight:600;font-size:14px}
+html[data-eff=dark] #lyOk .bx{background:#242226;color:#efeeee}html[data-eff=dark] #lyOk a:hover{background:#2f2c31}html[data-eff=dark] #lyOk a .i{background:#3a1c24;color:#ff8aa4}`;document.head.appendChild(st);
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+const BOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M12 3v18"/></svg>';
+const MAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:null};
+const gm=(q,o)=>o.lat!=null&&o.lon!=null?'https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+o.lat+','+o.lon+',15z':'https://www.google.com/maps/search/'+encodeURIComponent(q+' '+o.addr);
+const open=o=>{const old=document.getElementById('lyOk');old&&old.remove();const w=document.createElement('div');w.id='lyOk';
+ const where=o.lat!=null&&o.lon!=null?(o.addr?o.addr+' · ':'')+o.lat.toFixed(5)+', '+o.lon.toFixed(5):o.addr;
+ w.innerHTML=`<div class="bx" role="dialog" aria-label="Sprawdź okolicę"><h3>Sprawdź okolicę</h3><p class="sub">${where.replace(/</g,'&lt;')}</p>
+ <a href="${gm('DPD Pickup',o)}" target="_blank" rel="noopener"><span class="i">${PIN}</span><span><b>DPD Pickup w pobliżu</b><small>punkty i automaty DPD – Mapy Google</small></span></a>
+ <a href="${gm('paczkomat',o)}" target="_blank" rel="noopener"><span class="i">${BOX}</span><span><b>Automaty konkurencji w pobliżu</b><small>InPost, Orlen Paczka i inne – Mapy Google</small></span></a>
+ <a href="${DPDMAP}" target="_blank" rel="noopener"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>oficjalna wyszukiwarka punktów na dpd.com</small></span></a>
+ <p class="nt">Mapy Google pokazują punkty wpisane w Google – to szybka orientacja, nie pełna lista sieci.</p><button type="button" class="cl">Zamknij</button></div>`;
+ document.body.appendChild(w);const cl=()=>w.remove();w.querySelector('.cl').onclick=cl;w.addEventListener('click',e=>{if(e.target===w||e.target.closest('a'))setTimeout(cl,50)});document.addEventListener('keydown',function k(e){if(e.key=='Escape'){cl();document.removeEventListener('keydown',k)}})};
+window.__okolica=open;
+const mk=get=>{const b=document.createElement('button');b.type='button';b.className='lyokb';b.innerHTML=PIN+'<span>Sprawdź okolicę – DPD i konkurencja</span>';
+ const upd=()=>{const o=get();const ok=(o.lat!=null&&o.lon!=null)||!!o.addr;b.setAttribute('aria-disabled',String(!ok));b.title=ok?'Pokaż punkty DPD i automaty konkurencji w pobliżu':'Wpisz adres lub współrzędne lokalizacji'};
+ b.onclick=()=>{const o=get();if(b.getAttribute('aria-disabled')=='true'){b.title='Wpisz adres lub współrzędne lokalizacji';return}open(o)};b.__upd=upd;upd();return b};
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const formGet=()=>{const lat=num(val('lat')),lon=num(val('lon'));const addr=[val('ls'),[val('lz'),val('lc')].filter(Boolean).join(' ')].filter(Boolean).join(', ');return {lat:(lat!=null&&lat>48&&lat<56)?lat:null,lon:(lon!=null&&lon>13&&lon<25)?lon:null,addr:val('lc')?addr:''}};
+const offGet=()=>{const c=val('ofC'),s=val('ofS'),z=val('ofZ');return {lat:null,lon:null,addr:c?[s,[z,c].filter(Boolean).join(' ')].filter(Boolean).join(', '):''}};
+const tick=()=>{const lon=document.querySelector('#f .f-lon');if(lon&&!lon.parentElement.querySelector(':scope>.lyokb')){const b=mk(formGet);b.classList.add('lyokf');lon.after(b)}
+ const of=document.querySelector('.ofgrid');if(of&&!of.querySelector(':scope>.lyokb')){const b=mk(offGet);const n=of.querySelector('.ofcN');n?n.before(b):of.appendChild(b)}
+ document.querySelectorAll('.lyokb').forEach(b=>b.__upd&&b.__upd())};
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#lat,#lon,#lc,#ls,#lz,#ofC,#ofS,#ofZ'))document.querySelectorAll('.lyokb').forEach(b=>b.__upd&&b.__upd())},true);
+setInterval(tick,800);})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
