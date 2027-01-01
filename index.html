@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-21";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-22";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6717,6 +6717,8 @@ const dec=()=>{const t=document.querySelector('.oftabs:not([data-dec])');if(t){t
  document.querySelectorAll('.ofseg:not([data-dec])').forEach(s=>{s.dataset.dec=1;const g=k=>{const x=document.querySelector('#grp button[data-g='+k+'] svg');return x?x.outerHTML.replace('<svg','<svg class="osi"'):''};
   s.querySelectorAll('button[data-t]').forEach(b=>{const ps=b.dataset.t=='ps';b.innerHTML=g(ps?'st':'pt')+'<span class="ost"><b>'+(ps?'Pickup Station':'Punkt Pickup')+'</b><small>'+(ps?'automat':'Agent')+'</small></span>'})})};
 new MutationObserver(dec).observe(document.documentElement,{childList:true,subtree:true})})();
+
+;(()=>{const s=document.createElement("style");s.textContent="header .brand .tools>#thm.ib,header .brand .tools>#helpb.ib,header .brand .tools>#lyAv.ib{display:inline-grid!important;place-items:center!important;padding:0!important;line-height:1!important}header .brand .tools>.ib>svg{display:block;margin:0!important}";document.head.appendChild(s)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
