@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-7";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-11";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6693,6 +6693,30 @@ const tick=()=>{const f0=document.getElementById('f');if(!f0)return;const fs=[..
  if(cur&&cur.parentNode===fs)return;cur&&cur.remove();const lg=fs.querySelector(':scope>legend');const b=mk();lg?lg.after(b):fs.prepend(b)};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lx,#lyClr,[data-act=clear],#clr,#grp button,.tabs button,#lyDocs .it,#lySide .seg button'))setTimeout(()=>{off=false;tick()},500)},true);
 const go=()=>{tick();setInterval(tick,700)};document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,1000)):setTimeout(go,1000)})();
+;(()=>{ // Oferty: ikonki w zakładkach i przy typie (automat / Agent)
+const I={new:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'};
+const sv=p=>'<svg class="oti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const st=document.createElement('style');st.textContent=`
+.oftabs{border-bottom:0!important;background:#f3f1f0!important;border-radius:14px!important;padding:4px!important;gap:4px!important;margin:0 0 16px!important}
+.oftabs button{flex:1 1 0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:9px 8px!important;border-radius:10px!important;border-bottom:0!important;margin:0!important;color:#6f6a6c!important;font-size:13.5px!important;text-align:center!important;transition:background .15s,color .15s!important}
+.oftabs button .oti{width:18px!important;height:18px!important;flex:none!important}
+.oftabs button:hover{color:#1f1a1c!important}
+.oftabs button.on{background:#fff!important;color:#dc0032!important;box-shadow:0 1px 3px rgba(40,0,12,.12)!important}
+.oftabs #ofcnt{font-size:11.5px!important;font-weight:700!important;background:#e6e2e0!important;color:#5b5357!important;border-radius:9px!important;padding:1px 6px!important;margin-left:2px!important}
+.oftabs #ofcnt:empty{display:none!important}
+.oftabs button.on #ofcnt{background:#fde8ec!important;color:#dc0032!important}
+html[data-eff=dark] .oftabs{background:#2a282c!important}html[data-eff=dark] .oftabs button{color:#a29da0!important}html[data-eff=dark] .oftabs button:hover{color:#efeeee!important}
+html[data-eff=dark] .oftabs button.on{background:#3a373c!important;color:#ff6b88!important;box-shadow:none!important}html[data-eff=dark] .oftabs #ofcnt{background:#3a373c!important;color:#cfc9cb!important}html[data-eff=dark] .oftabs button.on #ofcnt{background:#4a2430!important;color:#ff8aa4!important}
+.ofseg{display:flex!important;width:100%!important}
+.ofseg button{flex:1 1 0!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 14px!important}
+.ofseg button .osi{width:30px!important;height:30px!important;flex:none!important}
+.ofseg button .ost{display:flex!important;flex-direction:column!important;line-height:1.2!important;text-align:left!important}.ofseg button .ost b{font-weight:650!important;font-size:14.5px!important}.ofseg button .ost small{font-size:12.5px!important;opacity:.75!important}
+@media (max-width:600px){.oftabs button{flex-direction:column!important;gap:3px!important;padding:7px 2px!important;font-size:11.5px!important;line-height:1.15!important}.oftabs button .oti{width:20px!important;height:20px!important}.oftabs #ofcnt{position:absolute!important;margin:-4px 0 0 16px!important;font-size:10px!important;padding:0 5px!important}.oftabs button{position:relative!important}.oftabs .otl{white-space:nowrap!important}.oftabs button{min-width:0!important}.oftabs .otl[data-m]{font-size:0!important}.oftabs .otl[data-m]::after{content:attr(data-m);font-size:11.5px}.ofseg button .ost b{white-space:nowrap!important}}@media (max-width:380px){.ofseg button .ost b{font-size:13.5px!important}.ofseg button{padding:10px 8px!important;gap:6px!important}
+.ofseg button{padding:10px 10px!important;gap:8px!important}.ofseg button .osi{width:26px!important;height:26px!important}}`;document.head.appendChild(st);
+const dec=()=>{const t=document.querySelector('.oftabs:not([data-dec])');if(t){t.dataset.dec=1;t.querySelectorAll('button[data-v]').forEach(b=>{const c=b.querySelector('#ofcnt');const txt=[...b.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent).join('').trim();[...b.childNodes].filter(n=>n.nodeType==3).forEach(n=>n.remove());const M={new:'Nowa',set:'Wzory'}[b.dataset.v];b.insertAdjacentHTML('afterbegin',sv(I[b.dataset.v]||'')+'<span class="otl"'+(M?' data-m="'+M+'"':'')+'>'+txt+'</span>');if(c)b.appendChild(c)})}
+ document.querySelectorAll('.ofseg:not([data-dec])').forEach(s=>{s.dataset.dec=1;const g=k=>{const x=document.querySelector('#grp button[data-g='+k+'] svg');return x?x.outerHTML.replace('<svg','<svg class="osi"'):''};
+  s.querySelectorAll('button[data-t]').forEach(b=>{const ps=b.dataset.t=='ps';b.innerHTML=g(ps?'st':'pt')+'<span class="ost"><b>'+(ps?'Pickup Station':'Punkt Pickup')+'</b><small>'+(ps?'automat':'Agent')+'</small></span>'})})};
+new MutationObserver(dec).observe(document.documentElement,{childList:true,subtree:true})})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
