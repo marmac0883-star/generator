@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-27";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-28";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5278,7 +5278,7 @@ const init=()=>{if(!document.querySelector('.moremenu'))return setTimeout(init,3
  add('mmrs','Wczytaj kopię','Wczytaj plik kopii zapasowej generatora',()=>fi.click());
  const H=(t,before)=>{if(!before||m.querySelector('.mmh[data-t="'+t+'"]'))return;const h=document.createElement('div');h.className='mmh';h.dataset.t=t;h.textContent=t;m.insertBefore(h,before)};
  // kolejność jak w panelu „Narzędzia” na komputerze; potem pozycje z menu ⋯ (lokalizacje, zgłoś uwagę)
- const ORD=[['h','Narzędzia'],'mmoff','mmterm','mmstat','mmcmp','mmviz','mmreg','mmcal',['h','Kopia zapasowa'],'mmbk','mmrs',['h','Lokalizacje'],'li','lt',['h','Inne'],'mmsig','mmfb'];
+ const ORD=[['h','Narzędzia'],'mmoff','mmterm','mmstat','mmcmp','mmviz','mmokol','mmreg','mmcal',['h','Kopia zapasowa'],'mmbk','mmrs',['h','Lokalizacje'],'li','lt',['h','Inne'],'mmsig','mmfb'];
  const hd=t=>{let h=m.querySelector('.mmh[data-t="'+t+'"]');if(!h){h=document.createElement('div');h.className='mmh';h.dataset.t=t;h.textContent=t}return h};
  const order=()=>{const want=[];let pend=null;ORD.forEach(x=>{if(Array.isArray(x)){pend=x[1];return}const e=$(x);if(!e||!m.contains(e))return;if(pend){want.push(hd(pend));pend=null}want.push(e)});
   m.querySelectorAll('.mmh').forEach(h=>{if(!want.includes(h))h.remove()});
@@ -6075,7 +6075,7 @@ const IC={doc:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-
  tpl:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),prev:I('<path d="M15 6l-6 6 6 6"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};
 const ST=[['tU','doc'],['tA','plus'],['tW','x'],['tB','bank'],['tM','clip']];
 const PK=[['tPA','doc'],['tPB','doc'],['tPN','plus'],['tPR','pct'],['tPW','x'],['tPT','phone']];
-const TOOLS=[['mmoff','send','Oferty dla klientów'],['hsb','hist','Historia'],['mmterm','clock','Nadchodzące terminy'],['mmstat','chart','Statystyki'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmviz','img','Wizualizacja lokalizacji'],['mmreg','xls','Rejestr (Excel)'],['mmcal','cal','Przypomnienia'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
+const TOOLS=[['mmoff','send','Oferty dla klientów'],['hsb','hist','Historia'],['mmterm','clock','Nadchodzące terminy'],['mmstat','chart','Statystyki'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmviz','img','Wizualizacja lokalizacji'],['mmokol','loc','Okolica lokalizacji'],['mmreg','xls','Rejestr (Excel)'],['mmcal','cal','Przypomnienia'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
 const MQ=matchMedia('(min-width:900px) and (pointer:fine)');
 const SW=248,MINI=68,FULLMIN=1228; /* pełny panel, gdy obok mieści się formularz (248 + 948 + marginesy) */
 const lab=b=>{if(!b)return['',''];const t=[...b.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent).join(' ').trim()||b.textContent.trim();const s=b.querySelector('small');return[t.replace(s?s.textContent:'','').trim(),s?s.textContent.trim():'']};
@@ -6736,7 +6736,7 @@ html[data-eff=dark] .lyokb{color:#ff8aa4}html[data-eff=dark] .lyokb[aria-disable
 #lyOk a{display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:12px;color:inherit;text-decoration:none}#lyOk a:hover{background:#f6f3f2}
 #lyOk a .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fde8ec;color:#dc0032}#lyOk a .i svg{width:20px;height:20px}
 #lyOk a b{display:block;font-size:14.5px}#lyOk a small{display:block;font-size:12px;color:#8a8285;margin-top:1px}
-#lyOk .nt{font-size:11.5px;color:#8a8285;margin:8px 6px 4px;line-height:1.35}#lyOk .cl{all:unset;cursor:pointer;display:block;text-align:center;margin:8px auto 2px;padding:8px 18px;border-radius:12px;font-weight:600;font-size:14px}
+#lyOk .kh{font-weight:650;font-size:14px;margin:6px 10px 6px}#lyOk .kh small{font-weight:400;color:#8a8285;font-size:12px}#lyOk .kc{display:flex;flex-wrap:wrap;gap:6px;margin:0 8px 6px}#lyOk a.kb{display:inline-block;padding:6px 11px;border:1.5px solid #e6e2df;border-radius:16px;font-size:13px;font-weight:600}#lyOk a.kb:hover{border-color:#dc0032;color:#dc0032;background:none}html[data-eff=dark] #lyOk a.kb{border-color:#3d3a3f}#lyOk .nt{font-size:11.5px;color:#8a8285;margin:8px 6px 4px;line-height:1.35}#lyOk .cl{all:unset;cursor:pointer;display:block;text-align:center;margin:8px auto 2px;padding:8px 18px;border-radius:12px;font-weight:600;font-size:14px}
 html[data-eff=dark] #lyOk .bx{background:#242226;color:#efeeee}html[data-eff=dark] #lyOk a:hover{background:#2f2c31}html[data-eff=dark] #lyOk a .i{background:#3a1c24;color:#ff8aa4}`;document.head.appendChild(st);
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const BOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M12 3v18"/></svg>';
@@ -6747,10 +6747,11 @@ const open=o=>{const old=document.getElementById('lyOk');old&&old.remove();const
  const where=o.lat!=null&&o.lon!=null?(o.addr?o.addr+' · ':'')+o.lat.toFixed(5)+', '+o.lon.toFixed(5):o.addr;
  w.innerHTML=`<div class="bx" role="dialog" aria-label="Sprawdź okolicę"><h3>Sprawdź okolicę</h3><p class="sub">${where.replace(/</g,'&lt;')}</p>
  <a href="${gm('DPD Pickup',o)}" target="_blank" rel="noopener"><span class="i">${PIN}</span><span><b>DPD Pickup w pobliżu</b><small>punkty i automaty DPD – Mapy Google</small></span></a>
- <a href="${gm('paczkomat',o)}" target="_blank" rel="noopener"><span class="i">${BOX}</span><span><b>Automaty konkurencji w pobliżu</b><small>InPost, Orlen Paczka i inne – Mapy Google</small></span></a>
- <a href="${DPDMAP}" target="_blank" rel="noopener"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>oficjalna wyszukiwarka punktów na dpd.com</small></span></a>
+ <div class="kh">Automaty konkurencji w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','InPost Paczkomat'],['Allegro One Box','Allegro One Box'],['Orlen Paczka','Orlen Paczka automat'],['DHL','DHL POP BOX automat'],['Poczta Polska','Pocztex automat']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+ <a href="${DPDMAP}" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>${o.addr?'adres skopiuje się sam – wklej go w wyszukiwarkę mapy':'oficjalna wyszukiwarka punktów na dpd.com'}</small></span></a>
+ ${window.__okFull?`<a href="#" class="full"><span class="i">${PIN}</span><span><b>Pełna analiza okolicy</b><small>odległości do automatów DPD i konkurencji</small></span></a>`:''}
  <p class="nt">Mapy Google pokazują punkty wpisane w Google – to szybka orientacja, nie pełna lista sieci.</p><button type="button" class="cl">Zamknij</button></div>`;
- document.body.appendChild(w);const cl=()=>w.remove();w.querySelector('.cl').onclick=cl;w.addEventListener('click',e=>{if(e.target===w||e.target.closest('a'))setTimeout(cl,50)});document.addEventListener('keydown',function k(e){if(e.key=='Escape'){cl();document.removeEventListener('keydown',k)}})};
+ document.body.appendChild(w);const cl=()=>w.remove();{const dm=w.querySelector('.dpdm');if(dm&&o.addr)dm.addEventListener('click',()=>{try{navigator.clipboard.writeText(o.addr)}catch(e){}});const fu=w.querySelector('.full');if(fu)fu.onclick=e=>{e.preventDefault();cl();window.__okFull(o)}}w.querySelector('.cl').onclick=cl;w.addEventListener('click',e=>{if(e.target===w||e.target.closest('a'))setTimeout(cl,50)});document.addEventListener('keydown',function k(e){if(e.key=='Escape'){cl();document.removeEventListener('keydown',k)}})};
 window.__okolica=open;
 const mk=get=>{const b=document.createElement('button');b.type='button';b.className='lyokb';b.innerHTML=PIN+'<span>Sprawdź okolicę – DPD i konkurencja</span>';
  const upd=()=>{const o=get();const ok=(o.lat!=null&&o.lon!=null)||!!o.addr;b.setAttribute('aria-disabled',String(!ok));b.title=ok?'Pokaż punkty DPD i automaty konkurencji w pobliżu':'Wpisz adres lub współrzędne lokalizacji'};
@@ -6763,6 +6764,58 @@ const tick=()=>{const lon=document.querySelector('#f .f-lon');if(lon&&!lon.paren
  document.querySelectorAll('.lyokb').forEach(b=>b.__upd&&b.__upd())};
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#lat,#lon,#lc,#ls,#lz,#ofC,#ofS,#ofZ'))document.querySelectorAll('.lyokb').forEach(b=>b.__upd&&b.__upd())},true);
 setInterval(tick,800);})();
+;(()=>{ // Narzędzia → „Okolica lokalizacji”: automaty DPD i konkurencji w promieniu 2 km (OpenStreetMap)
+const OV=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const BR=[['DPD Pickup',/\bdpd\b/i],['InPost',/inpost|paczkomat/i],['Allegro One Box',/allegro|one\s*box/i],['Orlen Paczka',/orlen/i],['DHL',/dhl/i],['Poczta Polska',/poczta|pocztex/i]];
+const st=document.createElement('style');st.textContent=`#lyOkF{position:fixed;inset:0;z-index:100000;background:rgba(20,10,14,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+#lyOkF .bx{background:#fff;color:#1f1a1c;border-radius:22px;padding:18px 16px 14px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#lyOkF h3{margin:0 2px 4px;font-size:19px}#lyOkF .lead{margin:0 2px 12px;font-size:13px;color:#8a8285}
+#lyOkF .row{display:flex;gap:8px}#lyOkF .row input{flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid #e6e2df;background:#f3f1f0;padding:0 12px;font-size:15px;box-sizing:border-box}
+#lyOkF .go{all:unset;cursor:pointer;background:#dc0032;color:#fff;border-radius:12px;padding:0 18px;font-weight:650;font-size:14.5px;display:grid;place-items:center}
+#lyOkF .msg{font-size:13px;color:#8a8285;margin:10px 2px}#lyOkF .msg.err{color:#b4002a}
+#lyOkF .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#lyOkF .card{border:1.5px solid #e6e2df;border-radius:14px;padding:10px 12px}#lyOkF .card small{display:block;color:#8a8285;font-size:12px}#lyOkF .card b{font-size:18px}#lyOkF .card span{display:block;font-size:12.5px;color:#5b5357;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lyOkF table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}#lyOkF th{font-size:12px;font-weight:600;color:#8a8285;text-align:right;padding:6px 6px;border-bottom:1.5px solid #e6e2df}#lyOkF th:first-child,#lyOkF td:first-child{text-align:left}
+#lyOkF td{text-align:right;padding:8px 6px;border-bottom:1px solid #f0ecea}#lyOkF tr.dpd td{font-weight:650}#lyOkF tr.dpd td:first-child{color:#dc0032}#lyOkF td a{color:inherit}#lyOkF td.z{color:#c3bdbf}
+#lyOkF .nt{font-size:11.5px;color:#8a8285;margin:10px 2px 0;line-height:1.4}#lyOkF .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}#lyOkF .ft button{all:unset;cursor:pointer;border:1.5px solid #e1dfdc;border-radius:12px;padding:8px 14px;font-weight:600;font-size:13.5px}
+@media (max-width:520px){#lyOkF .sum{grid-template-columns:1fr}#lyOkF th.h5,#lyOkF td.h5{display:none}}
+html[data-eff=dark] #lyOkF .bx{background:#242226;color:#efeeee}html[data-eff=dark] #lyOkF .row input{background:#1c1b1e;border-color:#38363a;color:#efeeee}html[data-eff=dark] #lyOkF .card,html[data-eff=dark] #lyOkF .ft button{border-color:#38363a}html[data-eff=dark] #lyOkF th{border-color:#38363a}html[data-eff=dark] #lyOkF td{border-color:#2f2c31}html[data-eff=dark] #lyOkF .card span{color:#cfc9cb}html[data-eff=dark] #lyOkF tr.dpd td:first-child{color:#ff8aa4}html[data-eff=dark] #lyOkF td.z{color:#5b575d}`;document.head.appendChild(st);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fm=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const parse=t=>{const m=String(t).replace(/\s/g,'').match(/^(-?\d{1,2}[.,]\d+)[,;](-?\d{1,3}[.,]\d+)$/);return m?{lat:+m[1].replace(',','.'),lon:+m[2].replace(',','.')}:null};
+async function geo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=pl&limit=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'pl'}});const j=await r.json();if(!j[0])throw new Error('nie znaleziono adresu');return {lat:+j[0].lat,lon:+j[0].lon}}
+async function ov(lat,lon){const q=`[out:json][timeout:25];(node["amenity"="parcel_locker"](around:2000,${lat},${lon});way["amenity"="parcel_locker"](around:2000,${lat},${lon}););out center tags;`;let e;for(const u of OV){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok)return (await r.json()).elements||[]}catch(x){e=x}}throw e||new Error('brak odpowiedzi')}
+function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.remove();const w=document.createElement('div');w.id='lyOkF';
+ const pre=o.lat!=null&&o.lon!=null?o.lat.toFixed(6)+', '+o.lon.toFixed(6):(o.addr||'');
+ w.innerHTML=`<div class="bx" role="dialog" aria-label="Okolica lokalizacji"><h3>Okolica lokalizacji</h3><p class="lead">Automaty paczkowe DPD i konkurencji w promieniu 2 km – odległości i liczba w okolicy.</p>
+ <div class="row"><input id="okq" placeholder="adres albo współrzędne, np. 51.7579, 19.5482" value="${esc(pre)}"><button type="button" class="go" id="okgo">Sprawdź</button></div>
+ <div class="msg" id="okm">${pre?'':'Wpisz adres lub współrzędne i kliknij „Sprawdź”.'}</div><div id="okr"></div>
+ <p class="nt">Dane z OpenStreetMap – dobre do szybkiej oceny, ale mogą być niepełne (zwłaszcza nowe automaty). Po wczytaniu Twojej listy automatów DPD odległości do DPD będą dokładne.</p>
+ <div class="ft"><button type="button" id="okcp" hidden>Kopiuj podsumowanie</button><button type="button" id="okcl">Zamknij</button></div></div>`;
+ document.body.appendChild(w);const $=s=>w.querySelector(s),cl=()=>w.remove();$('#okcl').onclick=cl;w.addEventListener('pointerdown',e=>{if(e.target===w)w.__d=1});w.addEventListener('click',e=>{if(e.target===w&&w.__d)cl();w.__d=0});
+ let sumTxt='';
+ const run=async()=>{const q=$('#okq').value.trim();if(!q){$('#okm').textContent='Wpisz adres lub współrzędne.';return}const m=$('#okm');m.className='msg';$('#okr').innerHTML='';$('#okcp').hidden=true;
+  try{let c=parse(q);if(!c){m.textContent='Szukam adresu…';c=await geo(q)}m.textContent='Sprawdzam automaty w okolicy…';
+   const el=await ov(c.lat,c.lon);const rows=BR.map(b=>({n:b[0],re:b[1],it:[]}));const oth={n:'Inne',it:[]};
+   el.forEach(x=>{const la=x.lat??x.center?.lat,lo=x.lon??x.center?.lon;if(la==null)return;const t=x.tags||{};const s=[t.brand,t.operator,t.name,t['brand:wikidata']].filter(Boolean).join(' ');const d=dist(c.lat,c.lon,la,lo);const it={d,la,lo,nm:t.name||t.brand||t.operator||'',ref:t.ref||''};const r=rows.find(r=>r.re.test(s));(r||oth).it.push(it)});
+   if(oth.it.length)rows.push(oth);rows.forEach(r=>r.it.sort((a,b)=>a.d-b.d));
+   const gml=(la,lo)=>'https://www.google.com/maps/search/?api=1&query='+la+','+lo;
+   const cnt=(r,R)=>r.it.filter(i=>i.d<=R).length;const dpd=rows[0],comp=rows.slice(1).flatMap(r=>r.it.map(i=>({...i,b:r.n}))).sort((a,b)=>a.d-b.d);
+   const nD=dpd.it[0],nC=comp[0];
+   $('#okr').innerHTML=`<div class="sum"><div class="card"><small>Najbliższy automat DPD</small><b>${nD?fm(nD.d):'brak w 2 km'}</b><span>${nD?esc([nD.ref,nD.nm].filter(Boolean).join(' · ')||'automat DPD'):'w danych OpenStreetMap'}</span></div><div class="card"><small>Najbliższy automat konkurencji</small><b>${nC?fm(nC.d):'brak w 2 km'}</b><span>${nC?esc(nC.b+(nC.nm&&nC.nm!=nC.b?' · '+nC.nm:'')):'w danych OpenStreetMap'}</span></div></div>
+   <table><thead><tr><th>Sieć</th><th class="h5">do 500 m</th><th>do 1 km</th><th>do 2 km</th><th>najbliższy</th></tr></thead><tbody>${rows.map((r,i)=>{const n=r.it[0];const z=v=>v?'':' class="z"';const a=cnt(r,500),b=cnt(r,1000),d=cnt(r,2000);return `<tr class="${i==0?'dpd':''}"><td>${r.n}</td><td class="h5${a?'':' z'}">${a}</td><td${z(b)}>${b}</td><td${z(d)}>${d}</td><td>${n?`<a href="${gml(n.la,n.lo)}" target="_blank" rel="noopener">${fm(n.d)}</a>`:'<span class="z">–</span>'}</td></tr>`}).join('')}</tbody></table>`;
+   m.textContent='Punkt odniesienia: '+c.lat.toFixed(5)+', '+c.lon.toFixed(5)+' · razem '+el.length+' automatów w promieniu 2 km.';
+   sumTxt=`Okolica lokalizacji: ${q}\nNajbliższy automat DPD: ${nD?fm(nD.d):'brak w promieniu 2 km'}\nNajbliższy automat konkurencji: ${nC?fm(nC.d)+' ('+nC.b+')':'brak w promieniu 2 km'}\n`+rows.map(r=>`${r.n}: ${cnt(r,500)} do 500 m, ${cnt(r,1000)} do 1 km, ${cnt(r,2000)} do 2 km`).join('\n')+'\n(dane: OpenStreetMap)';$('#okcp').hidden=false}
+  catch(e){m.className='msg err';m.textContent='Nie udało się sprawdzić okolicy ('+(e&&e.message||'błąd połączenia')+'). Sprawdź internet albo użyj szybkich linków do Map Google.'}};
+ $('#okgo').onclick=run;$('#okq').addEventListener('keydown',e=>{if(e.key=='Enter')run()});
+ $('#okcp').onclick=()=>{try{navigator.clipboard.writeText(sumTxt);$('#okcp').textContent='Skopiowano ✓'}catch(e){}};
+ if(pre)run();else $('#okq').focus()}
+window.__okFull=open;
+const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:null};const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const fromForm=()=>{const la=num(val('lat')),lo=num(val('lon'));if(la>48&&la<56&&lo>13&&lo<25)return {lat:la,lon:lo};const c=val('lc');return c?{addr:[val('ls'),[val('lz'),c].filter(Boolean).join(' ')].filter(Boolean).join(', ')}:{}};
+const init=()=>{const m=document.querySelector('.moremenu'),v=document.getElementById('mmviz');if(!m||!v)return setTimeout(init,500);if(document.getElementById('mmokol'))return;
+ const b=document.createElement('button');b.type='button';b.className='sb mmi';b.id='mmokol';b.textContent='Okolica lokalizacji';b.title='Automaty DPD i konkurencji w okolicy – odległości i liczba';b.onclick=()=>{const mm=document.querySelector('.moremenu');if(mm&&mm.classList.contains('on'))mm.classList.remove('on');open(fromForm())};v.after(b)};
+document.readyState=='loading'?addEventListener('DOMContentLoaded',init):init()})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
