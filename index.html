@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-43";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-45";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6795,7 +6795,7 @@ async function ov(lat,lon){const q=`[out:json][timeout:25];(nwr["amenity"="parce
 function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.remove();const w=document.createElement('div');w.id='lyOkF';
  const pre=(o.lat!=null&&o.lon!=null)||!!o.city;
  w.innerHTML=`<div class="bx" role="dialog" aria-label="Okolica lokalizacji"><h3>Okolica lokalizacji</h3><p class="lead">Automaty paczkowe DPD i konkurencji w promieniu 2 km – odległości i liczba w okolicy.</p>
- <div class="okin"><div class="okf"><label>Miasto<input id="okc" value="${esc(o.city||'')}" autocomplete="off"></label><label>Ulica i nr<input id="oks" value="${esc(o.street||'')}" autocomplete="off"></label></div>
+ <div class="okin"><div class="okf"><label>Miasto<input id="okcity" value="${esc(o.city||'')}" autocomplete="off"></label><label>Ulica i nr<input id="okstreet" value="${esc(o.street||'')}" autocomplete="off"></label></div>
  <div class="okf okxy" ${o.lat!=null?'':'hidden'}><label>Współrzędne (szer., dł.)<input id="okq" placeholder="np. 51.757903, 19.548231" value="${esc(o.lat!=null?o.lat.toFixed(6)+', '+o.lon.toFixed(6):'')}" autocomplete="off"></label></div>
  <div class="oklinks"><button type="button" class="okl" id="okxyb">${o.lat!=null?'użyj adresu zamiast współrzędnych':'wpisz współrzędne'}</button><button type="button" class="okl" id="okgps">📍 moja lokalizacja</button></div>
  <button type="button" class="go" id="okgo">Sprawdź okolicę</button></div>
@@ -6804,9 +6804,9 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
  <div class="ft"><button type="button" id="okcp" hidden>Kopiuj podsumowanie</button><button type="button" id="okcl">Zamknij</button></div></div>`;
  document.body.appendChild(w);const $=s=>w.querySelector(s),cl=()=>w.remove();$('#okcl').onclick=cl;w.addEventListener('pointerdown',e=>{if(e.target===w)w.__d=1});w.addEventListener('click',e=>{if(e.target===w&&w.__d)cl();w.__d=0});
  let sumTxt='';
- const run=async()=>{const useXY=!$('.okxy').hidden;const q=useXY?$('#okq').value.trim():[$('#oks').value.trim(),$('#okc').value.trim()].filter(Boolean).join(', ');const m=$('#okm');m.className='msg';$('#okr').innerHTML='';$('#okcp').hidden=true;
-  if(useXY&&!parse(q)){m.className='msg err';m.textContent='Wpisz współrzędne w formacie: 51.757903, 19.548231';return}if(!useXY&&!$('#okc').value.trim()){m.className='msg err';m.textContent='Wpisz co najmniej miasto.';$('#okc').focus();return}
-  try{let c=useXY?parse(q):null,found='';if(!c){m.textContent='Szukam adresu…';c=await geo($('#okc').value,$('#oks').value);found=c.label||''}m.textContent='Sprawdzam automaty w okolicy…';
+ const run=async()=>{const useXY=!$('.okxy').hidden;const q=useXY?$('#okq').value.trim():[$('#okstreet').value.trim(),$('#okcity').value.trim()].filter(Boolean).join(', ');const m=$('#okm');m.className='msg';$('#okr').innerHTML='';$('#okcp').hidden=true;
+  if(useXY&&!parse(q)){m.className='msg err';m.textContent='Wpisz współrzędne w formacie: 51.757903, 19.548231';return}if(!useXY&&!$('#okcity').value.trim()){m.className='msg err';m.textContent='Wpisz co najmniej miasto.';$('#okcity').focus();return}
+  try{let c=useXY?parse(q):null,found='';if(!c){m.textContent='Szukam adresu…';c=await geo($('#okcity').value,$('#okstreet').value);found=c.label||''}m.textContent='Sprawdzam automaty w okolicy…';
    const el=await ov(c.lat,c.lon);const rows=BR.map(b=>({n:b[0],re:b[1],it:[]}));const oth={n:'Inne',it:[]};
    el.forEach(x=>{const la=x.lat??x.center?.lat,lo=x.lon??x.center?.lon;if(la==null)return;const t=x.tags||{};const s=[t.brand,t.operator,t.name,t['brand:wikidata']].filter(Boolean).join(' ');const d=dist(c.lat,c.lon,la,lo);const it={d,la,lo,nm:t.name||t.brand||t.operator||'',ref:t.ref||''};const r=rows.find(r=>r.re.test(s));(r||oth).it.push(it)});
    if(oth.it.length)rows.push(oth);rows.forEach(r=>r.it.sort((a,b)=>a.d-b.d));
@@ -6819,10 +6819,10 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
    sumTxt=`Okolica lokalizacji: ${q}\nNajbliższy automat DPD: ${nD?fm(nD.d):'brak w promieniu 2 km'}\nNajbliższy automat konkurencji: ${nC?fm(nC.d)+' ('+nC.b+')':'brak w promieniu 2 km'}\n`+rows.map(r=>`${r.n}: ${cnt(r,500)} do 500 m, ${cnt(r,1000)} do 1 km, ${cnt(r,2000)} do 2 km`).join('\n')+'\n(dane: OpenStreetMap)';$('#okcp').hidden=false}
   catch(e){m.className='msg err';m.textContent='Nie udało się sprawdzić okolicy ('+(e&&e.message||'błąd połączenia')+'). Sprawdź internet albo użyj szybkich linków do Map Google.'}};
  $('#okgo').onclick=run;w.querySelectorAll('.okin input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key=='Enter')run()}));
- $('#okxyb').onclick=()=>{const x=$('.okxy');x.hidden=!x.hidden;$('.okf:not(.okxy)').style.opacity=x.hidden?'':'.45';$('#okxyb').textContent=x.hidden?'wpisz współrzędne':'użyj adresu zamiast współrzędnych';(x.hidden?$('#okc'):$('#okq')).focus()};if(!$('.okxy').hidden)$('.okf:not(.okxy)').style.opacity='.45';
+ $('#okxyb').onclick=()=>{const x=$('.okxy');x.hidden=!x.hidden;$('.okf:not(.okxy)').style.opacity=x.hidden?'':'.45';$('#okxyb').textContent=x.hidden?'wpisz współrzędne':'użyj adresu zamiast współrzędnych';(x.hidden?$('#okcity'):$('#okq')).focus()};if(!$('.okxy').hidden)$('.okf:not(.okxy)').style.opacity='.45';
  $('#okgps').onclick=()=>{const m=$('#okm');if(!navigator.geolocation){m.textContent='Ta przeglądarka nie udostępnia lokalizacji.';return}m.className='msg';m.textContent='Ustalam Twoją lokalizację…';navigator.geolocation.getCurrentPosition(p=>{const x=$('.okxy');if(x.hidden)$('#okxyb').click();$('#okq').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);run()},er=>{m.className='msg err';m.textContent=er.code==1?'Brak zgody na lokalizację – zezwól w ustawieniach przeglądarki.':'Nie udało się ustalić lokalizacji.'},{enableHighAccuracy:true,timeout:15000})};
  $('#okcp').onclick=()=>{try{navigator.clipboard.writeText(sumTxt);$('#okcp').textContent='Skopiowano ✓'}catch(e){}};
- if(pre)run();else $('#okc').focus()}
+ if(pre)run();else $('#okcity').focus()}
 window.__okFull=open;
 const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:null};const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const fromForm=()=>{const la=num(val('lat')),lo=num(val('lon'));const o={city:val('lc'),street:val('ls')};if(la>48&&la<56&&lo>13&&lo<25){o.lat=la;o.lon=lo}return o};
