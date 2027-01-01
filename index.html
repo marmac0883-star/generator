@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-29";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-30";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6747,7 +6747,7 @@ const open=o=>{const old=document.getElementById('lyOk');old&&old.remove();const
  const where=o.lat!=null&&o.lon!=null?(o.addr?o.addr+' · ':'')+o.lat.toFixed(5)+', '+o.lon.toFixed(5):o.addr;
  w.innerHTML=`<div class="bx" role="dialog" aria-label="Sprawdź okolicę"><h3>Sprawdź okolicę</h3><p class="sub">${where.replace(/</g,'&lt;')}</p>
  <a href="${gm('DPD Pickup',o)}" target="_blank" rel="noopener"><span class="i">${PIN}</span><span><b>DPD Pickup w pobliżu</b><small>punkty i automaty DPD – Mapy Google</small></span></a>
- <div class="kh">Automaty konkurencji w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','InPost Paczkomat'],['Allegro One Box','Allegro One Box'],['Orlen Paczka','Orlen Paczka automat'],['DHL','DHL POP BOX automat'],['Poczta Polska','Pocztex automat']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+ <div class="kh">Automaty konkurencji w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','Paczkomat InPost'],['Allegro One Box','Allegro One Box'],['Orlen Paczka','ORLEN Paczka'],['DHL','DHL'],['Poczta Polska','Pocztex']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
  <a href="${DPDMAP}" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>${o.addr?'adres skopiuje się sam – wklej go w wyszukiwarkę mapy':'oficjalna wyszukiwarka punktów na dpd.com'}</small></span></a>
  ${window.__okFull?`<a href="#" class="full"><span class="i">${PIN}</span><span><b>Pełna analiza okolicy</b><small>odległości do automatów DPD i konkurencji</small></span></a>`:''}
  <p class="nt">Mapy Google pokazują punkty wpisane w Google – to szybka orientacja, nie pełna lista sieci.</p><button type="button" class="cl">Zamknij</button></div>`;
