@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-58";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-61";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6833,7 +6833,7 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
  <div class="okrad"><span>Promień</span>${[2000,5000,10000].map(r=>`<button type="button" data-r="${r}" class="${r==2000?'on':''}">${r/1000} km</button>`).join('')}</div>
  <button type="button" class="go" id="okgo">Sprawdź okolicę</button><div class="msg" id="okm"></div></div>
  <div id="okR" hidden></div>
- <div class="ft"><button type="button" class="sb" id="okcp" hidden>Kopiuj podsumowanie</button><button type="button" class="sb" id="okcl">Zamknij</button></div></div>`;
+ <div class="ft"><button type="button" class="sb" id="okcl">Zamknij</button><button type="button" class="sb pri" id="okcp" hidden title="Kopiuje adres, działkę i zestawienie automatów do schowka">Kopiuj wynik</button></div></div>`;
  document.body.appendChild(w);const $=s=>w.querySelector(s),cl=()=>w.remove();$('#okcl').onclick=cl;w.addEventListener('pointerdown',e=>{if(e.target===w)w.__d=1});w.addEventListener('click',e=>{if(e.target===w&&w.__d)cl();w.__d=0});
  let pick=hasXY?{lat:o.lat,lon:o.lon,label:[o.street,o.city].filter(Boolean).join(', ')}:null,sumTxt='',tmr=0,seqS=0;
  const inp=$('#okq'),dd=$('#okdd');
@@ -6870,7 +6870,7 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
    RR.querySelectorAll('.oktabs button').forEach(b=>b.onclick=()=>{RR.querySelectorAll('.oktabs button').forEach(x=>x.classList.toggle('on',x===b));RR.querySelectorAll('.okp').forEach(p=>p.hidden=p.dataset.p!=b.dataset.t)});
    const adrTxt=pl.adr?pl.adr.t:label;RR.querySelectorAll('a.cpy').forEach(a=>a.addEventListener('click',()=>{if(adrTxt)try{navigator.clipboard.writeText(adrTxt)}catch(e){}}));
    RR.querySelector('#okch').onclick=()=>{RR.hidden=true;$('#okS').hidden=false;$('#okcp').hidden=true;setSrc('adr');inp.focus();inp.select()};
-   m.textContent='';sumTxt=`Okolica lokalizacji: ${title}\n${pl.dz?'Działka: nr '+pl.dz.nr+(pl.dz.reg?', obręb '+pl.dz.reg:'')+(pl.dz.gm?', gm. '+pl.dz.gm:'')+' ('+pl.dz.id+')\n':''}Współrzędne: ${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}\nNajbliższy automat DPD: ${nD?fm(nD.d):'brak w promieniu '+L(R)}\nNajbliższy automat konkurencji: ${nC?fm(nC.d)+' ('+nC.b+')':'brak w promieniu '+L(R)}\n`+rows.map(r=>`${r.n}: ${cnt(r,T[0])} do ${L(T[0])}, ${cnt(r,T[1])} do ${L(T[1])}, ${cnt(r,T[2])} do ${L(T[2])}`).join('\n')+'\n(liczby orientacyjne z OpenStreetMap – zaniżone zwłaszcza dla DPD, Orlen Paczka i DHL)';$('#okcp').hidden=false;$('#okcp').textContent='Kopiuj podsumowanie'}
+   m.textContent='';sumTxt=`Okolica lokalizacji: ${title}\n${pl.dz?'Działka: nr '+pl.dz.nr+(pl.dz.reg?', obręb '+pl.dz.reg:'')+(pl.dz.gm?', gm. '+pl.dz.gm:'')+' ('+pl.dz.id+')\n':''}Współrzędne: ${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}\nNajbliższy automat DPD: ${nD?fm(nD.d):'brak w promieniu '+L(R)}\nNajbliższy automat konkurencji: ${nC?fm(nC.d)+' ('+nC.b+')':'brak w promieniu '+L(R)}\n`+rows.map(r=>`${r.n}: ${cnt(r,T[0])} do ${L(T[0])}, ${cnt(r,T[1])} do ${L(T[1])}, ${cnt(r,T[2])} do ${L(T[2])}`).join('\n')+'\n(liczby orientacyjne z OpenStreetMap – zaniżone zwłaszcza dla DPD, Orlen Paczka i DHL)';$('#okcp').hidden=false;$('#okcp').textContent='Kopiuj wynik'}
   catch(e){m.className='msg err';m.textContent='Nie udało się sprawdzić okolicy ('+(e&&e.message||'błąd połączenia')+').'}};
  $('#okgo').onclick=()=>{dd.hidden=true;run()};$('#okcp').onclick=()=>{try{navigator.clipboard.writeText(sumTxt);$('#okcp').textContent='Skopiowano ✓'}catch(e){}};
  if(o.auto&&(hasXY||formTxt)){setSrc('frm');run()}else setTimeout(()=>inp.focus(),50)}
@@ -6883,6 +6883,19 @@ const init=()=>{const m=document.querySelector('.moremenu'),v=document.getElemen
 document.readyState=='loading'?addEventListener('DOMContentLoaded',init):init()})();
 
 ;(()=>{const s=document.createElement("style");s.textContent="#mmokol{--ico:url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%278%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%272.5%27/%3E%3Cpath d=%27M12 2v3M12 19v3M2 12h3M19 12h3%27/%3E%3C/svg%3E\")}";document.head.appendChild(s)})();
+
+;(function(){// Jednolite przyciski na dole okienek: równa szerokość, większe, główny czerwony
+const st=document.createElement('style');st.id='lyFootCss';st.textContent=`
+.dlg .ab:not(.mlx .ab):not(:has(#tall)),#lyOkF .ft,#lyOk .clw{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;justify-content:stretch!important;margin-top:14px}
+.dlg .ab:not(.mlx .ab):not(:has(#tall))>.sb:not([hidden]),#lyOkF .ft>.sb:not([hidden]),#lyOk .clw>.sb{flex:1 1 0!important;min-width:0!important;margin:0!important;min-height:48px;padding:10px 12px!important;font-size:15px!important;font-weight:650!important;border-radius:14px!important;white-space:normal;line-height:1.2;text-align:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+.dlg .ab:not(.mlx .ab)>.sb:not(.pri),#lyOkF .ft>.sb:not(.pri),#lyOk .clw>.sb{border:2px solid #d8d3d0!important;background:var(--c)!important;color:var(--t)!important}
+.dlg .ab:not(.mlx .ab)>.sb:not(.pri):hover,#lyOkF .ft>.sb:not(.pri):hover{border-color:#dc0032!important;color:#dc0032!important}
+.dlg .ab>.sb.pri,#lyOkF .ft>.sb.pri{box-shadow:0 2px 8px rgba(220,0,50,.22)}
+.dlg .ab>.sb small{font-weight:400;font-size:11.5px;opacity:.8}
+html[data-eff=dark] .dlg .ab:not(.mlx .ab)>.sb:not(.pri),html[data-eff=dark] #lyOkF .ft>.sb:not(.pri),html[data-eff=dark] #lyOk .clw>.sb{border-color:#4a474d!important}
+@media (min-width:761px){.dlg .ab:not(#_z):not(#_y):not(.mlx .ab):not(:has(>.sb:not([hidden])~.sb:not([hidden])))>.sb:not([hidden]),#lyOkF .ft:not(:has(>.sb:not([hidden])~.sb:not([hidden])))>.sb:not([hidden]){flex:0 0 220px!important;margin-left:auto!important}}
+html[data-eff=dark] .dlg .ab:not(.mlx .ab)>.sb:not(.pri):hover,html[data-eff=dark] #lyOkF .ft>.sb:not(.pri):hover{border-color:#ff8aa4!important;color:#ff8aa4!important}
+`;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
