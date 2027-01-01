@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-47";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.01-48";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6747,7 +6747,7 @@ const open=o=>{const old=document.getElementById('lyOk');old&&old.remove();const
  const where=o.lat!=null&&o.lon!=null?(o.addr?o.addr+' · ':'')+o.lat.toFixed(5)+', '+o.lon.toFixed(5):o.addr;
  w.innerHTML=`<div class="bx" role="dialog" aria-label="Sprawdź okolicę"><h3>Sprawdź okolicę</h3><p class="sub">${where.replace(/</g,'&lt;')}</p>
  <a href="${gm('DPD Pickup',o)}" target="_blank" rel="noopener"><span class="i">${PIN}</span><span><b>DPD Pickup w pobliżu</b><small>punkty i automaty DPD – Mapy Google</small></span></a>
- <div class="kh">Konkurencja w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','Paczkomat InPost'],['Allegro One Box','Allegro One Box'],['Orlen Paczka','ORLEN Paczka'],['DHL','DHL BOX'],['Poczta Polska','Pocztex'],['Wszystkie sieci','automat paczkowy']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+ <div class="kh">Konkurencja w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','Paczkomat InPost'],['Allegro One Box','One Box by Allegro'],['Orlen Paczka','ORLEN Paczka automat paczkowy'],['DHL','DHL BOX automat paczkowy'],['Poczta Polska','Pocztex automat paczkowy'],['Wszystkie sieci','automat paczkowy']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
  <a href="${DPDMAP}" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>${o.addr?'adres skopiuje się sam – wklej go w wyszukiwarkę mapy':'oficjalna wyszukiwarka punktów na dpd.com'}</small></span></a>
  ${window.__okFull?`<a href="#" class="full"><span class="i">${PIN}</span><span><b>Pełna analiza okolicy</b><small>odległości do automatów DPD i konkurencji</small></span></a>`:''}
  <p class="nt">Mapy Google pokazują punkty wpisane w Google – to szybka orientacja, nie pełna lista sieci.</p><button type="button" class="cl">Zamknij</button></div>`;
@@ -6766,7 +6766,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#la
 setInterval(tick,800);})();
 ;(()=>{ // Narzędzia → „Okolica lokalizacji”: automaty DPD i konkurencji w promieniu 2 km (OpenStreetMap)
 const OV=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-const GQ={'DPD Pickup':'DPD Pickup','InPost':'Paczkomat InPost','Allegro One Box':'Allegro One Box','Orlen Paczka':'ORLEN Paczka','DHL':'DHL BOX','Poczta Polska':'Pocztex','Inne':'automat paczkowy'};
+const GQ={'DPD Pickup':'automat paczkowy DPD Pickup','InPost':'Paczkomat InPost','Allegro One Box':'One Box by Allegro','Orlen Paczka':'ORLEN Paczka automat paczkowy','DHL':'DHL BOX automat paczkowy','Poczta Polska':'Pocztex automat paczkowy','Inne':'automat paczkowy'};
 const BR=[['DPD Pickup',/\bdpd\b/i],['InPost',/inpost|paczkomat/i],['Allegro One Box',/allegro|one\s*box/i],['Orlen Paczka',/orlen/i],['DHL',/dhl/i],['Poczta Polska',/poczta|pocztex/i]];
 const st=document.createElement('style');st.textContent=`#lyOkF{position:fixed;inset:0;z-index:100000;background:rgba(20,10,14,.45);display:flex;align-items:center;justify-content:center;padding:14px}
 #lyOkF .bx{background:#fff;color:#1f1a1c;border-radius:22px;padding:18px 16px 14px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
