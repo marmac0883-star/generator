@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-41";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-42";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -7080,6 +7080,28 @@ const bind=()=>{
  const okR=document.getElementById('okR');if(okR)swipe(okR,()=>tabStep(okR.querySelectorAll('.oktabs button'),1),()=>tabStep(okR.querySelectorAll('.oktabs button'),-1),()=>[...okR.querySelectorAll('.okp')].find(p=>!p.hidden));
  const ov=document.querySelector('.ofd #ofv');if(ov){const d=ov.closest('.ofd');swipe(ov,()=>tabStep(d.querySelectorAll('.oftabs button[data-v]'),1),()=>tabStep(d.querySelectorAll('.oftabs button[data-v]'),-1),ov)}};
 let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;bind()})}).observe(document.documentElement,{childList:true,subtree:true});bind();
+})();
+
+;(function(){// Jednolite pola wyboru w całym generatorze: kółko, po zaznaczeniu czerwone z ✓ (jak „Zestaw zawiera”); przełączniki (.sw) bez zmian
+const CK="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")";
+const S="input[type=checkbox]:not(#_q):not(#_r):not(.sw input):not([role=switch]):not(.swi)";
+const st=document.createElement('style');st.id='lyCbAll';st.textContent=`
+${S}{appearance:none!important;-webkit-appearance:none!important;flex:none;width:18px!important;height:18px!important;min-width:18px;margin:0 2px 0 0!important;padding:0!important;border:1.5px solid #b9b2af!important;border-radius:50%!important;background:transparent center/12px no-repeat!important;box-shadow:none!important;outline:none;cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s;accent-color:auto}
+${S}:checked{border-color:#dc0032!important;background-color:#dc0032!important;background-image:${CK}!important}
+${S}:focus-visible{outline:2px solid #dc0032;outline-offset:2px}
+${S}:disabled{opacity:.45;cursor:default}
+html[data-eff=dark] ${S}{border-color:#6a656d!important}
+html[data-eff=dark] ${S}:checked{border-color:#e0405f!important;background-color:#e0405f!important}
+`;(document.head||document.documentElement).appendChild(st)})();
+
+;(function(){// Aneks: przyciski „+ Waloryzacja / + Status VAT / + Inny zapis” – na telefonie bez otwierania klawiatury, z licznikiem dodanych
+const coarse=matchMedia('(pointer:coarse)').matches;
+const badge=()=>{const t=document.getElementById('chg');if(!t)return;const L=t.value.split('\n');document.querySelectorAll('.chgb[data-t]').forEach(b=>{const n=L.filter(x=>x===b.dataset.t).length;let s=b.querySelector('.chgn');if(!s){s=document.createElement('span');s.className='chgn';b.appendChild(s)}s.textContent=n?(n>1?'×'+n:'✓'):'';s.hidden=!n})};
+document.addEventListener('click',e=>{const b=e.target.closest('.chgb[data-t]');if(!b)return;setTimeout(()=>{if(coarse&&document.activeElement&&document.activeElement.id==='chg')document.activeElement.blur();badge()},0)});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='chg')badge()},true);
+document.addEventListener('click',e=>{if(e.target.closest('#chgu'))setTimeout(badge,0)});
+const st=document.createElement('style');st.textContent=`.chgb .chgn{margin-left:6px;font-size:12px;font-weight:700;opacity:.85}.chgb .chgn[hidden]{display:none}@media (hover:none){#f .chgb:hover{background:transparent}}`;(document.head||document.documentElement).appendChild(st);
+setTimeout(badge,1500);
 })();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
