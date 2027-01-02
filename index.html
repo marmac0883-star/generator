@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-54";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-57";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -7121,6 +7121,29 @@ document.addEventListener('click',e=>{if(e.target.closest('#chgu'))setTimeout(ba
 const st=document.createElement('style');st.textContent=`.chgb .chgn{margin-left:6px;font-size:12px;font-weight:700;opacity:.85}.chgb .chgn[hidden]{display:none}@media (hover:none){#f .chgb:hover{background:transparent}}`;(document.head||document.documentElement).appendChild(st);
 setTimeout(badge,1500);
 })();
+
+;(function(){// Wersje robocze: zwarty baner – jeden wiersz na wersję, małe „Przywróć” i ✕ zamiast dużych przycisków
+const P="html body #draftb:not(#_a):not(#_b)";
+const st=document.createElement('style');st.id='lyDraftSlim';st.textContent=`
+${P}{padding:10px 12px!important;gap:0!important;display:block!important;border-left-width:4px!important}
+${P}[hidden]{display:none!important}
+${P} .dri{display:none!important}
+${P} .drt{padding:0!important;display:block!important}
+${P} .drt>b{display:block;font-size:13.5px!important;font-weight:650;padding:2px 34px 4px 0!important;line-height:1.3}
+${P} .drt>b::before{content:"↺";color:#dc0032;font-weight:700;margin-right:7px}
+${P} .drrow{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;margin-top:6px!important;padding:7px 8px 7px 10px!important;border-radius:10px!important}
+${P} .drrt{flex:1;min-width:0}
+${P} .drrt b{font-size:13.5px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+${P} .drrt small{font-size:11.5px!important;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .drrow .drbs{display:flex!important;gap:6px!important;width:auto!important;flex:none!important;margin-left:auto}
+${P} .drrow .drgo{flex:none!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 12px!important;font-size:12.5px!important;border-radius:10px!important}
+${P} .drrow .drno{flex:none!important;width:32px!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0!important;font-size:0!important;border-radius:10px!important;display:inline-flex!important;align-items:center;justify-content:center}
+${P} .drrow .drno::after{content:"";width:17px;height:17px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5357' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E\") center/17px no-repeat}
+${P} .drx{top:6px!important;right:6px!important;width:28px!important;height:28px!important}
+html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drrow{background:rgba(255,255,255,.06)!important}
+html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drx,html[data-eff=dark] body #draftb:not(#_a):not(#_b) .sb:not(.pri){background:transparent!important;color:#efeeee!important;border-color:#4a474d!important}
+html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drrow .drno::after{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8d3d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E\")}
+`;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
