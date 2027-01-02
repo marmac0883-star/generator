@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-63";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-64";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5289,7 +5289,7 @@ const init=()=>{if(!document.querySelector('.moremenu'))return setTimeout(init,3
  add('mmrs','Wczytaj kopię','Wczytaj plik kopii zapasowej generatora',()=>fi.click());
  const H=(t,before)=>{if(!before||m.querySelector('.mmh[data-t="'+t+'"]'))return;const h=document.createElement('div');h.className='mmh';h.dataset.t=t;h.textContent=t;m.insertBefore(h,before)};
  // kolejność jak w panelu „Narzędzia” na komputerze; potem pozycje z menu ⋯ (lokalizacje, zgłoś uwagę)
- const ORD=[['h','Narzędzia'],'mmoff','mmterm','mmstat','mmcmp','mmviz','mmokol','mmreg','mmcal',['h','Kopia zapasowa'],'mmbk','mmrs',['h','Lokalizacje'],'li','lt',['h','Inne'],'mmsig','mmfb'];
+ const ORD=[['h','Klient i lokalizacja'],'mmokol','mmviz','mmoff',['h','Terminy i raporty'],'mmterm','mmcal','mmstat',['h','Dokumenty'],'mmcmp','li','lt','mmreg',['h','Ustawienia'],'mmsig','mmbk','mmrs','mmfb'];
  const hd=t=>{let h=m.querySelector('.mmh[data-t="'+t+'"]');if(!h){h=document.createElement('div');h.className='mmh';h.dataset.t=t;h.textContent=t}return h};
  const order=()=>{const want=[];let pend=null;ORD.forEach(x=>{if(Array.isArray(x)){pend=x[1];return}const e=$(x);if(!e||!m.contains(e))return;if(pend){want.push(hd(pend));pend=null}want.push(e)});
   m.querySelectorAll('.mmh').forEach(h=>{if(!want.includes(h))h.remove()});
@@ -6104,7 +6104,7 @@ const IC={doc:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-
  tpl:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),tgt:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),prev:I('<path d="M15 6l-6 6 6 6"/>'),next:I('<path d="M9 6l6 6-6 6"/>')};
 const ST=[['tU','doc'],['tA','plus'],['tW','x'],['tB','bank'],['tM','clip']];
 const PK=[['tPA','doc'],['tPB','doc'],['tPN','plus'],['tPR','pct'],['tPW','x'],['tPT','phone']];
-const TOOLS=[['mmoff','send','Oferty dla klientów'],['hsb','hist','Historia'],['mmterm','clock','Nadchodzące terminy'],['mmstat','chart','Statystyki'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmviz','img','Wizualizacja lokalizacji'],['mmokol','tgt','Okolica lokalizacji'],['mmreg','xls','Rejestr (Excel)'],['mmcal','cal','Przypomnienia'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
+const TOOLS=[['mmokol','tgt','Okolica lokalizacji'],['mmviz','img','Wizualizacja lokalizacji'],['mmoff','send','Oferty dla klientów'],['mmterm','clock','Nadchodzące terminy'],['mmcal','cal','Przypomnienia'],['mmstat','chart','Statystyki'],['hsb','hist','Historia'],['mmcmp','cmp','Porównaj z plikiem klienta'],['mmreg','xls','Rejestr (Excel)'],['mmbk','save','Zapisz kopię'],['mmrs','up','Wczytaj kopię']];
 const MQ=matchMedia('(min-width:900px) and (pointer:fine)');
 const SW=248,MINI=68,FULLMIN=1228; /* pełny panel, gdy obok mieści się formularz (248 + 948 + marginesy) */
 const lab=b=>{if(!b)return['',''];const t=[...b.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent).join(' ').trim()||b.textContent.trim();const s=b.querySelector('small');return[t.replace(s?s.textContent:'','').trim(),s?s.textContent.trim():'']};
