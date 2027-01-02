@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-9";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-11";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -4106,13 +4106,19 @@ async function prepare(blob){const z=await JSZip.loadAsync(blob);let doc=await z
  const L={mt:num(/w:top="(\d+)"/,1134),mb:num(/w:bottom="(\d+)"/,1134),ml:num(/w:left="(\d+)"/,1134),mr:num(/w:right="(\d+)"/,1134),hd:num(/w:header="(\d+)"/,709),title:/<w:titlePg(?!\s+w:val="(0|false)")/.test(sect)};
  const media=async(part,rid)=>{const rp=part.replace(/word\/([^/]+)$/,'word/_rels/$1.rels');if(!z.file(rp))return null;const r=await z.file(rp).async('string');const m=r.match(new RegExp('Id="'+rid+'"[^>]*Target="([^"]+)"'))||r.match(new RegExp('Target="([^"]+)"[^>]*Id="'+rid+'"'));if(!m)return null;const f=z.file('word/'+m[1].replace(/^\.?\//,'').replace(/^\.\.\//,''));return f?blobUrl(await f.async('blob')):null};
  // papier firmowy (nagłówek i stopka pierwszej strony z lh.js)
- const LH={};const hF=L.title?ref('header','first'):'',fF=L.title?ref('footer','first'):'';
+ const LH={};let hF=L.title?ref('header','first'):'',fF=L.title?ref('footer','first'):'';
+ // papier firmowy w nagłówku/stopce „domyślnej” (bez osobnej pierwszej strony) – rysowany na każdej stronie
+ if(!L.title){const dh=ref('header','default'),df=ref('footer','default');const lhx=async f=>f&&z.file(f)&&/<wp:anchor[^>]*behindDoc="1"/.test(await z.file(f).async('string'));
+  if(await lhx(dh)){hF=dh;LH.all=true}if(await lhx(df)){fF=df;LH.all=true}}
+ const FT=num(/w:footer="(\d+)"/,708),PHE=num(/<w:pgSz[^>]*w:h="(\d+)"/,16838)*635;
+ const offH=a=>{const m=a.match(/positionH relativeFrom="([^"]+)"/);const r=m?m[1]:'page';return /margin|column|character|insideMargin|leftMargin/.test(r)&&r!=='rightMargin'?L.ml*635:0};
+ const offV=(a,foot)=>{const m=a.match(/positionV relativeFrom="([^"]+)"/);const r=m?m[1]:'page';if(r==='page')return 0;if(r==='margin'||r==='topMargin')return r==='topMargin'?0:L.mt*635;if(r==='bottomMargin')return PHE-L.mb*635;/* paragraph/line */return foot?PHE-FT*635-152400:L.hd*635};
  if(hF&&z.file(hF)){const x=await z.file(hF).async('string');const a=x.match(/<wp:anchor[\s\S]*?<\/wp:anchor>/);if(a){const ex=a[0].match(/<wp:extent cx="(\d+)" cy="(\d+)"/),px=a[0].match(/positionH[^>]*>\s*<wp:posOffset>(-?\d+)/),py=a[0].match(/positionV[^>]*>\s*<wp:posOffset>(-?\d+)/),rid=(a[0].match(/r:embed="([^"]+)"/)||[])[1];
-   if(ex&&rid)LH.head={src:await media(hF,rid),x:px?+px[1]:0,y:py?+py[1]:0,w:+ex[1],h:+ex[2]}}
-  LH.htext=txt(x.replace(/<wp:anchor[\s\S]*?<\/wp:anchor>/g,'')).trim();LH.hjc=/<w:jc w:val="(right|end)"/.test(x)?'right':'left';LH.hbold=/<w:b\/>/.test(x);const sz=x.match(/<w:sz w:val="(\d+)"/);LH.hsz=sz?+sz[1]/2:10}
+   if(ex&&rid)LH.head={src:await media(hF,rid),x:(px?+px[1]:0)+offH(a[0]),y:(py?+py[1]:0)+offV(a[0],false),w:+ex[1],h:+ex[2]}}
+  LH.htext=txt(x.replace(/<wp:anchor[\s\S]*?<\/wp:anchor>/g,'')).trim();LH.hjc=/<w:jc w:val="(right|end)"/.test(x)?'right':LH.all&&/<w:tab\/>/.test(x)?'right':/<w:jc w:val="center"/.test(x)&&LH.all?'center':'left';LH.hbold=/<w:b\/>/.test(x);const sz=x.match(/<w:sz w:val="(\d+)"/);LH.hsz=sz?+sz[1]/2:10}
  if(fF&&z.file(fF)){const x=await z.file(fF).async('string');LH.foot=[];
   for(const a of x.match(/<wp:anchor[\s\S]*?<\/wp:anchor>/g)||[]){const ex=a.match(/<wp:extent cx="(\d+)" cy="(\d+)"/),px=a.match(/positionH[^>]*>\s*<wp:posOffset>(-?\d+)/),py=a.match(/positionV[^>]*>\s*<wp:posOffset>(-?\d+)/);if(!ex)continue;
-   const it={x:px?+px[1]:0,y:py?+py[1]:0,w:+ex[1],h:+ex[2]};const rid=(a.match(/r:embed="([^"]+)"/)||[])[1];
+   const it={x:(px?+px[1]:0)+offH(a),y:(py?+py[1]:0)+offV(a,true),w:+ex[1],h:+ex[2]};const rid=(a.match(/r:embed="([^"]+)"/)||[])[1];
    if(rid&&!/<wps:txbx/.test(a))it.src=await media(fF,rid);else if(/<wps:txbx/.test(a)){it.lines=(a.match(/<w:p[ >][\s\S]*?<\/w:p>/g)||[]).map(txt);const s=a.match(/<w:sz w:val="(\d+)"/);it.sz=s?+s[1]/2:6}
    if(it.src||it.lines)LH.foot.push(it)}}
  // zwykły nagłówek (np. małe logo) – dla kolejnych stron
@@ -4171,9 +4177,9 @@ function readHits(cv,rows,F){const W=cv.width,d=cv.getContext('2d',{willReadFreq
    let L=M.get(k);if(!L){L=[];M.set(k,L)}const g=L[L.length-1];if(g&&y-g.y1<=1){g.y1=y;if(x<g.x0)g.x0=x;if(x>g.x1)g.x1=x;g.n++}else L.push({x0:x,x1:x,y0:y,y1:y,n:1})}}
  const out=[];M.forEach((L,k)=>L.forEach(g=>{if(g.n>=6&&g.x1-g.x0>=2&&g.y1-g.y0>=2)out.push({x:g.x0,y:g.y0,w:g.x1-g.x0+1,h:g.y1-g.y0+1,f:F[k]})}));return out}
 /* --- 3. papier firmowy na stronie --- */
-async function paintLH(ctx,Wpx,LH,L,first){const e=Wpx/EMU_W,t=Wpx/PW;
+async function paintLH(ctx,Wpx,LH,L,first){const e=Wpx/EMU_W,t=Wpx/PW;if(LH.all)first=true;
  if(first&&LH.head&&LH.head.src){const i=await imgOf(LH.head.src);ctx.drawImage(i,LH.head.x*e,LH.head.y*e,LH.head.w*e,LH.head.h*e)}
- if(first&&LH.htext){const fs=LH.hsz*20*t;ctx.fillStyle='#000';ctx.font=(LH.hbold?'bold ':'')+fs+'px Arial, "Liberation Sans", Roboto, sans-serif';ctx.textBaseline='top';ctx.textAlign=LH.hjc=='right'?'right':'left';ctx.fillText(LH.htext,LH.hjc=='right'?Wpx-L.mr*t:L.ml*t,L.hd*t)}
+ if(first&&LH.htext){const fs=LH.hsz*20*t;ctx.fillStyle='#000';ctx.font=(LH.hbold?'bold ':'')+fs+'px Arial, "Liberation Sans", Roboto, sans-serif';ctx.textBaseline='top';ctx.textAlign=LH.hjc;ctx.fillText(LH.htext,LH.hjc=='right'?Wpx-L.mr*t:LH.hjc=='center'?Wpx/2:L.ml*t,L.hd*t)}
  if(first&&LH.foot)for(const f of LH.foot){if(f.src){const i=await imgOf(f.src);ctx.drawImage(i,f.x*e,f.y*e,f.w*e,f.h*e)}
   else if(f.lines){const fs=f.sz*20*t,lh=fs*1.18,maxW=f.w*e;ctx.fillStyle='#000';ctx.font=fs+'px Arial, "Liberation Sans", Roboto, sans-serif';ctx.textBaseline='top';ctx.textAlign='left';let y=f.y*e;
    for(const ln of f.lines){if(!ln.trim()){y+=lh;continue}let cur='';for(const w of ln.split(' ')){const tst=cur?cur+' '+w:w;if(ctx.measureText(tst).width>maxW&&cur){ctx.fillText(cur,f.x*e,y);y+=lh;cur=w}else cur=tst}if(cur){ctx.fillText(cur,f.x*e,y);y+=lh}}}}
