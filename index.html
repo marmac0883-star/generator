@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-28";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-32";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -7022,7 +7022,7 @@ const st=document.createElement('style');st.id='lyPtCss2';st.textContent=`
 const st=document.createElement('style');st.id='lyConsCss';st.textContent=`
 #f b.ln{font-size:12.5px!important;font-weight:600!important;align-self:center}
 #f .gg,#f .rm{height:32px;box-sizing:border-box;padding:0 12px!important;font-size:12.5px!important;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-@media (max-width:760px){body:not(.lay2) #f .an{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body:not(.lay2) #f .an>.chgb{width:100%!important;margin:0!important;justify-content:center;text-align:center}}
+@media (max-width:760px){body:not(.lay2) #f div.an:has(>.chgb){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body:not(.lay2) #f div.an>.chgb{width:100%!important;margin:0!important;justify-content:center;text-align:center}}
 `;(document.head||document.documentElement).appendChild(st)})();
 
 ;(function(){// telefon: przyciski „Wczytaj dane” i Historia/Więcej/Wyczyść niższe – tej samej wysokości co kafelki dokumentów, ikona obok napisu
@@ -7031,6 +7031,23 @@ body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb){display:flex!
 body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb) svg{width:19px!important;height:19px!important;margin:0!important;flex:none}
 body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb)::before{margin:0!important;flex:none;width:19px!important;height:19px!important;background-size:19px!important;mask-size:19px!important;-webkit-mask-size:19px!important}body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb)::after{margin:0 0 0 7px!important;width:auto!important;min-width:0!important;padding:0!important;flex:0 1 auto!important;white-space:nowrap}
 }`;(document.head||document.documentElement).appendChild(st)})();
+
+;(function(){// Aneks: „Zmiany dotyczą punktów Załącznika nr 3” jako kafelki z kółkiem (jak „Zestaw zawiera”)
+const CK="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")";
+const st=document.createElement('style');st.id='lyPkCss';st.textContent=`
+body #f #pkw:not(#_x)>div:first-child{font-size:12.5px!important;font-weight:600!important;color:var(--t,#262527);margin:4px 0 8px!important}
+body #f #pkw:not(#_x)>div:nth-child(2){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+@media (max-width:760px){body:not(.lay2) #f #pkw:not(#_x):not(#_y)>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+body #f #pkw:not(#_x) label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:7px!important;min-height:36px;margin:0!important;padding:5px 9px!important;border:1.5px solid #e1dcd9;border-radius:12px;background:var(--c,#fff);font-size:13px!important;font-weight:500!important;line-height:1.2;color:#5b5357!important;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:color .15s}
+body #f #pkw:not(#_x) label input{appearance:none;-webkit-appearance:none;flex:none;width:16px!important;height:16px!important;margin:0!important;border:1.5px solid #c9c3c0;border-radius:50%;background:transparent center/11px no-repeat;box-shadow:none!important;outline:none!important;transition:background-color .15s,border-color .15s}
+body #f #pkw:not(#_x) label input:checked{border-color:#dc0032;background-color:#dc0032;background-image:${CK}}
+body #f #pkw:not(#_x) label:has(input:checked){color:var(--t,#1f1a1c)!important;font-weight:600!important}
+body #f #pkw:not(#_x) label:has(input:focus-visible){outline:2px solid #dc0032;outline-offset:2px}
+html[data-eff=dark] body #f #pkw:not(#_x) label{border-color:#3d3a40;background:transparent;color:#cfc9cb!important}
+html[data-eff=dark] body #f #pkw:not(#_x) label input{border-color:#5a565d}
+html[data-eff=dark] body #f #pkw:not(#_x) label input:checked{border-color:#e0405f;background-color:#e0405f}
+html[data-eff=dark] body #f #pkw:not(#_x) label:has(input:checked){color:#efeeee!important}
+`;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
