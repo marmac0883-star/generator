@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-42";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-43";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6890,7 +6890,7 @@ async function ipApi(lat,lon,R){const out=[];let page=1,pages=1;
 function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.remove();const w=document.createElement('div');w.id='lyOkF';
  const hasXY=o.lat!=null&&o.lon!=null;const formTxt=hasXY?o.lat.toFixed(6)+', '+o.lon.toFixed(6):[o.street,o.city].filter(Boolean).join(', ');
  w.innerHTML=`<div class="bx" role="dialog" aria-label="Okolica lokalizacji"><h3 class="okt"><button type="button" class="okbk" id="okbk" hidden aria-label="Wstecz – wróć do wpisywania adresu" title="Wstecz – wróć do wpisywania adresu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span>Okolica lokalizacji</span></h3>
- <div id="okS"><div class="oksrc">${[['adr','Adres'],['gps','Moja pozycja'],['frm','Z formularza']].map(([k,t],i)=>`<button type="button" data-s="${k}" class="${i==0?'on':''}">${SV[k]}<span>${t}</span></button>`).join('')}</div>
+ <div id="okS"><div class="oksrc">${[['adr','Adres'],['gps','Moja pozycja'],['frm','Z dokumentu']].map(([k,t],i)=>`<button type="button" data-s="${k}" class="${i==0?'on':''}">${SV[k]}<span>${t}</span></button>`).join('')}</div>
  <div class="oksf"><span class="ic">${SV.adr}</span><input id="okq" autocomplete="off" placeholder="np. Sacharowa 49 Łódź albo współrzędne" value="${esc(formTxt)}"><div class="okdd" id="okdd" hidden></div></div>
  <p class="okhint">Wpisz ulicę z numerem i miasto i wybierz adres z listy – albo wklej współrzędne.</p>
  <div class="okrad"><span>Promień</span>${[2000,5000,10000].map(r=>`<button type="button" data-r="${r}" class="${r==2000?'on':''}">${r/1000} km</button>`).join('')}</div>
@@ -6906,7 +6906,7 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
  const setSrc=k=>w.querySelectorAll('.oksrc button').forEach(b=>b.classList.toggle('on',b.dataset.s==k));
  w.querySelectorAll('.oksrc button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,m=$('#okm');setSrc(k);m.className='msg';
   if(k=='adr'){inp.focus();inp.select()}
-  else if(k=='frm'){const f=fromForm();if(f.lat!=null){pick={lat:f.lat,lon:f.lon,label:[f.street,f.city].filter(Boolean).join(', ')};inp.value=f.lat.toFixed(6)+', '+f.lon.toFixed(6);run()}else if(f.city){pick=null;inp.value=[f.street,f.city].filter(Boolean).join(', ');run()}else{m.textContent='W formularzu nie ma jeszcze adresu ani współrzędnych lokalizacji.'}}
+  else if(k=='frm'){const f=fromForm();if(f.lat!=null){pick={lat:f.lat,lon:f.lon,label:[f.street,f.city].filter(Boolean).join(', ')};inp.value=f.lat.toFixed(6)+', '+f.lon.toFixed(6);run()}else if(f.city){pick=null;inp.value=[f.street,f.city].filter(Boolean).join(', ');run()}else{const dn=((document.querySelector('#rdy .t1')||{}).textContent||'').split(/ gotow/)[0].trim();m.textContent='W otwartym dokumencie'+(dn?' ('+dn+')':'')+' nie ma jeszcze adresu ani współrzędnych lokalizacji – wpisz adres powyżej.';setSrc('adr')}}
   else{if(!navigator.geolocation){m.textContent='Ta przeglądarka nie udostępnia lokalizacji.';return}m.textContent='Ustalam Twoją pozycję…';navigator.geolocation.getCurrentPosition(p=>{pick={lat:p.coords.latitude,lon:p.coords.longitude,label:'Moja pozycja'};inp.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);run()},er=>{m.className='msg err';m.textContent=er.code==1?'Brak zgody na lokalizację – zezwól w ustawieniach przeglądarki.':'Nie udało się ustalić pozycji.'},{enableHighAccuracy:true,timeout:15000})}});
  w.querySelectorAll('.okrad button').forEach(x=>x.onclick=()=>{w.querySelectorAll('.okrad button').forEach(y=>y.classList.toggle('on',y===x));if(!$('#okR').hidden)run()});
  const run=async()=>{const q=inp.value.trim(),m=$('#okm');m.className='msg';if(!q&&!pick){m.className='msg err';m.textContent='Wpisz adres albo wybierz „Moja pozycja”.';inp.focus();return}
