@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-66";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-71";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -7126,6 +7126,19 @@ html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drrow{background:rgba(255,25
 html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drx,html[data-eff=dark] body #draftb:not(#_a):not(#_b) .sb:not(.pri){background:transparent!important;color:#efeeee!important;border-color:#4a474d!important}
 html[data-eff=dark] body #draftb:not(#_a):not(#_b) .drrow .drno::after{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8d3d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E\")}
 `;(document.head||document.documentElement).appendChild(st)})();
+
+;(()=>{ // długie okienka: pasek przycisków przyklejony do dołu, przewijana tylko treść
+const css=document.createElement('style');css.id='lyStickyAb';css.textContent=`
+.ov .dlg.abst>.ab{position:sticky;bottom:calc(-1*var(--dpb,14px));z-index:3;background:inherit;margin-left:calc(-1*var(--dpl,14px));margin-right:calc(-1*var(--dpr,14px));margin-bottom:calc(-1*var(--dpb,14px));padding:10px var(--dpr,14px) var(--dpb,14px) var(--dpl,14px);border-top:1px solid transparent;transition:border-color .15s}
+.ov .dlg.abst.abmore>.ab{border-top-color:var(--l)}`;document.head.appendChild(css);
+const chk=d=>{if(!d||!d.isConnected)return;const ab=[...d.children].find(e=>e.classList&&e.classList.contains('ab'));if(!ab){d.classList.remove('abst','abmore');return}
+ const s=getComputedStyle(d),scr=d.classList.contains('abst')||/(auto|scroll)/.test(s.overflowY)&&d.scrollHeight>d.clientHeight+2; // raz przyklejony zostaje (bez migotania)
+ if(scr&&!d.classList.contains('abst')){d.style.setProperty('--dpb',s.paddingBottom);d.style.setProperty('--dpl',s.paddingLeft);d.style.setProperty('--dpr',s.paddingRight)}
+ d.classList.toggle('abst',scr);d.classList.toggle('abmore',scr&&d.scrollTop+d.clientHeight<d.scrollHeight-2)};
+const scan=()=>document.querySelectorAll('.ov .dlg').forEach(chk);let q=0;const later=()=>{if(q)return;q=setTimeout(()=>{q=0;scan()},80)};
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true});addEventListener('resize',later);
+document.addEventListener('scroll',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('dlg'))chk(d)},true);
+})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
