@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-15";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-17";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -4127,7 +4127,10 @@ async function prepare(blob){const z=await JSZip.loadAsync(blob);let doc=await z
  doc=doc.replace(/<w:(header|footer)Reference[^>]*\/>/g,'').replace(/<w:titlePg[^>]*\/>/g,'');z.file('word/document.xml',doc);
  let all=doc;for(const n of ['word/styles.xml','word/numbering.xml'])if(z.file(n))all+=await z.file(n).async('string');
  const fams=FSET.map(f=>f[0]).filter(f=>all.includes('"'+f+'"')),ital=/<w:i\/>|<w:i w:val="(1|true)"/.test(doc);
- return {blob:await z.generateAsync({type:'blob'}),L,LH,fams,ital}}
+ // wcięcia tabel (w:tblInd) – podgląd ich nie uwzględnia, więc przesuwamy tabele po wyrenderowaniu
+ let tind=[];try{const X=new DOMParser().parseFromString(doc,'application/xml'),WN='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  tind=[...X.getElementsByTagNameNS(WN,'tbl')].filter(t=>{let q=t.parentNode;while(q&&q.nodeType===1){if(q.localName==='tbl')return false;q=q.parentNode}return true}).map(t=>{const pr=[...t.childNodes].find(n=>n.localName==='tblPr');const ind=pr&&[...pr.childNodes].find(n=>n.localName==='tblInd');const ty=ind&&ind.getAttributeNS(WN,'type');return ind&&(!ty||ty==='dxa')?+(ind.getAttributeNS(WN,'w')||0):0})}catch(e){}
+ return {blob:await z.generateAsync({type:'blob'}),L,LH,fams,ital,tind}}
 /* --- 1b. czcionki zgodne metrycznie z Wordem (telefon nie ma Ariala ani Times New Roman – bez tego tekst się rozpycha) --- */
 const FSET=[['Arial','arimo'],['Times New Roman','tinos'],['Calibri','carlito']];
 const UR={latin:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD','latin-ext':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'};
@@ -4193,6 +4196,8 @@ window.__docx2pdf=async function(blob,prog,opt){opt=opt||{};prog=prog||(()=>{});
  const host=D.body,sty=D.createElement('div');host.appendChild(sty);const body=D.createElement('div');host.appendChild(body);
  try{
   await docx.renderAsync(P.blob,body,sty,{className:'dpx',inWrapper:false,ignoreWidth:false,ignoreHeight:true,ignoreFonts:false,breakPages:true,renderHeaders:false,renderFooters:false,renderFootnotes:true,useBase64URL:true,experimental:true});
+  try{const TI=P.tind||[];const tb=[...body.querySelectorAll('section.dpx table')].filter(t=>!t.parentElement.closest('table'));const same=TI.filter(v=>v).every((v,_,a)=>v===a[0]);
+   tb.forEach((t,i)=>{const v=tb.length===TI.length?TI[i]:(same?(TI.find(x=>x)||0):0);if(v&&!parseFloat(t.style.marginLeft))t.style.marginLeft=(v/20)+'pt'})}catch(e){}
   const ex=D.createElement('style');ex.textContent=(await fontFaces(P.fams,P.ital))+'\nsection.dpx{margin:0!important;box-shadow:none!important;background:#fff!important;min-height:0!important}section.dpx p{min-height:1lh}section.dpx p::before,section.dpx p::marker{font-family:inherit}section.dpx p[style*="--hang"]::before{display:inline-block;min-width:var(--hang);tab-size:0;-moz-tab-size:0;white-space:pre;text-indent:0}';sty.appendChild(ex);
   try{await Promise.all(P.fams.map(f=>[f]).flatMap(([f])=>['400','700'].map(w=>D.fonts.load(w+' 16px "'+f+'"','ąĘ'))))}catch(e){}
   if(D.fonts&&D.fonts.ready)await D.fonts.ready;await new Promise(r=>setTimeout(r,200));
@@ -6967,6 +6972,13 @@ const st=document.createElement('style');st.id='lyPtCss2';st.textContent=`
 #ptf .ptrh{margin:0!important}
 #ptf #ptImp,#ptf .ptrh .ptx{box-sizing:border-box!important;width:130px!important;height:32px!important;padding:0 10px!important;font-size:12.5px!important;font-weight:600!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important;line-height:1!important}
 #ptf #ptImp{border-width:1.5px!important}
+`;(document.head||document.documentElement).appendChild(st)})();
+
+;(function(){// Spójność: nagłówki dodatkowych lokalizacji jak opisy pól, równe przyciski zmian w aneksie
+const st=document.createElement('style');st.id='lyConsCss';st.textContent=`
+#f b.ln{font-size:12.5px!important;font-weight:600!important;align-self:center}
+#f .gg,#f .rm{height:32px;box-sizing:border-box;padding:0 12px!important;font-size:12.5px!important;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+@media (max-width:760px){body:not(.lay2) #f .an{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body:not(.lay2) #f .an>.chgb{width:100%!important;margin:0!important;justify-content:center;text-align:center}}
 `;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
