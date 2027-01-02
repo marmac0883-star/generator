@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-64";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-66";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6651,12 +6651,19 @@ const add=()=>{const m=document.querySelector('.moremenu');if(!m)return setTimeo
 const css=document.createElement('style');css.textContent=`@media (max-width:760px){
 body:not(.lay2) .moremenu:not([hidden]){position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(92vw,430px)!important;max-height:80vh!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:2147482500!important;border-radius:20px!important;box-shadow:0 18px 50px rgba(40,0,12,.35)!important;animation:mmin .16s ease-out}
 body:not(.lay2) .moremenu .mmi{padding-top:11px!important;padding-bottom:11px!important}
+body:not(.lay2) .moremenu:not([hidden]){padding-bottom:0!important}
+.moremenu .mmcxw{position:sticky;bottom:0;z-index:2;background:var(--c,#fff);border-top:1px solid var(--l);margin:6px -1px 0;padding:10px 12px 12px;display:flex;justify-content:flex-end}
+.moremenu .mmcxw button{all:unset;box-sizing:border-box;min-width:140px;height:42px;padding:0 18px;border-radius:12px;border:1.5px solid var(--l);color:inherit;font:inherit;font-size:15px;font-weight:700;text-align:center;cursor:pointer}
+.moremenu .mmcxw button:active{background:rgba(0,0,0,.05)}.moremenu .mmcxw button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 #mmbd{position:fixed;inset:0;z-index:2147482400;background:rgba(20,10,14,.42);animation:mmbd .16s ease}
 @keyframes mmin{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}}@keyframes mmbd{from{opacity:0}}}
+@media (min-width:761px){.moremenu .mmcxw{display:none}}body.lay2 .moremenu .mmcxw{display:none}
 @media (prefers-reduced-motion:reduce){body:not(.lay2) .moremenu:not([hidden]),#mmbd{animation:none!important}}`;document.head.appendChild(css);
 const go=()=>{const m=document.querySelector('.moremenu');if(!m)return setTimeout(go,400);let bd=null;
  const sync=()=>{const open=!m.hidden&&innerWidth<=760&&!document.body.classList.contains('lay2');if(open&&!bd){bd=document.createElement('div');bd.id='mmbd';bd.addEventListener('click',()=>{m.hidden=true});document.body.appendChild(bd);document.documentElement.style.overflow='hidden'}else if(!open&&bd){bd.remove();bd=null;document.documentElement.style.overflow=''}};
- new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',sync);sync()};
+ new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',sync);sync();
+ const cx=()=>{if(m.querySelector('.mmcxw'))return;const w=document.createElement('div');w.className='mmcxw';w.innerHTML='<button type="button" id="mmcx">Zamknij</button>';w.querySelector('button').onclick=()=>{m.hidden=true};m.appendChild(w)};
+ cx();new MutationObserver(()=>{const w=m.querySelector('.mmcxw');if(!w)return cx();if(m.lastElementChild!==w)m.appendChild(w)}).observe(m,{childList:true})};
 setTimeout(go,800)})();
 ;(()=>{ // „Mój profil”: dane osoby do kontaktu z DPD (umowa) brane z profilu na tym urządzeniu; na nowym urządzeniu – prośba o zapamiętanie przy pierwszym wpisaniu
 const DEF={name:'Mariusz Maciejewski',phone:'+48 573 205 557',email:'mmaciejewski2@dpd.com.pl'},BOX='pickup_centrum@dpd.com.pl';
