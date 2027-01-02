@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-11";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-13";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6935,14 +6935,14 @@ new MutationObserver(()=>{if(!t)t=requestAnimationFrame(sync)}).observe(document
 ;(function(){// Protokół – telefon: czytelne karty telefonów i „Zestaw zawiera” jako przełączniki
 const CK="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")";
 const st=document.createElement('style');st.id='lyPtCss';st.textContent=`
-#ptf .ptset{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+#ptf .ptset{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important}
 #ptf .ptset .ptsl{grid-column:1/-1;font-size:14.5px;margin:2px 0 0}
-#ptf .ptset label.ptc{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px;white-space:nowrap;min-height:44px;margin:0!important;padding:6px 8px!important;border:1.5px solid #e1dcd9;border-radius:12px;background:var(--c,#fff);font-size:14px!important;font-weight:600!important;color:#6f6a6c!important;cursor:pointer;text-align:center;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
-#ptf .ptset label.ptc input{appearance:none;-webkit-appearance:none;flex:none;width:18px!important;height:18px!important;margin:0!important;border:1.5px solid #c9c3c0;border-radius:50%;background:transparent center/12px no-repeat;transition:background-color .15s,border-color .15s}
+#ptf .ptset label.ptc{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px;white-space:nowrap;min-height:0!important;height:32px;margin:0!important;padding:0 8px!important;border:1.5px solid #e1dcd9;border-radius:12px;background:var(--c,#fff);font-size:14px!important;font-weight:600!important;color:#6f6a6c!important;cursor:pointer;text-align:center;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+#ptf .ptset label.ptc input{appearance:none;-webkit-appearance:none;flex:none;width:16px!important;height:16px!important;box-shadow:none!important;outline:none!important;margin:0!important;border:1.5px solid #c9c3c0;border-radius:50%;background:transparent center/11px no-repeat;transition:background-color .15s,border-color .15s}
 #ptf .ptset label.ptc:has(input:checked){border-color:#dc0032;background:#fff3f5;color:#b8002b!important}
 #ptf .ptset label.ptc input:checked{border-color:#dc0032;background-color:#dc0032;background-image:${CK}}
 #ptf .ptset label.ptc:has(input:focus-visible){outline:2px solid #dc0032;outline-offset:2px}
-@media (max-width:760px){body:not(.lay2) #ptf .ptset{grid-template-columns:repeat(6,minmax(0,1fr))!important}body:not(.lay2) #ptf .ptset label.ptc{grid-column:span 2}body:not(.lay2) #ptf .ptset label.ptc:nth-of-type(n+4){grid-column:span 3}body:not(.lay2) #ptf .ptset label.ptc{font-size:13.5px!important;padding:6px 4px!important;gap:5px}}
+@media (max-width:760px){body:not(.lay2) #ptf .ptset{grid-template-columns:repeat(6,minmax(0,1fr))!important}body:not(.lay2) #ptf .ptset label.ptc{grid-column:span 2}body:not(.lay2) #ptf .ptset label.ptc:nth-of-type(n+4){grid-column:span 3}body:not(.lay2) #ptf .ptset label.ptc{font-size:13.5px!important;padding:0 4px!important;gap:5px}}
 html[data-eff=dark] #ptf .ptset label.ptc{border-color:#3d3a40;color:#cfc9cb!important;background:transparent}
 html[data-eff=dark] #ptf .ptset label.ptc input{border-color:#5a565d}
 html[data-eff=dark] #ptf .ptset label.ptc:has(input:checked){border-color:#e0405f;background:#3a1c24;color:#ff8aa4!important}
