@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-14";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-15";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6958,6 +6958,16 @@ html[data-eff=dark] #ptf .ptrh .ptx{border-color:#e0405f!important;color:#ff8aa4
 const fix=()=>{const rows=document.getElementById('ptRows');if(!rows)return;[...rows.children].forEach((r,i)=>{let h=r.querySelector(':scope>.ptrh');if(!h){h=document.createElement('div');h.className='ptrh';h.innerHTML='<b></b>';r.prepend(h);const x=r.querySelector(':scope>.ptx');if(x){x.textContent='Usuń';h.appendChild(x)}}const t='Telefon '+(i+1);if(h.firstChild.textContent!==t)h.firstChild.textContent=t;const x=h.querySelector('.ptx');if(x)x.title=rows.children.length>1?'Usuń ten telefon':'Wyczyść pola telefonu';if(x)x.textContent=rows.children.length>1?'Usuń':'Wyczyść'})};
 let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix()})}).observe(document.documentElement,{childList:true,subtree:true});fix();
 })();
+
+;(function(){// Protokół – telefon: nagłówki „Sprzęt”/„Telefon N” jak opisy pól, równe przyciski, mniejsze odstępy
+const st=document.createElement('style');st.id='lyPtCss2';st.textContent=`
+#ptf .pth b,#ptf .ptrh b{font-size:12.5px!important;font-weight:600!important;color:var(--t,#262527)}
+#ptf .pth{margin-bottom:0!important}
+#ptf #ptRows>.ptrow:first-child{padding-top:4px!important}
+#ptf .ptrh{margin:0!important}
+#ptf #ptImp,#ptf .ptrh .ptx{box-sizing:border-box!important;width:130px!important;height:32px!important;padding:0 10px!important;font-size:12.5px!important;font-weight:600!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important;line-height:1!important}
+#ptf #ptImp{border-width:1.5px!important}
+`;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
