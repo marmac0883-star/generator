@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-58";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-63";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5741,7 +5741,19 @@ const hist=()=>{try{return JSON.parse(localStorage.getItem('dpd_hist')||'[]')}ca
 // zasilenie z istniejącej historii + każdy nowy zapis historii
 addFrom(hist());
 const _set=Storage.prototype.setItem;
-Storage.prototype.setItem=function(k,v){const r=_set.apply(this,arguments);if(this===window.localStorage&&k==='dpd_hist'){try{const a=JSON.parse(v||'[]');if(a[0])addFrom([a[0]])}catch(e){}}return r};
+// --- pomiar czasu przygotowania dokumentu (tylko rodzaj dokumentu i czas, bez danych klienta)
+const TK='dpd_times',SSK='dpd_tsess',IDLE=120000;
+const rdT=()=>{try{const a=JSON.parse(localStorage.getItem(TK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const rdSess=()=>{try{return JSON.parse(localStorage.getItem(SSK)||'{}')||{}}catch(e){return{}}};
+const wrSess=o=>{try{_set.call(localStorage,SSK,JSON.stringify(o))}catch(e){}};
+const curKey=()=>{const m=window.__mode?window.__mode():'umowa';return m=='pickup'?'pk:'+(window.__pkDoc?window.__pkDoc():'u'):m};
+const tick=()=>{const now=Date.now(),o=rdSess(),k=curKey();Object.keys(o).forEach(x=>{if(now-o[x].last>12*3600e3)delete o[x]});const se=o[k];
+ if(!se)o[k]={start:now,last:now,act:0};else{se.act+=Math.min(now-se.last,IDLE);se.last=now}wrSess(o)};
+document.addEventListener('input',e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#f'))tick()},true);
+document.addEventListener('change',e=>{if(e.isTrusted&&e.target&&e.target.closest&&e.target.closest('#f'))tick()},true);
+const closeSess=x=>{const o=rdSess(),k=curKey(),se=o[k];if(!se)return;delete o[k];wrSess(o);const kk=kindOf(x);if(!kk)return;
+ const ms=se.act+Math.min(Date.now()-se.last,IDLE);if(ms<20000||ms>3*3600e3)return;const T=rdT();T.push({t:Date.now(),k:kk,ms:Math.round(ms)});try{_set.call(localStorage,TK,JSON.stringify(T.slice(-2000)))}catch(e){}};
+Storage.prototype.setItem=function(k,v){let prev0=null;if(this===window.localStorage&&k==='dpd_hist'){try{prev0=(JSON.parse(localStorage.getItem('dpd_hist')||'[]')[0]||{}).t}catch(e){}}const r=_set.apply(this,arguments);if(this===window.localStorage&&k==='dpd_hist'){try{const a=JSON.parse(v||'[]');if(a[0]){addFrom([a[0]]);if(a[0].t!==prev0)closeSess(a[0])}}catch(e){}}return r};
 
 const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
 const MONF=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
@@ -5763,18 +5775,23 @@ function open(){const S=rdS(),now=new Date(),cy=now.getFullYear(),cm=cy*100+now.
  // statusy z historii
  const STS=window.__histSTS||{p:'Przygotowany',w:'Wysłany',s:'Podpisany',a:'Archiwum'};const H2=hist(),sc={};H2.forEach(x=>{const s=x.s||'p';sc[s]=(sc[s]||0)+1});
  const first=S.length?new Date(S[0].t).toLocaleDateString('pl-PL'):'';
+ const TT=rdT(),med=a=>{const x=a.slice().sort((p,q)=>p-q);const n=x.length;return n?(n%2?x[(n-1)/2]:(x[n/2-1]+x[n/2])/2):0},mn=ms=>{const m=Math.round(ms/60000);return m<1?'<1 min':m+' min'};
+ const trows=ORDER.map(k=>{const a=TT.filter(r=>r.k==k).map(r=>r.ms);return a.length?[KIND[k],mn(med(a)),a.length]:null}).filter(Boolean);
+ const tfirst=TT.length?new Date(TT[0].t).toLocaleDateString('pl-PL'):'';
+ window.__stTimeTxt=TT.length?['','Czas przygotowania (mediana, od '+tfirst+'):',...trows.map(r=>r[0]+': '+r[1]+' ('+r[2]+' pomiar'+(r[2]==1?'':r[2]<5?'y':'ów')+')')]:[];
  const o=document.createElement('div');o.className='ov';
  o.innerHTML=`<div class="dlg wide stt" role="dialog" aria-modal="true"><h2>Statystyki</h2>
  ${S.length?`<div class="sttl">${tiles.map(t=>`<div><b>${t[1]}</b><span>${t[0]}</span></div>`).join('')}</div>
  <h3>Ostatnie 12 miesięcy</h3>${svg}
  <h3>Według rodzaju</h3><table class="stab"><thead><tr><th>Dokument</th><th>Ten miesiąc</th><th>Rok ${cy}</th><th>Razem</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+ <h3>Czas przygotowania</h3>${trows.length?`<table class="stab"><thead><tr><th>Dokument</th><th>Mediana</th><th>Pomiarów</th></tr></thead><tbody>${trows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class="mut stnote">Liczony czas aktywnej pracy od pierwszego wpisu w formularzu do pobrania dokumentu (przerwy dłuższe niż 2 minuty się nie liczą). Mierzone od ${tfirst}. <a href="#" id="sttz">Wyzeruj pomiary</a></p>`:'<p class="mut stnote">Pomiary pojawią się po pobraniu pierwszych dokumentów. Liczony jest czas aktywnej pracy od pierwszego wpisu do pobrania, bez danych klientów.</p>'}
  ${H2.length?`<h3>Statusy w historii (ostatnie ${H2.length})</h3><div class="stst">${Object.keys(STS).map(k=>`<span><b>${sc[k]||0}</b> ${esc(STS[k].toLowerCase())}</span>`).join('')}</div>`:''}
  <p class="mut stnote">Liczone od ${first} w tej przeglądarce. Poprawione i ponownie pobrane w tym samym miesiącu dokumenty liczą się raz. Bez danych klientów – tylko rodzaj i data.</p>`
  :'<p class="mut">Brak danych. Statystyki liczą się z dokumentów pobieranych w tej przeglądarce.</p>'}
  <div class="ab">${S.length?(SHR?'<button type="button" class="sb pri" id="stcp" title="Wyślij zestawienie: mail, Teams, WhatsApp, notatki…">Udostępnij</button>':'<button type="button" class="sb pri" id="stcp" title="Kopiuje zestawienie do schowka">Kopiuj wynik</button>'):''}<button type="button" class="sb" id="stcl">Zamknij</button></div></div>`;
  document.body.appendChild(o);const close=()=>o.remove();
- o.querySelector('#stcl').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
- const cp=o.querySelector('#stcp');if(cp)cp.onclick=async()=>{const txt=['Generator dokumentów DPD – statystyki (od '+first+')',...tiles.map(t=>t[0]+': '+t[1]),'',...rows.map(r=>r[0]+': '+r[3]+' (rok '+cy+': '+r[2]+')')].join('\n');
+ o.querySelector('#stcl').onclick=close;const tz=o.querySelector('#sttz');if(tz)tz.onclick=e=>{e.preventDefault();if(confirm('Wyzerować pomiary czasu? Liczniki dokumentów zostają.')){try{localStorage.removeItem(TK);localStorage.removeItem(SSK)}catch(x){}close();open()}};o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+ const cp=o.querySelector('#stcp');if(cp)cp.onclick=async()=>{const txt=['Generator dokumentów DPD – statystyki (od '+first+')',...tiles.map(t=>t[0]+': '+t[1]),'',...rows.map(r=>r[0]+': '+r[3]+' (rok '+cy+': '+r[2]+')'),...(window.__stTimeTxt||[])].join('\n');
   if(SHR){try{await navigator.share({title:'Statystyki generatora',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt);cp.textContent='Skopiowano ✓'}catch(e){cp.textContent='Nie udało się skopiować'}setTimeout(()=>cp.textContent='Kopiuj podsumowanie',2000)};
  o.querySelector('#stcl').focus({preventScroll:true});const dl=o.querySelector('.dlg');if(dl)dl.scrollTop=0}
 window.__statsOpen=open;
@@ -6686,25 +6703,6 @@ const go=()=>{const h=document.getElementById('helpb');if(!h)return setTimeout(g
 setTimeout(go,700)})();
 
 ;(()=>{const s=document.createElement("style");s.textContent="#upd button.sb{white-space:nowrap}";document.head.appendChild(s)})();
-;(()=>{ // komputer: pole „Przeciągnij tu plik klienta” – wyłączone (dublowało „Wczytaj dane klienta”; ramka pokazuje się przy okienku wyboru pliku)
-return;
-const st=document.createElement('style');st.textContent=`.lyDz{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 18px;border:1.5px dashed #e3a3b1;border-radius:14px;background:#fff8f9;color:#5b5357;cursor:pointer;font-size:14px;text-align:left;width:100%;box-sizing:border-box;font-family:inherit;animation:lydzin .25s ease}
-.lyDz .i{width:38px;height:38px;border-radius:11px;background:#fde8ec;color:#dc0032;display:grid;place-items:center;flex:none}.lyDz .i svg{width:20px;height:20px}
-.lyDz b{color:#1f1a1c;font-weight:600}.lyDz small{display:block;color:#8a8285;font-size:12.5px;margin-top:2px}.lyDz:hover{border-color:#dc0032;background:#fff3f5}.lyDz:focus-visible{outline:2px solid #dc0032;outline-offset:2px}
-html[data-eff=dark] .lyDz{background:#2a2428;border-color:#7a3445;color:#cfc9cb}html[data-eff=dark] .lyDz:hover{border-color:#e0405f;background:#30272b}html[data-eff=dark] .lyDz b{color:#f1eff0}html[data-eff=dark] .lyDz .i{background:#3d1a23;color:#ff8aa4}html[data-eff=dark] .lyDz small{color:#9b9497}
-@keyframes lydzin{from{opacity:0}}@media (prefers-reduced-motion:reduce){.lyDz{animation:none}}`;document.head.appendChild(st);
-const filled=f=>[...f.querySelectorAll('input[type=text],input:not([type]),input[type=email],input[type=tel],textarea')].some(i=>i.offsetParent&&!i.readOnly&&!i.disabled&&i.value.trim());
-let off=false;
-const mk=()=>{const b=document.createElement('button');b.type='button';b.className='lyDz';b.title='Wczytaj dane klienta z pliku';
- b.innerHTML='<span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span><span><b>Przeciągnij tu plik klienta</b> albo kliknij, aby wybrać<small>formularz (.docx) · wydruk PDF (CEIDG, KRS, biała lista) · zdjęcie</small></span>';
- b.onclick=()=>{const l=document.getElementById('ld');l&&l.click()};return b};
-const tick=()=>{const f0=document.getElementById('f');if(!f0)return;const fs=[...f0.querySelectorAll('fieldset')].find(x=>x.offsetParent);const cur=document.querySelector('.lyDz');
- if(!fs){cur&&cur.remove();return}
- if(filled(fs))off=true;
- if(off){cur&&cur.remove();return}
- if(cur&&cur.parentNode===fs)return;cur&&cur.remove();const lg=fs.querySelector(':scope>legend');const b=mk();lg?lg.after(b):fs.prepend(b)};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#lx,#lyClr,[data-act=clear],#clr,#grp button,.tabs button,#lyDocs .it,#lySide .seg button'))setTimeout(()=>{off=false;tick()},500)},true);
-const go=()=>{tick();setInterval(tick,700)};document.readyState=='loading'?addEventListener('DOMContentLoaded',()=>setTimeout(go,1000)):setTimeout(go,1000)})();
 ;(()=>{ // Oferty: ikonki w zakładkach i przy typie (automat / Agent)
 const I={new:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',set:'<path d="M21.4 11.1 12.2 20.3a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'};
 const sv=p=>'<svg class="oti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -6738,38 +6736,15 @@ body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset:has(>.f-jcity)>*,body:not
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jcity,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jfcity,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lc{grid-column:1/5!important}
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jzip,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-jfzip,body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lz{grid-column:5/7!important}
 body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>:is(.f-jzip,.f-jfzip,.f-lz,.f-lat,.f-lon,.f-jcity,.f-jfcity,.f-lc)>.wn{position:static!important;display:block!important;margin-top:4px!important;font-size:11.5px!important;line-height:1.25!important;text-align:left!important;white-space:normal!important;order:9}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>:is(.f-jzip,.f-jfzip,.f-lz,.f-lat,.f-lon,.f-jcity,.f-jfcity,.f-lc){align-self:start!important}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lat{grid-column:1/4!important}body:not(.lay2) #f:not(#_p):not(#_q):not(#_r) fieldset>.f-lon{grid-column:4/7!important}}`;document.head.appendChild(s)})();
-;(()=>{ // „Sprawdź okolicę” – punkty DPD i automaty konkurencji w pobliżu lokalizacji (Mapy Google / mapa DPD)
-const DPDMAP='https://www.dpd.com/pl/pl/dpd-pickup/znajdz-punkt-dpd-pickup/';
+;(()=>{ // przycisk „Okolica lokalizacji” w formularzu i w ofercie – otwiera pełne okno Okolicy
 const st=document.createElement('style');st.textContent=`.lyokb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#dc0032;padding:6px 2px;border-radius:8px;grid-column:1/-1;justify-self:start}.lyokb svg{width:17px;height:17px}.lyokb:hover{text-decoration:underline}.lyokb[aria-disabled=true]{color:#a29da0;cursor:default;text-decoration:none}
-html[data-eff=dark] .lyokb{color:#ff8aa4}html[data-eff=dark] .lyokb[aria-disabled=true]{color:#77737a}
-#lyOk{position:fixed;inset:0;z-index:100000;background:rgba(20,10,14,.45);display:flex;align-items:center;justify-content:center;padding:18px}
-#lyOk .bx{background:var(--c,#fff);color:var(--t,#1f1a1c);border-radius:22px;padding:18px 16px 12px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
-#lyOk h3{margin:0 4px 2px;font-size:17px}#lyOk .sub{margin:0 4px 12px;font-size:12.5px;color:#8a8285;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#lyOk a{display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:12px;color:inherit;text-decoration:none}#lyOk a:hover{background:#f6f3f2}
-#lyOk a .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fde8ec;color:#dc0032}#lyOk a .i svg{width:20px;height:20px}
-#lyOk a b{display:block;font-size:14.5px}#lyOk a small{display:block;font-size:12px;color:#8a8285;margin-top:1px}
-#lyOk .kh{font-weight:650;font-size:14px;margin:6px 10px 6px}#lyOk .kh small{font-weight:400;color:#8a8285;font-size:12px}#lyOk .kc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 10px 8px}#lyOk a.kb{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:8px 6px;border:1.5px solid #e6e2df;border-radius:16px;font-size:13px;font-weight:600}#lyOk a.kb:hover{border-color:#dc0032;color:#dc0032;background:none}html[data-eff=dark] #lyOk a.kb{border-color:#3d3a3f}#lyOk .nt{font-size:11.5px;color:#8a8285;margin:8px 6px 4px;line-height:1.35}#lyOk .clw{display:flex;justify-content:flex-end;margin-top:8px}
-html[data-eff=dark] #lyOk .bx{background:#242226;color:#efeeee}html[data-eff=dark] #lyOk a:hover{background:#2f2c31}html[data-eff=dark] #lyOk a .i{background:#3a1c24;color:#ff8aa4}`;document.head.appendChild(st);
+html[data-eff=dark] .lyokb{color:#ff8aa4}html[data-eff=dark] .lyokb[aria-disabled=true]{color:#77737a}`;document.head.appendChild(st);
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-const BOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M12 3v18"/></svg>';
-const MAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
 const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?n:null};
-const gm=(q,o)=>o.lat!=null&&o.lon!=null?'https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+o.lat+','+o.lon+',15z':'https://www.google.com/maps/search/'+encodeURIComponent(q+' '+o.addr);
-const open=o=>{const old=document.getElementById('lyOk');old&&old.remove();const w=document.createElement('div');w.id='lyOk';
- const where=o.lat!=null&&o.lon!=null?(o.addr?o.addr+' · ':'')+o.lat.toFixed(5)+', '+o.lon.toFixed(5):o.addr;
- w.innerHTML=`<div class="bx" role="dialog" aria-label="Sprawdź okolicę"><h3>Sprawdź okolicę</h3><p class="sub">${where.replace(/</g,'&lt;')}</p>
- <a href="${gm('DPD Pickup',o)}" target="_blank" rel="noopener"><span class="i">${PIN}</span><span><b>DPD Pickup w pobliżu</b><small>punkty i automaty DPD – Mapy Google</small></span></a>
- <div class="kh">Konkurencja w pobliżu <small>(Mapy Google)</small></div><div class="kc">${[['InPost','Paczkomat InPost'],['Allegro One Box','One Box by Allegro'],['Orlen Paczka','ORLEN Paczka automat paczkowy'],['DHL','DHL BOX automat paczkowy'],['Poczta Polska','Pocztex automat paczkowy'],['Wszystkie sieci','automat paczkowy']].map(([n,q])=>`<a class="kb" href="${gm(q,o)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
- <a href="${DPDMAP}" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa DPD</b><small>${o.addr?'adres skopiuje się sam – wklej go w wyszukiwarkę mapy':'oficjalna wyszukiwarka punktów na dpd.com'}</small></span></a>
- <a href="https://www.orlenpaczka.pl/pokaz-punkty/" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa ORLEN Paczka</b><small>${o.addr?'oficjalna mapa – adres skopiuje się sam, wklej go w wyszukiwarkę':'oficjalna mapa punktów i automatów'}</small></span></a>
- <a href="https://allegro.pl/kampania/one/znajdz-nas" target="_blank" rel="noopener" class="dpdm"><span class="i">${MAP}</span><span><b>Mapa Allegro One Box</b><small>${o.addr?'adres skopiuje się sam – wklej go w „Wpisz adres”, typ punktu: One Box':'oficjalna mapa – w „Wybierz typ punktu” zaznacz One Box'}</small></span></a>
- ${window.__okFull?`<a href="#" class="full"><span class="i">${PIN}</span><span><b>Pełna analiza okolicy</b><small>odległości do automatów DPD i konkurencji</small></span></a>`:''}
- <p class="nt">Mapy Google pokazują punkty wpisane w Google – to szybka orientacja, nie pełna lista sieci.</p><div class="clw"><button type="button" class="sb cl">Zamknij</button></div></div>`;
- document.body.appendChild(w);const cl=()=>w.remove();{w.querySelectorAll('.dpdm').forEach(dm=>{if(o.addr)dm.addEventListener('click',()=>{try{navigator.clipboard.writeText(o.addr)}catch(e){}})});const fu=w.querySelector('.full');if(fu)fu.onclick=e=>{e.preventDefault();cl();window.__okFull(o)}}w.querySelector('.cl').onclick=cl;w.addEventListener('click',e=>{if(e.target===w||e.target.closest('a'))setTimeout(cl,50)});document.addEventListener('keydown',function k(e){if(e.key=='Escape'){cl();document.removeEventListener('keydown',k)}})};
-window.__okolica=open;
+
 const mk=get=>{const b=document.createElement('button');b.type='button';b.className='lyokb';b.innerHTML=PIN+'<span>Okolica lokalizacji – DPD i konkurencja</span>';
  const upd=()=>{const o=get();const ok=(o.lat!=null&&o.lon!=null)||!!o.addr;b.setAttribute('aria-disabled',String(!ok));b.title=ok?'Pokaż punkty DPD i automaty konkurencji w pobliżu':'Wpisz adres lub współrzędne lokalizacji'};
- b.onclick=()=>{const o=get();if(b.getAttribute('aria-disabled')=='true'){b.title='Wpisz adres lub współrzędne lokalizacji';return}if(window.__okFull){o.auto=true;if(o.lat==null){delete o.lat;delete o.lon}window.__okFull(o)}else open(o)};b.__upd=upd;upd();return b};
+ b.onclick=()=>{const o=get();if(b.getAttribute('aria-disabled')=='true'){b.title='Wpisz adres lub współrzędne lokalizacji';return}if(window.__okFull){o.auto=true;if(o.lat==null){delete o.lat;delete o.lon}window.__okFull(o)}};b.__upd=upd;upd();return b};
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const formGet=()=>{const lat=num(val('lat')),lon=num(val('lon'));const addr=[val('ls'),[val('lz'),val('lc')].filter(Boolean).join(' ')].filter(Boolean).join(', ');const ok=lat!=null&&lat>48&&lat<56&&lon!=null&&lon>13&&lon<25;return {lat:ok?lat:null,lon:ok?lon:null,addr:val('lc')?addr:'',city:val('lc'),street:val('ls')}};
 const offGet=()=>{const c=val('ofC'),s=val('ofS'),z=val('ofZ');return {lat:null,lon:null,addr:c?[s,[z,c].filter(Boolean).join(' ')].filter(Boolean).join(', '):'',city:c,street:s}};
@@ -6969,13 +6944,13 @@ document.readyState=='loading'?addEventListener('DOMContentLoaded',init):init()}
 
 ;(function(){// Jednolite przyciski na dole okienek: równa szerokość, większe, główny czerwony
 const st=document.createElement('style');st.id='lyFootCss';st.textContent=`
-.dlg .ab:not(.mlx .ab):not(.vzab):not(:has(#tall)),#lyOkF .ft,#lyOk .clw{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;justify-content:stretch!important;margin-top:14px}
-.dlg .ab:not(.mlx .ab):not(.vzab):not(:has(#tall))>.sb:not([hidden]),#lyOkF .ft>.sb:not([hidden]),#lyOk .clw>.sb{flex:1 1 0!important;min-width:0!important;margin:0!important;min-height:48px;padding:10px 12px!important;font-size:15px!important;font-weight:650!important;border-radius:14px!important;white-space:normal;line-height:1.2;text-align:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
-.dlg .ab:not(.mlx .ab):not(.vzab)>.sb:not(.pri),#lyOkF .ft>.sb:not(.pri),#lyOk .clw>.sb{border:2px solid #d8d3d0!important;background:var(--c)!important;color:var(--t)!important}
+.dlg .ab:not(.mlx .ab):not(.vzab):not(:has(#tall)),#lyOkF .ft,#_none{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;justify-content:stretch!important;margin-top:14px}
+.dlg .ab:not(.mlx .ab):not(.vzab):not(:has(#tall))>.sb:not([hidden]),#lyOkF .ft>.sb:not([hidden]),#_none{flex:1 1 0!important;min-width:0!important;margin:0!important;min-height:48px;padding:10px 12px!important;font-size:15px!important;font-weight:650!important;border-radius:14px!important;white-space:normal;line-height:1.2;text-align:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+.dlg .ab:not(.mlx .ab):not(.vzab)>.sb:not(.pri),#lyOkF .ft>.sb:not(.pri),#_none{border:2px solid #d8d3d0!important;background:var(--c)!important;color:var(--t)!important}
 .dlg .ab:not(.mlx .ab)>.sb:not(.pri):hover,#lyOkF .ft>.sb:not(.pri):hover{border-color:#dc0032!important;color:#dc0032!important}
 .dlg .ab>.sb.pri,#lyOkF .ft>.sb.pri{box-shadow:0 2px 8px rgba(220,0,50,.22)}
 .dlg .ab>.sb small{font-weight:400;font-size:11.5px;opacity:.8}
-html[data-eff=dark] .dlg .ab:not(.mlx .ab):not(.vzab)>.sb:not(.pri),html[data-eff=dark] #lyOkF .ft>.sb:not(.pri),html[data-eff=dark] #lyOk .clw>.sb{border-color:#4a474d!important}
+html[data-eff=dark] .dlg .ab:not(.mlx .ab):not(.vzab)>.sb:not(.pri),html[data-eff=dark] #lyOkF .ft>.sb:not(.pri){border-color:#4a474d!important}
 @media (min-width:761px){.dlg .ab:not(#_z):not(#_y):not(.mlx .ab):not(:has(>.sb:not([hidden])~.sb:not([hidden])))>.sb:not([hidden]),#lyOkF .ft:not(:has(>.sb:not([hidden])~.sb:not([hidden])))>.sb:not([hidden]){flex:0 0 220px!important;margin-left:auto!important}}
 html[data-eff=dark] .dlg .ab:not(.mlx .ab)>.sb:not(.pri):hover,html[data-eff=dark] #lyOkF .ft>.sb:not(.pri):hover{border-color:#ff8aa4!important;color:#ff8aa4!important}
 `;(document.head||document.documentElement).appendChild(st)})();
