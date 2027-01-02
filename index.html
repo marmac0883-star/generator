@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-6";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-9";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6924,6 +6924,33 @@ const closeEl=e=>{if(e.id==='mmbd'){e.click();return}
 addEventListener('popstate',()=>{if(skip>0){skip--;if(!skip)setTimeout(sync,0);return}const e=stack.pop();if(!e)return;busy=1;try{closeEl(e)}catch(_){}
  setTimeout(()=>{busy=0;if(vis(e)){stack.push(e);try{history.pushState({lyov:stack.length},'')}catch(_){}}sync()},250)});
 new MutationObserver(()=>{if(!t)t=requestAnimationFrame(sync)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
+})();
+
+;(function(){// Protokół – telefon: czytelne karty telefonów i „Zestaw zawiera” jako przełączniki
+const CK="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")";
+const st=document.createElement('style');st.id='lyPtCss';st.textContent=`
+#ptf .ptset{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+#ptf .ptset .ptsl{grid-column:1/-1;font-size:14.5px;margin:2px 0 0}
+#ptf .ptset label.ptc{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px;white-space:nowrap;min-height:44px;margin:0!important;padding:6px 8px!important;border:1.5px solid #e1dcd9;border-radius:12px;background:var(--c,#fff);font-size:14px!important;font-weight:600!important;color:#6f6a6c!important;cursor:pointer;text-align:center;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+#ptf .ptset label.ptc input{appearance:none;-webkit-appearance:none;flex:none;width:18px!important;height:18px!important;margin:0!important;border:1.5px solid #c9c3c0;border-radius:50%;background:transparent center/12px no-repeat;transition:background-color .15s,border-color .15s}
+#ptf .ptset label.ptc:has(input:checked){border-color:#dc0032;background:#fff3f5;color:#b8002b!important}
+#ptf .ptset label.ptc input:checked{border-color:#dc0032;background-color:#dc0032;background-image:${CK}}
+#ptf .ptset label.ptc:has(input:focus-visible){outline:2px solid #dc0032;outline-offset:2px}
+@media (max-width:760px){body:not(.lay2) #ptf .ptset{grid-template-columns:repeat(6,minmax(0,1fr))!important}body:not(.lay2) #ptf .ptset label.ptc{grid-column:span 2}body:not(.lay2) #ptf .ptset label.ptc:nth-of-type(n+4){grid-column:span 3}body:not(.lay2) #ptf .ptset label.ptc{font-size:13.5px!important;padding:6px 4px!important;gap:5px}}
+html[data-eff=dark] #ptf .ptset label.ptc{border-color:#3d3a40;color:#cfc9cb!important;background:transparent}
+html[data-eff=dark] #ptf .ptset label.ptc input{border-color:#5a565d}
+html[data-eff=dark] #ptf .ptset label.ptc:has(input:checked){border-color:#e0405f;background:#3a1c24;color:#ff8aa4!important}
+html[data-eff=dark] #ptf .ptset label.ptc input:checked{border-color:#e0405f;background-color:#e0405f}
+#ptf .ptrh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 2px}
+#ptf .ptrh b{font-size:14px}
+#ptf .ptrh .ptx{width:auto!important;height:32px!important;padding:0 14px!important;border:1.5px solid #dc0032!important;border-radius:10px!important;background:transparent!important;color:#dc0032!important;font-size:13.5px!important;font-weight:600;grid-column:auto!important;justify-self:auto!important}
+html[data-eff=dark] #ptf .ptrh .ptx{border-color:#e0405f!important;color:#ff8aa4!important}
+#ptf .ptrow{grid-template-columns:1.5fr 1.3fr 1fr 1.3fr .9fr .8fr!important}
+#ptf .ptrow>label{grid-column:span 1}
+@media (max-width:760px){body:not(.lay2) #ptf .ptrow{grid-template-columns:1fr!important;row-gap:8px!important;padding:10px 0 12px!important}body:not(.lay2) #ptf .ptrow>label{grid-column:1/-1!important}}
+`;(document.head||document.documentElement).appendChild(st);
+const fix=()=>{const rows=document.getElementById('ptRows');if(!rows)return;[...rows.children].forEach((r,i)=>{let h=r.querySelector(':scope>.ptrh');if(!h){h=document.createElement('div');h.className='ptrh';h.innerHTML='<b></b>';r.prepend(h);const x=r.querySelector(':scope>.ptx');if(x){x.textContent='Usuń';h.appendChild(x)}}const t='Telefon '+(i+1);if(h.firstChild.textContent!==t)h.firstChild.textContent=t;const x=h.querySelector('.ptx');if(x)x.title=rows.children.length>1?'Usuń ten telefon':'Wyczyść pola telefonu';if(x)x.textContent=rows.children.length>1?'Usuń':'Wyczyść'})};
+let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fix()})}).observe(document.documentElement,{childList:true,subtree:true});fix();
 })();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
