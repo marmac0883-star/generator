@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-22";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-28";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6797,8 +6797,8 @@ const st=document.createElement('style');st.textContent=`#lyOkF{position:fixed;i
 #lyOkF .okleg .okhz{margin-left:auto;color:#a29da0;font-size:11px}
 html[data-eff=dark] #lyOkF .okmap .zb button{background:rgba(42,40,44,.94);color:#efeeee}html[data-eff=dark] #lyOkF .okmap .bub{background:#2a282c;color:#efeeee}html[data-eff=dark] #lyOkF .okmap .bub span{color:#cfc9cb}
 #lyOkF .okgl2{font-size:12.5px;font-weight:600;color:#6f6a6c;margin:2px 2px 6px}
-#lyOkF .okch2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-#lyOkF .okch2 a{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1.5px solid #e1dcd9;border-radius:16px;font-size:13px;font-weight:600;color:#1f1a1c;text-decoration:none;box-sizing:border-box}
+#lyOkF .okch2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}#lyOkF .okch2.c3{grid-template-columns:repeat(3,minmax(0,1fr))}#lyOkF .okch2 a.all{grid-column:span 2}
+#lyOkF .okch2 a{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 6px;min-width:0;white-space:nowrap;border:1.5px solid #e1dcd9;border-radius:16px;font-size:13px;font-weight:600;color:#1f1a1c;text-decoration:none;box-sizing:border-box}
 #lyOkF .okch2 a i{width:9px;height:9px;border-radius:50%;flex:none}#lyOkF .okch2 a svg{width:13px;height:13px;color:#8a8285}
 #lyOkF .okch2 a.all{color:#6f6a6c}#lyOkF .okhint2{font-size:11.5px;color:#8a8285;margin:-4px 2px 4px}
 html[data-eff=dark] #lyOkF .okch2 a{border-color:#3d3a40;color:#efeeee}html[data-eff=dark] #lyOkF .okgl2{color:#a29da0}
@@ -6926,7 +6926,7 @@ function open(o){o=o||{};const old=document.getElementById('lyOkF');old&&old.rem
    <div class="okp" data-p="1" hidden><div class="plc">${pl.adr?`<div class="pr"><small>Najbliższy adres</small><span>${esc(pl.adr.t)}</span></div>`:''}${pl.dz?`<div class="pr"><small>Działka</small><span>nr ${esc(pl.dz.nr)}${pl.dz.reg?', obręb '+esc(pl.dz.reg):''}</span></div>${pl.dz.gm?`<div class="pr"><small>Gmina</small><span>${esc(pl.dz.gm)}</span></div>`:''}<div class="pr"><small>Identyfikator</small><span>${esc(pl.dz.id)}</span></div>`:''}<div class="pr"><small>Współrzędne</small><span>${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}</span></div>${!pl.adr&&!pl.dz?'<p class="tnote">Nie udało się pobrać adresu i działki (usługi GUGiK).</p>':''}</div>
     <div class="okg3"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c.lat},${c.lon}" target="_blank" rel="noopener">Street View</a><a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}" target="_blank" rel="noopener">Mapy Google</a>${pl.dz?`<a href="https://mapy.geoportal.gov.pl/imap/?identifyParcel=${encodeURIComponent(pl.dz.id)}" target="_blank" rel="noopener">Geoportal</a>`:''}</div></div>
    <div class="okp" data-p="2" hidden><div class="okgl2">Automaty w Mapach Google</div><div class="okch2">${[['DPD Pickup','automat paczkowy DPD Pickup','DPD'],['InPost','Paczkomat InPost','InPost'],['Allegro One Box','One Box by Allegro','Allegro'],['Orlen Paczka','ORLEN Paczka automat paczkowy','Orlen'],['DHL','DHL BOX automat paczkowy','DHL'],['Poczta Polska','Pocztex automat paczkowy','Poczta']].map(([k,q,t])=>`<a href="${gq(q)}" target="_blank" rel="noopener"><i style="background:${COL[k]}"></i>${t}</a>`).join('')}<a href="${gq('automat paczkowy')}" target="_blank" rel="noopener" class="all">Wszystkie</a></div>
-    <div class="okgl2">Oficjalne mapy sieci</div><div class="okch2">${MAPS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" class="cpy">${n.replace('Mapa ','').replace(' Paczka','')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>`).join('')}</div><p class="okhint2">Adres lokalizacji kopiuje się sam – wklej go w wyszukiwarkę na stronie sieci.</p></div>`;
+    <div class="okgl2">Oficjalne mapy sieci</div><div class="okch2 c3">${MAPS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" class="cpy">${n.replace('Mapa ','').replace(' Paczka','').replace(' One Box','')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>`).join('')}</div><p class="okhint2">Adres lokalizacji kopiuje się sam – wklej go w wyszukiwarkę na stronie sieci.</p></div>`;
    RR.querySelector('#okmap').outerHTML=mapHTML(c,rows.flatMap(r=>r.it.map(i=>({...i,b:r.n}))),Math.round(RR.getBoundingClientRect().width)||330,T);mountMap(RR.querySelector('#okmapI'));
    RR.querySelectorAll('.oktabs button').forEach(b=>b.onclick=()=>{RR.querySelectorAll('.oktabs button').forEach(x=>x.classList.toggle('on',x===b));RR.querySelectorAll('.okp').forEach(p=>p.hidden=p.dataset.p!=b.dataset.t)});
    const adrTxt=pl.adr?pl.adr.t:label;RR.querySelectorAll('a.cpy').forEach(a=>a.addEventListener('click',()=>{if(adrTxt)try{navigator.clipboard.writeText(adrTxt)}catch(e){}}));
@@ -7024,6 +7024,13 @@ const st=document.createElement('style');st.id='lyConsCss';st.textContent=`
 #f .gg,#f .rm{height:32px;box-sizing:border-box;padding:0 12px!important;font-size:12.5px!important;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 @media (max-width:760px){body:not(.lay2) #f .an{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}body:not(.lay2) #f .an>.chgb{width:100%!important;margin:0!important;justify-content:center;text-align:center}}
 `;(document.head||document.documentElement).appendChild(st)})();
+
+;(function(){// telefon: przyciski „Wczytaj dane” i Historia/Więcej/Wyczyść niższe – tej samej wysokości co kafelki dokumentów, ikona obok napisu
+const st=document.createElement('style');st.id='lyActsLow';st.textContent=`@media (max-width:760px){
+body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;height:47px!important;min-height:0!important;padding:0 6px!important;line-height:1.1!important}
+body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb) svg{width:19px!important;height:19px!important;margin:0!important;flex:none}
+body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb)::before{margin:0!important;flex:none;width:19px!important;height:19px!important;background-size:19px!important;mask-size:19px!important;-webkit-mask-size:19px!important}body:not(.lay2):not(#_a) div.acts>.sb:not(#_b):not(#_c):not(#pdfb)::after{margin:0 0 0 7px!important;width:auto!important;min-width:0!important;padding:0!important;flex:0 1 auto!important;white-space:nowrap}
+}`;(document.head||document.documentElement).appendChild(st)})();
 </script><script>/* Esc zamyka okno na wierzchu – niezależnie od tego, gdzie jest kursor (wcześniej działało tylko z kursorem w oknie) */
 (()=>{
 const CLOSE=/^(zamknij|anuluj|wróć i popraw|pomiń|nie|ukryj|×|✕|wróć)$/i;
