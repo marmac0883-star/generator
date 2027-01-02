@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-40";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-41";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -5716,7 +5716,8 @@ const st=document.createElement('style');st.textContent=`
 #m .rtz{color:var(--red);font-weight:700;margin-left:4px}
 @media(max-width:600px){.trm .tl li{flex-wrap:wrap}.trm .ta{width:100%}.trm .ta .sb{flex:1}}`;document.head.appendChild(st);
 })();
-</script><script>/* Statystyki (menu „Więcej”): ile dokumentów powstało – w miesiącu, w roku, razem; wg rodzaju i statusu.
+</script><script>var SHR=!!(navigator.share&&window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+/* Statystyki (menu „Więcej”): ile dokumentów powstało – w miesiącu, w roku, razem; wg rodzaju i statusu.
    Licznik „dpd_stats” trzyma tylko rodzaj dokumentu, datę i skrót (bez danych klienta). Historia ma limit 40 pozycji,
    licznik – 5000. Ponowne pobranie tego samego dokumentu w tym samym miesiącu liczy się raz. */
 (()=>{
@@ -5770,11 +5771,11 @@ function open(){const S=rdS(),now=new Date(),cy=now.getFullYear(),cm=cy*100+now.
  ${H2.length?`<h3>Statusy w historii (ostatnie ${H2.length})</h3><div class="stst">${Object.keys(STS).map(k=>`<span><b>${sc[k]||0}</b> ${esc(STS[k].toLowerCase())}</span>`).join('')}</div>`:''}
  <p class="mut stnote">Liczone od ${first} w tej przeglądarce. Poprawione i ponownie pobrane w tym samym miesiącu dokumenty liczą się raz. Bez danych klientów – tylko rodzaj i data.</p>`
  :'<p class="mut">Brak danych. Statystyki liczą się z dokumentów pobieranych w tej przeglądarce.</p>'}
- <div class="ab">${S.length?'<button type="button" class="sb pri" id="stcp" title="Kopiuje zestawienie do schowka">Kopiuj wynik</button>':''}<button type="button" class="sb" id="stcl">Zamknij</button></div></div>`;
+ <div class="ab">${S.length?(SHR?'<button type="button" class="sb pri" id="stcp" title="Wyślij zestawienie: mail, Teams, WhatsApp, notatki…">Udostępnij</button>':'<button type="button" class="sb pri" id="stcp" title="Kopiuje zestawienie do schowka">Kopiuj wynik</button>'):''}<button type="button" class="sb" id="stcl">Zamknij</button></div></div>`;
  document.body.appendChild(o);const close=()=>o.remove();
  o.querySelector('#stcl').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
  const cp=o.querySelector('#stcp');if(cp)cp.onclick=async()=>{const txt=['Generator dokumentów DPD – statystyki (od '+first+')',...tiles.map(t=>t[0]+': '+t[1]),'',...rows.map(r=>r[0]+': '+r[3]+' (rok '+cy+': '+r[2]+')')].join('\n');
-  try{await navigator.clipboard.writeText(txt);cp.textContent='Skopiowano ✓'}catch(e){cp.textContent='Nie udało się skopiować'}setTimeout(()=>cp.textContent='Kopiuj podsumowanie',2000)};
+  if(SHR){try{await navigator.share({title:'Statystyki generatora',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt);cp.textContent='Skopiowano ✓'}catch(e){cp.textContent='Nie udało się skopiować'}setTimeout(()=>cp.textContent='Kopiuj podsumowanie',2000)};
  o.querySelector('#stcl').focus({preventScroll:true});const dl=o.querySelector('.dlg');if(dl)dl.scrollTop=0}
 window.__statsOpen=open;
 const st=document.createElement('style');st.textContent=`
