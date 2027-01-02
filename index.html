@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-48";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-50";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -7102,9 +7102,9 @@ let t=0;new MutationObserver(()=>{if(!t)t=requestAnimationFrame(()=>{t=0;bind()}
 
 ;(function(){// Jednolite pola wyboru w całym generatorze: kółko, po zaznaczeniu czerwone z ✓ (jak „Zestaw zawiera”); przełączniki (.sw) bez zmian
 const CK="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")";
-const S="input[type=checkbox]:not(#_q):not(#_r):not(.sw input):not([role=switch]):not(.swi)";
+const S="input[type=checkbox]:not(#_q):not(#_r):not(#_s):not(#_t):not(.sw input):not([role=switch]):not(.swi)";
 const st=document.createElement('style');st.id='lyCbAll';st.textContent=`
-${S}{appearance:none!important;-webkit-appearance:none!important;flex:none;width:18px!important;height:18px!important;min-width:18px;margin:0 2px 0 0!important;padding:0!important;border:1.5px solid #b9b2af!important;border-radius:50%!important;background:transparent center/12px no-repeat!important;box-shadow:none!important;outline:none;cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s;accent-color:auto}
+${S}{appearance:none!important;-webkit-appearance:none!important;flex:none;width:16px!important;height:16px!important;min-width:16px;margin:0 2px 0 0!important;padding:0!important;border:1.5px solid #c9c3c0!important;border-radius:50%!important;background:transparent center/11px no-repeat!important;box-shadow:none!important;outline:none;cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s;accent-color:auto}
 ${S}:checked{border-color:#dc0032!important;background-color:#dc0032!important;background-image:${CK}!important}
 ${S}:focus-visible{outline:2px solid #dc0032;outline-offset:2px}
 ${S}:disabled{opacity:.45;cursor:default}
