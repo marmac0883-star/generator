@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-32";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
+<!doctype html><html lang="pl"><head><script>window.APPVER="2027.01.02-34";</script><script>(function(){var off=false;try{off=localStorage.getItem('dpd_off')=='1'}catch(e){}
 window.OFFLINE=off||!!window.HARD;
 var of=window.fetch;window.fetch=function(){if(window.OFFLINE)return Promise.reject(new Error('tryb offline – brak połączeń z internetem'));return of.apply(this,arguments)};
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -6966,7 +6966,7 @@ let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;m
 })();
 
 ;(function(){// Przycisk „wstecz” telefonu (i przeglądarki) zamyka otwarte okienko zamiast wychodzić z aplikacji
-const SEL='body>.ov,#lyOkF,#lyOk,#ocm,#ocv,#mmbd,.lysel,body>.tour';
+const SEL='body>.ov,#lyOkF,#lyOkF #okR,#lyOk,#ocm,#ocv,#mmbd,.lysel,body>.tour';
 const vis=e=>e.isConnected&&getComputedStyle(e).display!=='none'&&!e.hidden;
 let stack=[],skip=0,busy=0,t=0;
 const sync=()=>{t=0;if(busy||skip>0)return;const open=[...document.querySelectorAll(SEL)].filter(vis);
@@ -6974,7 +6974,7 @@ const sync=()=>{t=0;if(busy||skip>0)return;const open=[...document.querySelector
  open.forEach(e=>{if(stack.includes(e))return;stack.push(e);try{if(g>0){g--;history.replaceState({lyov:stack.length},'')}else history.pushState({lyov:stack.length},'')}catch(_){}});
  if(g>0){skip++;history.go(-g)}};
 const closeEl=e=>{if(e.id==='mmbd'){e.click();return}
- const b=e.querySelector('.sb.cx,#okcl,[data-cl],button[aria-label="Zamknij"],.pvx,.x')||[...e.querySelectorAll('button')].find(x=>/^(zamknij|anuluj|✕|×)$/i.test((x.textContent||'').trim())&&x.offsetParent);
+ const b=[...e.querySelectorAll('#okch,.sb.cx,#okcl,[data-cl],button[aria-label="Zamknij"],.pvx,.x')].find(x=>x.offsetParent)||[...e.querySelectorAll('button')].find(x=>/^(zamknij|anuluj|✕|×)$/i.test((x.textContent||'').trim())&&x.offsetParent);
  if(b)b.click();else if(e.classList.contains('lysel')||e.classList.contains('ov'))e.remove();else e.click()};
 addEventListener('popstate',()=>{if(skip>0){skip--;if(!skip)setTimeout(sync,0);return}const e=stack.pop();if(!e)return;busy=1;try{closeEl(e)}catch(_){}
  setTimeout(()=>{busy=0;if(vis(e)){stack.push(e);try{history.pushState({lyov:stack.length},'')}catch(_){}}sync()},250)});
